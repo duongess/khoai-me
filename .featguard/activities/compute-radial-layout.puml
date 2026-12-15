@@ -1,15 +1,15 @@
 @startuml
-title Compute Radial Tree Layout
+title Compute Deterministic Radial Tree Layout
 start
-:Receive full rooted tree and expanded node IDs;
-:Keep root and children only where the parent ID is expanded;
-:Create a d3 hierarchy from the visible tree;
-:Apply radial tree layout with depth-aware separation;
-:Convert angle and radius to Cartesian coordinates;
-if (Node has numeric fx and fy?) then (yes)
-  :Use manual x and y coordinates;
-endif
+:Receive rooted tree and expanded node IDs;
+:Visit only the root and children of expanded nodes;
+:Count visible subtree leaf weights;
+:Allocate proportional angular sectors in child order;
+:Center the first root branch straight up;
+:Place each depth on one concentric ring;
+:Increase ring radius until adjacent node labels have minimum separation;
+:Convert angles and ring radii to Cartesian coordinates;
 :Lock the root at coordinate (0, 0);
-:Return visible nodes and parent links;
+:Return visible nodes and parent links without mutating source data;
 stop
 @enduml

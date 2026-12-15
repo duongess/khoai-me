@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { PortfolioTreeLink, PortfolioTreeNode, PortfolioTreeNodeKind } from "@/entities/graph/model/types";
+import type { PortfolioOrbitAction, PortfolioTreeLink, PortfolioTreeNode, PortfolioTreeNodeKind } from "@/entities/graph/model/types";
 import type { Language } from "@/entities/profile/model/types";
 import { validateTreeForSave, type TreeValidationIssue } from "../lib/treeEdits";
 import "./tree-editor.css";
@@ -16,7 +16,6 @@ export interface TreeEditorProps {
   onRename: (id: string, nextId: string) => string | null;
   onAddChild: (id: string) => void;
   onDelete: (id: string) => void;
-  onResetLayout: (id: string) => void;
 }
 
 type PickerWindow = Window & {
@@ -24,13 +23,13 @@ type PickerWindow = Window & {
 };
 
 const labels = {
-  vi: { toggle: "Chế độ sửa (E)", link: "Liên kết graph.json", save: "Lưu (Ctrl+S)", copy: "Sao chép JSON", linked: "Đã liên kết", select: "Chọn một nút trên đồ thị để sửa.", id: "Mã nút", kind: "Loại", label: "Nhãn", close: "Đóng trình sửa", vi: "Tiếng Việt", en: "Tiếng Anh", summary: "Tóm tắt", content: "Nội dung", tags: "Thẻ (ngăn bằng dấu phẩy)", links: "Liên kết", url: "URL", addLink: "+ Thêm liên kết", removeLink: "Xóa liên kết", x: "Tọa độ X", y: "Tọa độ Y", reset: "Đặt lại bố cục tự động", add: "+ Thêm nút con", delete: "Xóa nút", confirm: "Xóa nút này và tất cả nút con?", copied: "Đã sao chép JSON.", saved: "Đã lưu graph.json.", pickerMissing: "Trình duyệt này không hỗ trợ chọn tệp. Dùng Sao chép JSON.", linkFirst: "Liên kết graph.json trước khi lưu.", invalidId: "Mã nút chỉ gồm chữ thường, số và dấu gạch ngang.", invalidFile: "Hãy chọn tệp có tên graph.json.", duplicateId: "Mã nút đã tồn tại", invalidCoordinate: "Tọa độ không hợp lệ" },
-  en: { toggle: "Edit Mode (E)", link: "Link graph.json", save: "Save (Ctrl+S)", copy: "Copy JSON", linked: "Linked", select: "Select a graph node to edit it.", id: "Node ID", kind: "Kind", label: "Label", close: "Close editor", vi: "Vietnamese", en: "English", summary: "Summary", content: "Content", tags: "Tags (comma-separated)", links: "Links", url: "URL", addLink: "+ Add Link", removeLink: "Remove Link", x: "X coordinate", y: "Y coordinate", reset: "Reset Auto Layout", add: "+ Add Child Node", delete: "Delete Node", confirm: "Delete this node and all its children?", copied: "JSON copied.", saved: "graph.json saved.", pickerMissing: "This browser cannot select a file. Use Copy JSON.", linkFirst: "Link graph.json before saving.", invalidId: "Use lowercase letters, numbers, and hyphens for IDs.", invalidFile: "Choose a file named graph.json.", duplicateId: "Node ID already exists", invalidCoordinate: "Invalid coordinate" },
+  vi: { toggle: "Chế độ sửa (E)", link: "Liên kết graph.json", save: "Lưu (Ctrl+S)", copy: "Sao chép JSON", linked: "Đã liên kết", select: "Chọn một nút trên đồ thị để sửa.", id: "Mã nút", kind: "Loại", label: "Nhãn", close: "Đóng trình sửa", vi: "Tiếng Việt", en: "Tiếng Anh", summary: "Tóm tắt", content: "Nội dung", tags: "Thẻ (ngăn bằng dấu phẩy)", links: "Liên kết", url: "URL", addLink: "+ Thêm liên kết", removeLink: "Xóa liên kết", avatar: "Ảnh đại diện (URL)", actions: "Bong bóng thao tác", actionId: "Mã thao tác", actionIcon: "Biểu tượng", actionType: "Kiểu thao tác", actionInspect: "Chi tiết", actionLink: "Liên kết", addAction: "+ Thêm thao tác", removeAction: "Xóa thao tác", add: "+ Thêm nút con", delete: "Xóa nút", confirm: "Xóa nút này và tất cả nút con?", copied: "Đã sao chép JSON.", saved: "Đã lưu graph.json.", pickerMissing: "Trình duyệt này không hỗ trợ chọn tệp. Dùng Sao chép JSON.", linkFirst: "Liên kết graph.json trước khi lưu.", invalidId: "Mã nút chỉ gồm chữ thường, số và dấu gạch ngang.", invalidFile: "Hãy chọn tệp có tên graph.json.", duplicateId: "Mã nút đã tồn tại" },
+  en: { toggle: "Edit Mode (E)", link: "Link graph.json", save: "Save (Ctrl+S)", copy: "Copy JSON", linked: "Linked", select: "Select a graph node to edit it.", id: "Node ID", kind: "Kind", label: "Label", close: "Close editor", vi: "Vietnamese", en: "English", summary: "Summary", content: "Content", tags: "Tags (comma-separated)", links: "Links", url: "URL", addLink: "+ Add Link", removeLink: "Remove Link", avatar: "Avatar URL", actions: "Orbit actions", actionId: "Action ID", actionIcon: "Icon", actionType: "Action type", actionInspect: "Inspect", actionLink: "Link", addAction: "+ Add action", removeAction: "Remove action", add: "+ Add Child Node", delete: "Delete Node", confirm: "Delete this node and all its children?", copied: "JSON copied.", saved: "graph.json saved.", pickerMissing: "This browser cannot select a file. Use Copy JSON.", linkFirst: "Link graph.json before saving.", invalidId: "Use lowercase letters, numbers, and hyphens for IDs.", invalidFile: "Choose a file named graph.json.", duplicateId: "Node ID already exists" },
 };
 
 const validationMessages: Record<Language, Record<TreeValidationIssue["code"], string>> = {
-  vi: { "invalid-id": "Mã nút không hợp lệ", "duplicate-id": "Mã nút trùng", "invalid-kind": "Loại nút không hợp lệ", "missing-label": "Thiếu nhãn VI hoặc EN", "missing-summary": "Thiếu tóm tắt VI hoặc EN", "missing-content": "Thiếu nội dung VI hoặc EN", "invalid-coordinates": "Tọa độ không hợp lệ", "incomplete-link": "Liên kết chưa đầy đủ", "invalid-root": "Nút gốc phải giữ mã và loại root" },
-  en: { "invalid-id": "Invalid node ID", "duplicate-id": "Duplicate node ID", "invalid-kind": "Invalid node kind", "missing-label": "Missing VI or EN label", "missing-summary": "Missing VI or EN summary", "missing-content": "Missing VI or EN content", "invalid-coordinates": "Invalid coordinates", "incomplete-link": "Incomplete link", "invalid-root": "The root ID and kind must remain root" },
+  vi: { "invalid-id": "Mã nút không hợp lệ", "duplicate-id": "Mã nút trùng", "invalid-kind": "Loại nút không hợp lệ", "missing-label": "Thiếu nhãn VI hoặc EN", "missing-summary": "Thiếu tóm tắt VI hoặc EN", "missing-content": "Thiếu nội dung VI hoặc EN", "manual-coordinates": "Tọa độ thủ công không còn được hỗ trợ", "invalid-avatar": "URL ảnh đại diện không hợp lệ", "incomplete-orbit-action": "Thao tác chưa đầy đủ", "duplicate-orbit-action": "Mã thao tác trùng", "incomplete-link": "Liên kết chưa đầy đủ", "invalid-root": "Nút gốc phải giữ mã và loại root" },
+  en: { "invalid-id": "Invalid node ID", "duplicate-id": "Duplicate node ID", "invalid-kind": "Invalid node kind", "missing-label": "Missing VI or EN label", "missing-summary": "Missing VI or EN summary", "missing-content": "Missing VI or EN content", "manual-coordinates": "Manual coordinates are no longer supported", "invalid-avatar": "Invalid avatar URL", "incomplete-orbit-action": "Incomplete orbit action", "duplicate-orbit-action": "Duplicate orbit action ID", "incomplete-link": "Incomplete link", "invalid-root": "The root ID and kind must remain root" },
 };
 
 function validationText(issue: TreeValidationIssue, language: Language): string {
@@ -39,20 +38,16 @@ function validationText(issue: TreeValidationIssue, language: Language): string 
 
 function errorText(error: unknown): string { return error instanceof Error ? error.message : String(error); }
 
-export default function TreeEditor({ tree, node, language, editMode, onMode, onPatch, onRename, onAddChild, onDelete, onResetLayout }: TreeEditorProps) {
+export default function TreeEditor({ tree, node, language, editMode, onMode, onPatch, onRename, onAddChild, onDelete }: TreeEditorProps) {
   const tagsValue = (node?.tags ?? []).join(", ");
   const [handle, setHandle] = useState<FileSystemFileHandle | null>(null);
   const [status, setStatus] = useState("");
   const [draftId, setDraftId] = useState(node?.id ?? "");
   const [draftTags, setDraftTags] = useState(tagsValue);
-  const [draftX, setDraftX] = useState(node?.fx?.toString() ?? "");
-  const [draftY, setDraftY] = useState(node?.fy?.toString() ?? "");
   const c = labels[language];
 
   useEffect(() => setDraftId(node?.id ?? ""), [node?.id]);
   useEffect(() => setDraftTags(tagsValue), [node?.id, tagsValue]);
-  useEffect(() => setDraftX(node?.fx?.toString() ?? ""), [node?.id, node?.fx]);
-  useEffect(() => setDraftY(node?.fy?.toString() ?? ""), [node?.id, node?.fy]);
 
   async function linkFile() {
     const picker = (window as PickerWindow).showOpenFilePicker;
@@ -118,20 +113,24 @@ export default function TreeEditor({ tree, node, language, editMode, onMode, onP
     onPatch(node.id, { links: (node.links ?? []).map((link, current) => current === index ? { ...link, ...patch } : link) });
   }
 
+  function setOrbitAction(index: number, patch: Partial<PortfolioOrbitAction>) {
+    if (!node) return;
+    onPatch(node.id, { orbitActions: (node.orbitActions ?? []).map((action, current) => current === index ? { ...action, ...patch } : action) });
+  }
+
+  function addOrbitAction() {
+    if (!node) return;
+    let id = "action", suffix = 2;
+    while (node.orbitActions?.some((action) => action.id === id)) id = `action-${suffix++}`;
+    onPatch(node.id, { orbitActions: [...(node.orbitActions ?? []), { id, label: { vi: "Chi tiết", en: "Inspect" }, icon: "info", actionType: "inspect" }] });
+  }
+
   function commitId() {
     if (!node || draftId === node.id) return;
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(draftId)) { setStatus(c.invalidId); setDraftId(node.id); return; }
     const error = onRename(node.id, draftId);
     if (error) { setStatus(`${c.duplicateId}: ${draftId}`); setDraftId(node.id); }
     else setStatus("");
-  }
-
-  function commitCoordinate(axis: "fx" | "fy", text: string) {
-    if (!node || node.id === "root") return;
-    if (text === "") { onResetLayout(node.id); return; }
-    const number = Number(text);
-    if (!Number.isFinite(number)) { setStatus(`${c.invalidCoordinate}: ${axis}`); return; }
-    onPatch(node.id, { fx: axis === "fx" ? number : node.fx ?? 0, fy: axis === "fy" ? number : node.fy ?? 0 });
   }
 
   return <>
@@ -148,14 +147,22 @@ export default function TreeEditor({ tree, node, language, editMode, onMode, onP
           {(["vi", "en"] as const).map((locale) => <label key={locale}>{c[locale]}{field === "content" ? <textarea rows={5} value={node[field]?.[locale] ?? ""} onChange={(event) => setLocalized(field, locale, event.target.value)} /> : <input value={node[field]?.[locale] ?? ""} onChange={(event) => setLocalized(field, locale, event.target.value)} />}</label>)}
         </fieldset>)}
         <label>{c.tags}<input value={draftTags} onChange={(event) => setDraftTags(event.target.value)} onBlur={() => onPatch(node.id, { tags: draftTags.split(",").map((tag) => tag.trim()).filter(Boolean) })} /></label>
+        <label>{c.avatar}<input type="url" value={node.avatarUrl ?? ""} onChange={(event) => onPatch(node.id, { avatarUrl: event.target.value || undefined })} /></label>
         <fieldset><legend>{c.links}</legend>{(node.links ?? []).map((link, index) => <div className="tree-editor-link" key={index}>
           <label>{c.vi}<input value={link.label.vi} onChange={(event) => setLink(index, { label: { ...link.label, vi: event.target.value } })} /></label>
           <label>{c.en}<input value={link.label.en} onChange={(event) => setLink(index, { label: { ...link.label, en: event.target.value } })} /></label>
           <label>{c.url}<input type="url" value={link.url} onChange={(event) => setLink(index, { url: event.target.value })} /></label>
           <button onClick={() => onPatch(node.id, { links: node.links?.filter((_, current) => current !== index) })}>{c.removeLink}</button>
         </div>)}<button onClick={() => onPatch(node.id, { links: [...(node.links ?? []), { label: { vi: "", en: "" }, url: "" }] })}>{c.addLink}</button></fieldset>
-        <div className="tree-editor-coordinates"><label>{c.x}<input type="number" disabled={node.id === "root"} value={draftX} onChange={(event) => setDraftX(event.target.value)} onBlur={() => commitCoordinate("fx", draftX)} /></label><label>{c.y}<input type="number" disabled={node.id === "root"} value={draftY} onChange={(event) => setDraftY(event.target.value)} onBlur={() => commitCoordinate("fy", draftY)} /></label></div>
-        <button onClick={() => onResetLayout(node.id)} disabled={node.id === "root"}>{c.reset}</button>
+        <fieldset><legend>{c.actions}</legend>{(node.orbitActions ?? []).map((action, index) => <div className="tree-editor-link" key={index}>
+          <label>{c.actionId}<input value={action.id} onChange={(event) => setOrbitAction(index, { id: event.target.value })} /></label>
+          <label>{c.vi}<input value={action.label.vi} onChange={(event) => setOrbitAction(index, { label: { ...action.label, vi: event.target.value } })} /></label>
+          <label>{c.en}<input value={action.label.en} onChange={(event) => setOrbitAction(index, { label: { ...action.label, en: event.target.value } })} /></label>
+          <label>{c.actionIcon}<input value={action.icon} onChange={(event) => setOrbitAction(index, { icon: event.target.value })} /></label>
+          <label>{c.actionType}<select value={action.actionType ?? (action.url ? "link" : "inspect")} onChange={(event) => setOrbitAction(index, { actionType: event.target.value as "link" | "inspect", url: event.target.value === "inspect" ? undefined : action.url })}><option value="inspect">{c.actionInspect}</option><option value="link">{c.actionLink}</option></select></label>
+          {(action.actionType === "link" || (!action.actionType && action.url)) && <label>{c.url}<input type="url" value={action.url ?? ""} onChange={(event) => setOrbitAction(index, { url: event.target.value })} /></label>}
+          <button onClick={() => onPatch(node.id, { orbitActions: node.orbitActions?.filter((_, current) => current !== index) })}>{c.removeAction}</button>
+        </div>)}<button onClick={addOrbitAction}>{c.addAction}</button></fieldset>
         <button className="tree-editor-add" onClick={() => onAddChild(node.id)}>{c.add}</button>
         {node.id !== "root" && <button className="tree-editor-delete" onClick={() => { if (window.confirm(c.confirm)) onDelete(node.id); }}>{c.delete}</button>}
       </div> : <p className="tree-editor-empty">{c.select}</p>}

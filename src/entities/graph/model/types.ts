@@ -14,6 +14,14 @@ export interface PortfolioSocial {
   icon: string;
 }
 
+export interface PortfolioOrbitAction {
+  id: string;
+  label: BilingualText;
+  icon: string;
+  url?: string;
+  actionType?: "link" | "inspect";
+}
+
 export interface PortfolioTreeNode {
   id: string;
   kind: PortfolioTreeNodeKind;
@@ -24,8 +32,7 @@ export interface PortfolioTreeNode {
   links?: PortfolioTreeLink[];
   avatarUrl?: string;
   socials?: PortfolioSocial[];
-  fx?: number;
-  fy?: number;
+  orbitActions?: PortfolioOrbitAction[];
   children?: PortfolioTreeNode[];
 }
 

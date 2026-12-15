@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState, type ComponentType } from "react";
 import { ChevronRight } from "lucide-react";
 import treeJson from "@/data/graph.json";
-import { computeRadialLayout, getAncestorPath } from "@/entities/graph/lib/computeRadialLayout";
+import { getAncestorPath, recalculateLayout } from "@/entities/graph/lib/computeRadialLayout";
 import type { PortfolioTreeNode } from "@/entities/graph/model/types";
 import type { Language } from "@/entities/profile/model/types";
 import { flattenTree, searchTree } from "@/features/node-search/lib/searchTree";
@@ -30,6 +30,7 @@ export default function Home() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [activeBranchId, setActiveBranchId] = useState<string | null>(null);
   const [expandedIds, setExpandedIds] = useState<Set<string>>(() => new Set(["root"]));
+  const [layoutRevision, setLayoutRevision] = useState(0);
   const [focusRequest, setFocusRequest] = useState<{ id: string; sequence: number } | null>(null);
   const [query, setQuery] = useState("");
   const [hydrated, setHydrated] = useState(false);
@@ -40,7 +41,7 @@ export default function Home() {
   treeRef.current = root;
   const byId = useMemo(() => new Map(flattenTree(root).map((node) => [node.id, node])), [root]);
 
-  const layout = useMemo(() => computeRadialLayout(root, expandedIds, 430), [root, expandedIds]);
+  const layout = useMemo(() => recalculateLayout(root, expandedIds, layoutRevision), [root, expandedIds, layoutRevision]);
   const selectedNode = selectedId ? byId.get(selectedId) ?? null : null;
   const selectedPath = selectedId ? getAncestorPath(root, selectedId) : [];
   const breadcrumbTarget = selectedId ?? (activeBranchId && expandedIds.has(activeBranchId) ? activeBranchId : [...expandedIds].find((id) => id !== "root")) ?? null;
@@ -93,9 +94,7 @@ export default function Home() {
     if (!parent) return;
     let childId = "new-node", number = 2;
     while (byId.has(childId)) childId = `new-node-${number++}`;
-    const position = layout.nodes.find((node) => node.id === id);
-    const angle = position ? Math.atan2(position.y, position.x) : 0;
-    const child: PortfolioTreeNode = { id: childId, kind: "leaf", label: { vi: "Nút mới", en: "New node" }, fx: Math.round((position?.x ?? 0) + Math.cos(angle) * 95), fy: Math.round((position?.y ?? 0) + Math.sin(angle) * 95) };
+    const child: PortfolioTreeNode = { id: childId, kind: "leaf", label: { vi: "Nút mới", en: "New node" } };
     setRoot((current) => updateTreeNode(current, id, (node) => ({ ...node, kind: node.kind === "leaf" ? "branch" : node.kind, children: [...(node.children ?? []), child] })));
     setExpandedIds((current) => new Set([...current, "root", id]));
     setEditorSelectedId(childId);
@@ -111,15 +110,17 @@ export default function Home() {
     setEditorSelectedId(path.at(-2)!.id);
     if (selectedId === id) setSelectedId(null);
     if (activeBranchId === id) setActiveBranchId(path.at(-2)!.id);
+    requestFocus(path.at(-2)!.id);
   }
 
-  function resetLayout(id: string) {
-    setRoot((current) => updateTreeNode(current, id, (node) => { const next = { ...node }; delete next.fx; delete next.fy; return next; }));
+  function quickDeleteNode(id: string) {
+    if (id === "root") return;
+    if (window.confirm(language === "vi" ? "Xóa nút này và tất cả nút con?" : "Delete this node and all its children?")) deleteNode(id);
   }
 
-  function finishNodeDrag(id: string, x: number, y: number) {
-    if (id === "root" || !Number.isFinite(x) || !Number.isFinite(y)) return;
-    patchNode(id, { fx: Math.round(x), fy: Math.round(y) });
+  function recalculateGraph() {
+    setLayoutRevision((current) => current + 1);
+    requestFocus("root");
   }
 
   function requestFocus(id: string) {
@@ -139,19 +140,10 @@ export default function Home() {
     if (editMode) { selectForEdit(id); return; }
     const node = byId.get(id);
     if (!node) return;
-    if (!node.children?.length) { revealNode(id); return; }
-    const collapsing = expandedIds.has(id);
-    if (collapsing && selectedId && selectedId !== id && getAncestorPath(root, selectedId).some((ancestor) => ancestor.id === id)) setSelectedId(null);
-    setExpandedIds((current) => {
-      const next = new Set(current);
-      if (next.has(id)) {
-        next.delete(id);
-        for (const descendant of descendantsOf(node)) next.delete(descendant);
-      } else next.add(id);
-      next.add("root");
-      return next;
-    });
-    setActiveBranchId(collapsing ? getAncestorPath(root, id).at(-2)?.id ?? null : id);
+    if (!node.children?.length || expandedIds.has(id)) { revealNode(id); return; }
+    setExpandedIds((current) => new Set([...current, "root", id]));
+    setSelectedId(null);
+    setActiveBranchId(id);
     requestFocus(id);
   }
 
@@ -188,14 +180,14 @@ export default function Home() {
 
   return <div className={`tree-app ${view === "graph" ? "is-graph" : "is-list"}`}>
     {view === "graph" ? <>
-      <GraphCanvas root={root} layout={layout} expandedIds={expandedIds} language={language} selectedId={editMode ? editorSelectedId : selectedId} activeBranchId={activeBranchId} activePath={breadcrumbPath} focusRequest={focusRequest} editMode={editMode} onNode={handleCanvasNode} onDetails={(id) => editMode ? selectForEdit(id) : revealNode(id)} onNodeDragEnd={finishNodeDrag} />
+      <GraphCanvas layout={layout} expandedIds={expandedIds} language={language} selectedId={editMode ? editorSelectedId : selectedId} activeBranchId={activeBranchId} activePath={breadcrumbPath} focusRequest={focusRequest} editMode={editMode} onNode={handleCanvasNode} onDetails={(id) => editMode ? selectForEdit(id) : revealNode(id)} onAddChild={addChild} onDeleteNode={quickDeleteNode} />
     </> : <TreeListView root={root} language={language} onDetails={(id) => revealNode(id)} onGraph={(id) => revealNode(id, true)} />}
     <div className="top-controls-stack">
-      <FloatingControls language={language} view={view} query={query} results={searchResults} onQuery={setQuery} onSelect={(id) => editMode ? selectForEdit(id) : revealNode(id, true)} onView={changeView} onLanguage={setLanguage} />
+      <FloatingControls language={language} view={view} query={query} results={searchResults} onQuery={setQuery} onSelect={(id) => editMode ? selectForEdit(id) : revealNode(id, true)} onView={changeView} onLanguage={setLanguage} onRecalculate={recalculateGraph} />
       {view === "graph" && breadcrumbPath.length > 1 && <nav className="breadcrumb-hud" aria-label={language === "vi" ? "Đường dẫn" : "Breadcrumbs"}>{breadcrumbPath.map((node, index) => <span key={node.id}>{index > 0 && <ChevronRight size={13} />}<button onClick={() => revealNode(node.id)} aria-current={index === breadcrumbPath.length - 1 ? "page" : undefined}>{t(node.label, language)}</button></span>)}</nav>}
     </div>
     {!editMode && selectedNode && <TreeInspector node={selectedNode} path={selectedPath} language={language} onClose={() => setSelectedId(null)} onSelect={(id) => revealNode(id)} />}
-    {Editor && <Editor tree={root} node={editorSelectedId ? byId.get(editorSelectedId) ?? null : null} language={language} editMode={editMode} onMode={changeEditMode} onPatch={patchNode} onRename={renameNode} onAddChild={addChild} onDelete={deleteNode} onResetLayout={resetLayout} />}
+    {Editor && <Editor tree={root} node={editorSelectedId ? byId.get(editorSelectedId) ?? null : null} language={language} editMode={editMode} onMode={changeEditMode} onPatch={patchNode} onRename={renameNode} onAddChild={addChild} onDelete={deleteNode} />}
     <span className="sr-only" aria-live="polite">{selectedNode ? t(selectedNode.label, language) : ""}</span>
   </div>;
 }

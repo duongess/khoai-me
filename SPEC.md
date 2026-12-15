@@ -5,18 +5,18 @@ Build a high-performance, zero-backend personal portfolio and engineering notes 
 
 - **Framework:** Next.js (App Router) with TypeScript & Tailwind CSS.
 - **Deployment Target:** 100% Static Site Generation (`output: 'export'`, `images: { unoptimized: true }`). Zero runtime backend or external database.
-- **Data Source:** Pure static JSON files (`src/shared/data/`) parsed at build/client time.
+- **Data Source:** Pure static JSON files (`src/data/graph.json` and `src/shared/data/`) parsed at build/client time.
 - **Bilingual Support (`vi` | `en`):** Lightweight client-side language toggle (`VI | EN`) without route duplication (`/vi`, `/en`). Localized fields in JSON use `{ "vi": "...", "en": "..." }`.
 
 ## 2. Core Functional Requirements
 1. **Interactive Knowledge Graph (Default View):**
-   - Renders nodes (`root` profile, `project`, `tech` stack, and optional `note`) and auto-generated edges (`root -> project`, `project -> tech`).
-   - Supports pan, zoom, node dragging, hover neighbor highlighting, and smooth camera focus on click.
-   - Stabilizes force simulation quickly (`cooldownTicks`) so text labels remain crisp and easy to click.
+   - Renders a rooted tree of `root`, `category`, `branch`, and `leaf` nodes with parent-child edges.
+   - Uses a deterministic angular-sector layout with fixed concentric rings. Node positions do not drift or store manual coordinates.
+   - Supports pan, zoom, per-node avatars, hover action bubbles, and smooth camera focus. A collapsed branch expands on first click; a second click opens details.
 2. **Node Inspector Drawer (Side Panel):**
-   - Clicking any node opens a non-intrusive right-hand drawer showing full details (bilingual summary, tech tags, GitHub/release links, related connected nodes) without leaving the graph canvas.
+   - Clicking a leaf or an already expanded node opens a right-hand drawer showing bilingual details, tags, and links without leaving the canvas.
 3. **Graph Controls & Filtering:**
-   - Filter/highlight nodes by category (`all`, `project`, `tech`, `note`) or search by keyword.
+   - Search every node in the rooted tree, including collapsed descendants, and recalculate the deterministic layout on demand.
    - Toggle button to switch seamlessly between **Graph View** and **Classic List/CV View**.
    - Language switcher (`VI` / `EN`) persisted in URL query param or `localStorage`.
 4. **URL State Synchronization:**
@@ -34,23 +34,25 @@ src/
 │   └── globals.css
 │
 ├── widgets/                    # Self-contained UI blocks composed from features & entities
-│   ├── knowledge-graph/        # Main 2D Canvas force-directed graph widget (client-only dynamic import)
-│   ├── node-inspector/         # Right-hand slide-over detail drawer for the active node
-│   ├── classic-cv-view/        # Clean list/grid fallback view for mobile & recruiters
-│   └── top-navbar/             # Floating header with brand, search, view toggle, and VI/EN switch
+│   ├── knowledge-graph/        # Main fixed-position 2D Canvas tree widget (client-only dynamic import)
+│   ├── tree-inspector/         # Detail drawer for the active tree node
+│   ├── tree-list-view/         # Hierarchical list fallback
+│   └── floating-controls/      # Centered search, recalculate, view, and language controls
 │
 ├── features/                   # User interactions & state mutations
-│   ├── graph-filter/           # Filter/highlight nodes by group or tech tag
 │   ├── node-search/            # Quick command/search input to locate & focus a node
-│   ├── language-switch/        # Bilingual (VI/EN) state hook & toggle button
+│   ├── tree-editor/            # Development-only local tree authoring
 │   └── url-state-sync/         # Sync selected node & view mode with URL query parameters
 │
 ├── entities/                   # Core domain models, JSON loaders, and graph builders
 │   ├── graph/
-│   │   ├── model/types.ts      # GraphNode, GraphEdge, GraphData types
-│   │   └── lib/buildGraph.ts   # Pure function transforming raw JSON into nodes + auto-linked edges
+│   │   ├── model/types.ts      # PortfolioTreeNode and orbit action types
+│   │   └── lib/computeRadialLayout.ts # Pure angular-sector layout
 │   └── profile/
 │       └── model/types.ts      # BilingualText, ProjectItem, ProfileInfo types
+│
+├── data/
+│   └── graph.json              # Rooted bilingual portfolio tree
 │
 └── shared/                     # Reusable primitives, static datasets, and constants
     ├── data/

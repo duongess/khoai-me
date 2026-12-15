@@ -19,7 +19,6 @@
 .tree-editor fieldset{display:grid;gap:9px;margin:0;padding:11px;border:1px solid #61807860;border-radius:9px}
 .tree-editor legend{padding:0 5px;color:#D9F99D;font-size:11px}
 .tree-editor-link{display:grid;gap:8px;padding:10px;border:1px solid #61807860;border-radius:8px}
-.tree-editor-coordinates{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .tree-editor .tree-editor-add{border-color:#BEF264a6!important;background:#BEF26424!important;color:#E4F9C2!important}
 .tree-editor .tree-editor-delete{border-color:#F59E9E80!important;color:#FBB4B4!important}
 @media(max-width:700px){.tree-edit-toggle{left:64px;bottom:12px}.tree-editor{top:72px;bottom:67px;left:12px;width:calc(100vw - 24px);max-height:calc(100dvh - 140px)}}

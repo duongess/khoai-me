@@ -25,8 +25,6 @@
         "vi": "Học tập",
         "en": "Study"
       },
-      "fx": 0,
-      "fy": -220,
       "children": [
         {
           "id": "hanoi-university-of-civil-engineering",
@@ -45,8 +43,6 @@
         "vi": "Dự án",
         "en": "Projects"
       },
-      "fx": 220,
-      "fy": 0,
       "children": [
         {
           "id": "selected-projects",
@@ -62,7 +58,18 @@
               "label": {
                 "vi": "khoai-fish",
                 "en": "khoai-fish"
-              }
+              },
+              "orbitActions": [
+                {
+                  "id": "inspect",
+                  "label": {
+                    "vi": "Chi tiết",
+                    "en": "Inspect"
+                  },
+                  "icon": "info",
+                  "actionType": "inspect"
+                }
+              ]
             },
             {
               "id": "khoai-fingerprint-core",
@@ -95,7 +102,8 @@
             }
           ]
         }
-      ]
+      ],
+      "avatarUrl": "/project-node.svg"
     },
     {
       "id": "work",
@@ -104,8 +112,6 @@
         "vi": "Công việc",
         "en": "Work"
       },
-      "fx": 0,
-      "fy": 220,
       "children": [
         {
           "id": "healcode",
@@ -124,8 +130,6 @@
         "vi": "Nghiên cứu",
         "en": "Research"
       },
-      "fx": -220,
-      "fy": 0,
       "children": [
         {
           "id": "khoai-llm",
@@ -133,9 +137,7 @@
           "label": {
             "vi": "khoai-llm",
             "en": "khoai-llm"
-          },
-          "fx": -412,
-          "fy": 79
+          }
         },
         {
           "id": "new-node",
@@ -143,9 +145,7 @@
           "label": {
             "vi": "Nút mới",
             "en": "New node"
-          },
-          "fx": -349,
-          "fy": -209
+          }
         }
       ],
       "links": [

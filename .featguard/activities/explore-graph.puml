@@ -3,24 +3,22 @@ title Explore Radial Tree
 start
 :Load rooted bilingual portfolio tree;
 :Expand root only;
-:Compute fixed radial layout;
-:Render full-screen canvas without physics drift;
+:Compute deterministic sector layout;
+:Render fixed nodes on a clean full-screen canvas;
 repeat
-  :Visitor pans, zooms, or selects a node;
-  if (Selected node has children?) then (yes)
-    :Toggle expansion;
-    if (Collapsing?) then (yes)
-      :Remove all descendant IDs from expanded set;
-    endif
-    :Recompute visible radial layout;
-    :Update the centered clickable breadcrumb;
-    if (Visitor requests branch details via context click or breadcrumb?) then (yes)
-      :Open node detail drawer;
-    endif
-  else (no)
-    :Open node detail drawer;
+  :Visitor pans, zooms, hovers, or selects a node;
+  if (Recalculate Layout selected?) then (yes)
+    :Recompute deterministic layout and center the root;
   endif
-  :Focus camera and highlight active ancestor edges;
+  if (Collapsed node with children clicked?) then (yes)
+    :Expand its direct children without collapsing existing branches;
+    :Recompute visible layout and update breadcrumb;
+  else (no)
+    if (Expanded node or leaf clicked?) then (yes)
+      :Open detail drawer and write node ID to URL;
+    endif
+  endif
+  :Highlight active ancestor edges;
 repeat while (Continue exploring?) is (yes)
 stop
 @enduml

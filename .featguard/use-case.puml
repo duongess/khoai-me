@@ -7,13 +7,14 @@ actor "GitHub Actions" as CI
 actor "Vercel Git Integration" as Vercel
 rectangle "Static Portfolio" {
   usecase "Explore radial tree" as Explore
-  usecase "Expand or collapse branch" as Expand
+  usecase "Expand a branch or inspect it" as Expand
   usecase "Search all tree nodes" as Search
   usecase "Inspect tree node" as Inspect
   usecase "Browse hierarchical list" as List
   usecase "Switch language" as Language
   usecase "Open a deep link" as DeepLink
-  usecase "Open root social links" as Social
+  usecase "Open node orbit action" as Orbit
+  usecase "Recalculate radial layout" as Recalculate
 }
 rectangle "Repository Delivery" {
   usecase "Maintain rooted portfolio data" as TreeData
@@ -32,11 +33,13 @@ Visitor --> Inspect
 Visitor --> List
 Visitor --> Language
 Visitor --> DeepLink
-Visitor --> Social
+Visitor --> Orbit
+Visitor --> Recalculate
 Expand ..> Explore : extends
 Search ..> Inspect : reveals result
 DeepLink ..> Inspect : opens node
-Social ..> Explore : extends
+Orbit ..> Explore : extends
+Recalculate ..> Explore : recomputes
 Maintainer --> TreeData
 Maintainer --> EditTree
 Maintainer --> SaveTree

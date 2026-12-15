@@ -14,8 +14,7 @@ class PortfolioTreeNode {
   +links?: PortfolioTreeLink[]
   +avatarUrl?: string
   +socials?: PortfolioSocial[]
-  +fx?: number
-  +fy?: number
+  +orbitActions?: PortfolioOrbitAction[]
   +children?: PortfolioTreeNode[]
 }
 class PortfolioTreeLink {
@@ -27,6 +26,13 @@ class PortfolioSocial {
   +label: string
   +url: string
   +icon: string
+}
+class PortfolioOrbitAction {
+  +id: string
+  +label: BilingualText
+  +icon: string
+  +url?: string
+  +actionType?: link | inspect
 }
 class RadialLayoutNode {
   +id: string
@@ -42,7 +48,8 @@ class RadialLayout {
   +links: RadialLayoutLink[]
 }
 class RadialLayoutEngine {
-  +computeRadialLayout(root, expandedIds, maxRadius): RadialLayout
+  +computeRadialLayout(root, expandedIds): RadialLayout
+  +recalculateLayout(root, expandedIds, revision): RadialLayout
   +getAncestorPath(root, targetId): PortfolioTreeNode[]
 }
 class TreeSearch {
@@ -55,20 +62,24 @@ class Home {
   +view: graph | list
   +editMode: boolean
   +editorSelectedId: string?
+  +layoutRevision: number
   +revealNode(id)
   +handleCanvasNode(id)
 }
 class GraphCanvas {
   +renderFixedNodes()
   +focusNode(id)
-  +openSocialOrbit()
-  +onNodeDragEnd(id, x, y)
+  +openNodeOrbit(id)
+  +renderNodeAvatar(id)
+  +activateOrbitAction(id)
 }
 class TreeEditor {
   +linkFile()
   +save()
   +copyJson()
   +editNode()
+  +editAvatarUrl()
+  +editOrbitActions()
 }
 class TreeEdits {
   +updateTreeNode(root, id, change)
@@ -82,6 +93,7 @@ class FloatingControls {
   +search()
   +switchView()
   +switchLanguage()
+  +recalculateLayout()
 }
 class TreeInspector {
   +showNode()
@@ -102,6 +114,7 @@ class LegacyGraphData {
 PortfolioTreeNode *-- PortfolioTreeNode : children
 PortfolioTreeNode *-- PortfolioTreeLink
 PortfolioTreeNode *-- PortfolioSocial
+PortfolioTreeNode *-- PortfolioOrbitAction
 RadialLayout *-- RadialLayoutNode
 RadialLayoutNode --> PortfolioTreeNode : data
 RadialLayoutEngine ..> PortfolioTreeNode : reads

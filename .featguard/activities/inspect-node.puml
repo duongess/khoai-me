@@ -1,7 +1,7 @@
 @startuml
 title Inspect a Tree Node
 start
-:Visitor selects a leaf or a branch Details action;
+:Visitor clicks a leaf, an expanded node, or an Inspect bubble;
 :Expand ancestors and focus the selected node;
 :Write node ID to URL;
 :Open drawer or mobile modal;

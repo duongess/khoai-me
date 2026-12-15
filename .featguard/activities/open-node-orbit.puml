@@ -1,0 +1,24 @@
+@startuml
+title Open Node Hover Orbit
+start
+:Visitor hovers over any visible tree node;
+if (Development edit mode?) then (yes)
+  :Show Add Child bubble;
+  if (Node is not root?) then (yes)
+    :Show Delete Node bubble;
+  endif
+else (no)
+  :Show configured orbit actions, links, root socials, and an Inspect fallback;
+endif
+:Place small action bubbles around the hovered node;
+:Keep orbit open while pointer crosses the hover-safe radius;
+if (Bubble selected?) then (yes)
+  if (Link action?) then (yes)
+    :Open URL in a new tab;
+  else (no)
+    :Inspect, add, or confirm deletion of the target node;
+  endif
+endif
+:Close orbit 200 milliseconds after leaving its safe radius;
+stop
+@enduml

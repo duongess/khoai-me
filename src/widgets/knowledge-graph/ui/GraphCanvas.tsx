@@ -2,16 +2,23 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import ForceGraph2D, { type ForceGraphMethods } from "react-force-graph-2d";
-import type { PortfolioSocial, PortfolioTreeNode, RadialLayout } from "@/entities/graph/model/types";
+import type { PortfolioTreeNode, RadialLayout } from "@/entities/graph/model/types";
 import type { Language } from "@/entities/profile/model/types";
 import { t } from "@/shared/lib/i18n";
 
-type CanvasKind = PortfolioTreeNode["kind"] | "social";
+type CanvasKind = PortfolioTreeNode["kind"] | "action";
+interface CanvasAction {
+  parentId: string;
+  label: { vi: string; en: string };
+  icon: string;
+  type: "link" | "inspect" | "add" | "delete";
+  url?: string;
+}
 interface CanvasNode {
   id: string;
   kind: CanvasKind;
   item?: PortfolioTreeNode;
-  social?: PortfolioSocial;
+  action?: CanvasAction;
   hiddenChildren: boolean;
   x: number;
   y: number;
@@ -22,7 +29,6 @@ interface CanvasLink { source: string | CanvasNode; target: string | CanvasNode;
 interface FocusRequest { id: string; sequence: number }
 
 interface Props {
-  root: PortfolioTreeNode;
   layout: RadialLayout;
   expandedIds: ReadonlySet<string>;
   language: Language;
@@ -33,28 +39,56 @@ interface Props {
   editMode: boolean;
   onNode: (id: string) => void;
   onDetails: (id: string) => void;
-  onNodeDragEnd: (id: string, x: number, y: number) => void;
+  onAddChild: (id: string) => void;
+  onDeleteNode: (id: string) => void;
 }
 
 const colors: Record<CanvasKind, string> = {
-  root: "#BEF264", category: "#5EEAD4", branch: "#67E8F9", leaf: "#B9C8CC", social: "#D9F99D",
+  root: "#BEF264", category: "#5EEAD4", branch: "#67E8F9", leaf: "#B9C8CC", action: "#D9F99D",
 };
-const radii: Record<CanvasKind, number> = { root: 43, category: 21, branch: 17, leaf: 12, social: 17 };
+const radii: Record<CanvasKind, number> = { root: 43, category: 21, branch: 17, leaf: 12, action: 15 };
 
 function endpointId(endpoint: CanvasLink["source"] | number | undefined): string {
   return typeof endpoint === "object" ? endpoint.id : String(endpoint ?? "");
 }
 
-export default function GraphCanvas({ root, layout, expandedIds, language, selectedId, activeBranchId, activePath, focusRequest, editMode, onNode, onDetails, onNodeDragEnd }: Props) {
+function actionsForNode(node: PortfolioTreeNode, editMode: boolean): { id: string; action: CanvasAction }[] {
+  if (editMode) return [
+    { id: "add", action: { parentId: node.id, label: { vi: "Thêm nút con", en: "Add child" }, icon: "plus", type: "add" } },
+    ...(node.id === "root" ? [] : [{ id: "delete", action: { parentId: node.id, label: { vi: "Xóa nút", en: "Delete node" }, icon: "delete", type: "delete" as const } }]),
+  ];
+
+  const configured = (node.orbitActions ?? []).map((item) => ({
+    id: `configured:${item.id}`,
+    action: { parentId: node.id, label: item.label, icon: item.icon, url: item.url,
+      type: item.actionType ?? (item.url ? "link" : "inspect") } as CanvasAction,
+  }));
+  const links = (node.links ?? []).map((link, index) => ({
+    id: `link:${index}`,
+    action: { parentId: node.id, label: link.label, icon: "link", url: link.url, type: "link" as const },
+  }));
+  const socials = node.id === "root" ? (node.socials ?? []).map((social) => ({
+    id: `social:${social.id}`,
+    action: { parentId: node.id, label: { vi: social.label, en: social.label }, icon: social.icon, url: social.url, type: "link" as const },
+  })) : [];
+  const inspect = configured.some(({ action }) => action.type === "inspect") ? [] : [{
+    id: "inspect",
+    action: { parentId: node.id, label: { vi: "Chi tiết", en: "Inspect" }, icon: "info", type: "inspect" as const },
+  }];
+  return [...socials, ...configured, ...links, ...inspect];
+}
+
+export default function GraphCanvas({ layout, expandedIds, language, selectedId, activeBranchId, activePath, focusRequest, editMode, onNode, onDetails, onAddChild, onDeleteNode }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const graphRef = useRef<ForceGraphMethods | undefined>(undefined);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const withinOrbitRef = useRef(false);
   const initializedRef = useRef(false);
   const [size, setSize] = useState({ width: 0, height: 0 });
-  const [orbitOpen, setOrbitOpen] = useState(false);
+  const [orbitNodeId, setOrbitNodeId] = useState<string | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
-  const [avatar, setAvatar] = useState<HTMLImageElement | null>(null);
+  const avatarCacheRef = useRef(new Map<string, HTMLImageElement>());
+  const attemptedAvatarUrlsRef = useRef(new Set<string>());
 
   useEffect(() => {
     const container = containerRef.current;
@@ -65,13 +99,16 @@ export default function GraphCanvas({ root, layout, expandedIds, language, selec
   }, []);
 
   useEffect(() => {
-    if (!root.avatarUrl) return;
-    const image = new Image();
-    image.onload = () => setAvatar(image);
-    image.onerror = () => setAvatar(null);
-    image.src = root.avatarUrl;
-    return () => { image.onload = null; image.onerror = null; };
-  }, [root.avatarUrl]);
+    for (const { data } of layout.nodes) {
+      const url = data.avatarUrl;
+      if (!url || attemptedAvatarUrlsRef.current.has(url)) continue;
+      attemptedAvatarUrlsRef.current.add(url);
+      const image = new Image();
+      image.onload = () => avatarCacheRef.current.set(url, image);
+      image.onerror = () => avatarCacheRef.current.delete(url);
+      image.src = url;
+    }
+  }, [layout]);
 
   useEffect(() => () => { if (closeTimerRef.current) clearTimeout(closeTimerRef.current); }, []);
 
@@ -101,16 +138,21 @@ export default function GraphCanvas({ root, layout, expandedIds, language, selec
       x: node.x, y: node.y, fx: node.x, fy: node.y,
     }));
     const links: CanvasLink[] = layout.links.map((link) => ({ source: link.source, target: link.target }));
-    if (orbitOpen && !editMode) {
-      for (const [index, social] of (root.socials ?? []).entries()) {
-        const angle = index / Math.max(root.socials?.length ?? 1, 1) * Math.PI * 2 - Math.PI / 2;
-        const x = Math.cos(angle) * 87, y = Math.sin(angle) * 87;
-        nodes.push({ id: `social:${social.id}`, kind: "social", social, hiddenChildren: false, x, y, fx: x, fy: y });
-        links.push({ source: root.id, target: `social:${social.id}`, orbit: true });
+    const orbitParent = layout.nodes.find((node) => node.id === orbitNodeId);
+    if (orbitParent) {
+      const actions = actionsForNode(orbitParent.data, editMode);
+      const distance = radii[orbitParent.data.kind] + 43;
+      for (const [index, { id, action }] of actions.entries()) {
+        const angle = index / actions.length * Math.PI * 2 - Math.PI / 2;
+        const x = orbitParent.x + Math.cos(angle) * distance;
+        const y = orbitParent.y + Math.sin(angle) * distance;
+        const bubbleId = `orbit:${orbitParent.id}:${id}`;
+        nodes.push({ id: bubbleId, kind: "action", action, hiddenChildren: false, x, y, fx: x, fy: y });
+        links.push({ source: orbitParent.id, target: bubbleId, orbit: true });
       }
     }
     return { nodes, links };
-  }, [layout, expandedIds, orbitOpen, root, editMode]);
+  }, [layout, expandedIds, orbitNodeId, editMode]);
 
   const highlightedLinks = useMemo(() => new Set(activePath.slice(1).map((node, index) => `${activePath[index].id}->${node.id}`)), [activePath]);
 
@@ -120,24 +162,35 @@ export default function GraphCanvas({ root, layout, expandedIds, language, selec
   }
   function scheduleClose() {
     if (!closeTimerRef.current) closeTimerRef.current = setTimeout(() => {
-      if (!withinOrbitRef.current) setOrbitOpen(false);
+      if (!withinOrbitRef.current) setOrbitNodeId(null);
       closeTimerRef.current = null;
     }, 200);
   }
   function handlePointerMove(event: React.MouseEvent<HTMLDivElement>) {
-    if (!orbitOpen || !graphRef.current || !containerRef.current) return;
-    const center = graphRef.current.graph2ScreenCoords(0, 0);
+    if (!orbitNodeId || !graphRef.current || !containerRef.current) return;
+    const parent = layout.nodes.find((node) => node.id === orbitNodeId);
+    if (!parent) return;
+    const center = graphRef.current.graph2ScreenCoords(parent.x, parent.y);
     const bounds = containerRef.current.getBoundingClientRect();
     const x = event.clientX - bounds.left, y = event.clientY - bounds.top;
-    withinOrbitRef.current = Math.hypot(x - center.x, y - center.y) <= 142 * graphRef.current.zoom() + 10;
+    const safeRadius = (radii[parent.data.kind] + 43 + radii.action + 19) * graphRef.current.zoom() + 10;
+    withinOrbitRef.current = Math.hypot(x - center.x, y - center.y) <= safeRadius;
     if (withinOrbitRef.current) cancelClose();
     else scheduleClose();
+  }
+
+  function activateAction(action: CanvasAction) {
+    if (action.type === "link" && action.url) window.open(action.url, "_blank", "noopener,noreferrer");
+    if (action.type === "inspect") onDetails(action.parentId);
+    if (action.type === "add") onAddChild(action.parentId);
+    if (action.type === "delete") onDeleteNode(action.parentId);
+    setOrbitNodeId(null);
   }
 
   function drawNode(node: CanvasNode, ctx: CanvasRenderingContext2D, scale: number) {
     const x = node.x ?? node.fx, y = node.y ?? node.fy;
     const r = radii[node.kind];
-    const color = node.kind === "category" && node.id === "research" ? "#FBBF77" : colors[node.kind];
+    const color = node.action?.type === "delete" ? "#FDA4AF" : node.kind === "category" && node.id === "research" ? "#FBBF77" : colors[node.kind];
     const active = node.id === selectedId || node.id === hoveredId || node.id === activeBranchId;
     ctx.save();
     if (active || node.kind === "root") {
@@ -151,24 +204,30 @@ export default function GraphCanvas({ root, layout, expandedIds, language, selec
     ctx.fill(); ctx.shadowBlur = 0;
     ctx.strokeStyle = color; ctx.lineWidth = node.kind === "root" ? 3 : 2; ctx.stroke();
 
+    const avatar = node.item?.avatarUrl ? avatarCacheRef.current.get(node.item.avatarUrl) : null;
+    if (node.kind === "action") {
+      const icon = node.action?.icon.toLowerCase();
+      const glyph = icon === "github" ? "GH" : icon === "email" ? "@" : icon === "linkedin" ? "in" : icon === "cv" ? "CV" : icon === "plus" ? "+" : icon === "delete" ? "×" : icon === "info" ? "i" : "↗";
+      ctx.fillStyle = color; ctx.font = "700 11px Arial, sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(glyph, x, y);
+      ctx.restore();
+      return;
+    }
+    if (avatar) {
+      ctx.save(); ctx.beginPath(); ctx.arc(x, y, r - 3, 0, Math.PI * 2); ctx.clip();
+      ctx.drawImage(avatar, x - r + 3, y - r + 3, (r - 3) * 2, (r - 3) * 2);
+      ctx.restore();
+    } else if (node.kind === "root") {
+      ctx.fillStyle = "#D9F99D"; ctx.font = "700 25px Arial, sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("D.", x, y + 1);
+    } else {
+      ctx.fillStyle = color; ctx.font = `700 ${node.kind === "leaf" ? 9 : 12}px Arial, sans-serif`;
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(node.item!.label.en.trim().slice(0, 2).toUpperCase(), x, y);
+    }
     if (node.kind === "root") {
-      if (avatar) {
-        ctx.save(); ctx.beginPath(); ctx.arc(x, y, r - 4, 0, Math.PI * 2); ctx.clip();
-        ctx.drawImage(avatar, x - r + 4, y - r + 4, (r - 4) * 2, (r - 4) * 2);
-        ctx.restore();
-      } else {
-        ctx.fillStyle = "#D9F99D"; ctx.font = "700 25px Arial, sans-serif";
-        ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("D.", x, y + 1);
-      }
       ctx.beginPath(); ctx.arc(x, y, r + 23, 0, Math.PI * 2);
       ctx.strokeStyle = "#BEF26429"; ctx.lineWidth = 1; ctx.stroke();
-    } else if (node.kind === "social") {
-      const icon = node.social?.icon.toLowerCase();
-      const glyph = icon === "github" ? "GH" : icon === "email" ? "@" : icon === "linkedin" ? "in" : icon === "cv" ? "CV" : node.social?.label.slice(0, 2).toUpperCase() ?? "↗";
-      ctx.fillStyle = color; ctx.font = "700 10px Arial, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(glyph, x, y);
-    } else {
-      ctx.beginPath(); ctx.arc(x, y, node.kind === "leaf" ? 3.6 : 5, 0, Math.PI * 2);
-      ctx.fillStyle = color; ctx.fill();
     }
 
     if (node.hiddenChildren) {
@@ -178,12 +237,12 @@ export default function GraphCanvas({ root, layout, expandedIds, language, selec
       ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("+", x + r * .72, y - r * .72);
     }
 
-    const label = node.kind === "social" ? node.social?.label ?? "" : t(node.item!.label, language);
-    const fontSize = node.kind === "root" ? 14 : node.kind === "social" ? 10 : 12;
+    const label = t(node.item!.label, language);
+    const fontSize = node.kind === "root" ? 14 : 12;
     ctx.font = `${node.kind === "root" ? 700 : 600} ${fontSize / scale}px Arial, sans-serif`;
     ctx.textAlign = "center"; ctx.textBaseline = "top";
     ctx.fillStyle = node.kind === "root" ? "#EAF5D4" : "#D4E4E6";
-    ctx.fillText(label, x, y + r + 10 / scale);
+    ctx.fillText(label, x, y + r + 10 / scale, 150 / scale);
     ctx.restore();
   }
 
@@ -196,22 +255,20 @@ export default function GraphCanvas({ root, layout, expandedIds, language, selec
       backgroundColor="rgba(0,0,0,0)"
       cooldownTicks={0}
       autoPauseRedraw={false}
-      enableNodeDrag={editMode}
-      onNodeDragEnd={(raw) => { const node = raw as CanvasNode; if (node.kind !== "social") onNodeDragEnd(node.id, node.x, node.y); }}
+      enableNodeDrag={false}
       minZoom={0.42}
       maxZoom={2.4}
       nodeCanvasObjectMode={() => "replace"}
       nodeCanvasObject={(node, ctx, scale) => drawNode(node as CanvasNode, ctx, scale)}
       nodePointerAreaPaint={(node, paintColor, ctx) => { const item = node as CanvasNode; ctx.fillStyle = paintColor; ctx.beginPath(); ctx.arc(item.x ?? item.fx, item.y ?? item.fy, radii[item.kind] + 9, 0, Math.PI * 2); ctx.fill(); }}
-      nodeLabel={(node) => { const item = node as CanvasNode; return item.kind === "social" ? item.social?.label ?? "" : t(item.item!.label, language); }}
+      nodeLabel={(node) => { const item = node as CanvasNode; return item.kind === "action" ? t(item.action!.label, language) : t(item.item!.label, language); }}
       linkColor={(link) => { const item = link as CanvasLink; return item.orbit ? "#BEF26455" : highlightedLinks.has(`${endpointId(item.source)}->${endpointId(item.target)}`) ? "#BEF264" : "#52727A66"; }}
       linkWidth={(link) => { const item = link as CanvasLink; return highlightedLinks.has(`${endpointId(item.source)}->${endpointId(item.target)}`) ? 2.2 : 1.1; }}
       linkLineDash={(link) => (link as CanvasLink).orbit ? [2, 5] : null}
-      onRenderFramePre={(ctx) => { ctx.save(); ctx.strokeStyle = "#80A8A316"; ctx.lineWidth = 1; for (const radius of [110, 220, 360]) { ctx.beginPath(); ctx.arc(0, 0, radius, 0, Math.PI * 2); ctx.stroke(); } ctx.restore(); }}
-      onNodeHover={(raw) => { const node = raw as CanvasNode | null; setHoveredId(node?.id ?? null); if (editMode) return; if (node?.kind === "root" || node?.kind === "social") { withinOrbitRef.current = true; cancelClose(); setOrbitOpen(true); } else if (!withinOrbitRef.current) scheduleClose(); }}
-      onNodeClick={(raw) => { const node = raw as CanvasNode; if (editMode) { onNode(node.id); return; } if (node.kind === "social") { if (node.social) window.open(node.social.url, "_blank", "noopener,noreferrer"); return; } if (node.kind === "root") { setOrbitOpen((value) => !value); return; } onNode(node.id); }}
-      onNodeRightClick={(raw, event) => { event.preventDefault(); const node = raw as CanvasNode; if (node.kind !== "social") onDetails(node.id); }}
-      onBackgroundClick={() => { withinOrbitRef.current = false; setOrbitOpen(false); }}
+      onNodeHover={(raw) => { const node = raw as CanvasNode | null; setHoveredId(node?.kind === "action" ? node.action?.parentId ?? null : node?.id ?? null); if (node?.kind === "action") { withinOrbitRef.current = true; cancelClose(); } else if (node) { withinOrbitRef.current = true; cancelClose(); setOrbitNodeId(node.id); } else scheduleClose(); }}
+      onNodeClick={(raw) => { const node = raw as CanvasNode; if (node.kind === "action") { if (node.action) activateAction(node.action); return; } setOrbitNodeId(node.id); onNode(node.id); }}
+      onNodeRightClick={(raw, event) => { event.preventDefault(); const node = raw as CanvasNode; if (node.kind !== "action") onDetails(node.id); }}
+      onBackgroundClick={() => { withinOrbitRef.current = false; setOrbitNodeId(null); }}
     />}
   </div>;
 }

@@ -15,7 +15,7 @@ export function removeTreeNode(root: PortfolioTreeNode, id: string): PortfolioTr
 }
 
 export interface TreeValidationIssue {
-  code: "invalid-id" | "duplicate-id" | "invalid-kind" | "missing-label" | "missing-summary" | "missing-content" | "invalid-coordinates" | "incomplete-link" | "invalid-root";
+  code: "invalid-id" | "duplicate-id" | "invalid-kind" | "missing-label" | "missing-summary" | "missing-content" | "manual-coordinates" | "invalid-avatar" | "incomplete-link" | "incomplete-orbit-action" | "duplicate-orbit-action" | "invalid-root";
   id: string;
 }
 
@@ -31,10 +31,19 @@ export function validateTreeForSave(root: PortfolioTreeNode): TreeValidationIssu
       const value = node[field];
       if (value && (!value.vi.trim() || !value.en.trim())) return { code: field === "summary" ? "missing-summary" : "missing-content", id: node.id };
     }
-    if ((node.fx === undefined) !== (node.fy === undefined) ||
-        (node.fx !== undefined && (!Number.isFinite(node.fx) || !Number.isFinite(node.fy)))) return { code: "invalid-coordinates", id: node.id };
+    if ("fx" in node || "fy" in node) return { code: "manual-coordinates", id: node.id };
+    if (node.avatarUrl !== undefined && !node.avatarUrl.trim()) return { code: "invalid-avatar", id: node.id };
     for (const link of node.links ?? []) {
       if (!link.label.vi.trim() || !link.label.en.trim() || !link.url.trim()) return { code: "incomplete-link", id: node.id };
+    }
+    const actionIds = new Set<string>();
+    for (const action of node.orbitActions ?? []) {
+      if (!action.id.trim() || !action.label.vi.trim() || !action.label.en.trim() || !action.icon.trim() ||
+          (action.actionType !== undefined && !["link", "inspect"].includes(action.actionType)) ||
+          (action.actionType === "link" && !action.url?.trim()) ||
+          (action.url !== undefined && !action.url.trim())) return { code: "incomplete-orbit-action", id: node.id };
+      if (actionIds.has(action.id)) return { code: "duplicate-orbit-action", id: node.id };
+      actionIds.add(action.id);
     }
     for (const child of node.children ?? []) {
       const error = visit(child);

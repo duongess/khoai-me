@@ -4,7 +4,7 @@
     "application-shell": {
       "id": "application-shell",
       "name": "Static portfolio application",
-      "description": "Composes the full-screen radial canvas, a compact top-centered bilingual control bar and ancestor breadcrumb, global tree search, list fallback, URL state, pnpm tooling, static export, Vercel release instructions, and a development-only local tree editor. Production substitutes an empty editor module.",
+      "description": "Composes the full-screen radial canvas, top-centered bilingual controls with Recalculate Layout, ancestor breadcrumb, global tree search, list fallback, URL state, pnpm tooling, static export, Vercel release instructions, and a development-only local tree editor.",
       "files": [
         "README.md",
         "AGENTS.md",
@@ -39,6 +39,7 @@
         "Project dependencies install from pnpm-lock.yaml with pnpm 9.15.0.",
         "A node deep link reveals its ancestors and opens its detail drawer.",
         "The floating controls and deeper ancestor breadcrumb share a compact top-centered stack without obscuring the root node.",
+        "Recalculate Layout recomputes deterministic positions and recenters the graph.",
         "The local editor can be activated only in development; the exported production assets exclude its file picker and authoring UI.",
         "Local .env files remain ignored by Git."
       ]
@@ -46,7 +47,7 @@
     "graph-exploration": {
       "id": "graph-exploration",
       "name": "Interactive radial tree exploration",
-      "description": "Renders a fixed full-screen radial tree with custom canvas nodes, progressive expansion, highlighted ancestor edges, a centered clickable ancestor breadcrumb, and a timed root social orbit. In development edit mode, canvas nodes can be selected and dragged for in-memory authoring. The legacy flat filter helper remains available in the repository.",
+      "description": "Renders the rooted tree on a clean fixed canvas with clipped per-node avatars, monogram fallbacks, progressive one-way expansion, second-click details, highlighted ancestor edges, and hover action bubbles around any node. Root socials remain available as orbit links; development edit mode shows add and delete bubbles.",
       "files": [
         "src/widgets/knowledge-graph/ui/GraphCanvas.tsx",
         "src/features/graph-filter/lib/filterGraph.ts"
@@ -56,24 +57,26 @@
         "portfolio-content"
       ],
       "invariants": [
-        "Browsing canvas interactions never change stored tree data; edit-mode drags update only the in-memory tree until explicit save.",
-        "The radial canvas uses fixed node coordinates and zero force simulation cooldown ticks outside an active edit-mode drag.",
-        "The root remains at the origin and its social orbit stays open while the pointer crosses the hover-safe radius in browsing mode.",
-        "Collapsed tree nodes show a visual expansion indicator.",
-        "Expanded branches remain reachable through clickable centered breadcrumbs, and branch details remain available through a context click or breadcrumb selection.",
-        "Node dragging is enabled only in development edit mode and the root cannot be repositioned."
+        "Browsing canvas interactions never change stored tree data.",
+        "The radial canvas keeps computed node coordinates fixed with zero force simulation cooldown ticks and no decorative guide rings.",
+        "A collapsed branch expands on first click; clicking an already expanded node or a leaf opens its detail drawer and URL endpoint.",
+        "Every visible node can show hover action bubbles with a safe pointer radius and a 200 millisecond close delay.",
+        "Root socials remain link actions; edit mode shows Add Child on every node and Delete Node only on non-root nodes.",
+        "Node avatars display as clipped circles when loaded and fall back to a monogram when absent or unavailable.",
+        "Collapsed tree nodes show a visual expansion indicator, and node dragging is disabled."
       ]
     },
     "graph-model": {
       "id": "graph-model",
       "name": "Knowledge graph and rooted portfolio tree model",
-      "description": "Defines the bilingual rooted portfolio tree and computes a d3 radial layout from expanded nodes. The existing pure flat graph builder remains in the repository for compatibility.",
+      "description": "Defines the bilingual rooted portfolio tree with optional per-node avatars and orbit actions. A pure TypeScript engine allocates visible subtrees deterministic weighted angular sectors and places each depth on a collision-spaced concentric ring. The legacy pure flat graph builder remains for compatibility.",
       "files": [
         "src/entities/graph/model/types.ts",
         "src/entities/graph/lib/buildGraph.ts",
         "src/entities/graph/lib/computeRadialLayout.ts",
         "src/data/graph.json",
-        "src/shared/config/theme.ts"
+        "src/shared/config/theme.ts",
+        "public/project-node.svg"
       ],
       "dependsOn": [
         "portfolio-content"
@@ -81,7 +84,10 @@
       "invariants": [
         "The rooted portfolio data has one root and unique node IDs with bilingual labels.",
         "Only the root and direct children of expanded nodes appear in a computed radial layout.",
-        "The radial layout locks the root at the origin and applies paired manual coordinates when present.",
+        "The radial layout is deterministic, locks the root at the origin, and points the first visible branch upward.",
+        "Visible subtree weights allocate proportional angular sectors; nodes at each depth share a ring whose radius grows when needed to separate labels.",
+        "Portfolio tree nodes do not store manual fx or fy coordinates.",
+        "Per-node avatar URLs and orbit action labels are optional; orbit action labels contain both Vietnamese and English text.",
         "The legacy flat graph builder remains pure and shares technology nodes by tag."
       ]
     },
@@ -126,7 +132,7 @@
     "tree-editor": {
       "id": "tree-editor",
       "name": "Local visual tree editor",
-      "description": "Provides a development-only visual editor for the rooted portfolio tree. Maintainers select and drag canvas nodes, edit bilingual fields and links, add or delete children, link a local graph.json file through the browser File System Access API, and explicitly save or copy the JSON. Production resolves the editor UI to an empty module.",
+      "description": "Provides a development-only visual editor for the rooted tree. Maintainers select nodes, edit bilingual fields, tags, links, per-node avatar URLs and orbit actions, add or delete children, and explicitly save or copy graph.json through the browser File System Access API. Node positions are computed automatically and production resolves the editor UI to an empty module.",
       "files": [
         "src/features/tree-editor/lib/treeEdits.ts",
         "src/features/tree-editor/ui/TreeEditor.tsx",
@@ -142,7 +148,7 @@
         "Editor changes remain in memory until the maintainer explicitly saves them to a linked graph.json file.",
         "Saving serializes the full rooted tree as two-space JSON with a trailing newline and requires a linked graph.json file.",
         "The root ID and kind remain root; saved node IDs are unique slugs and localized fields contain non-empty Vietnamese and English text.",
-        "Manual coordinates are finite paired fx and fy values; resetting layout removes both values.",
+        "Nodes contain no manual coordinates, and adding or deleting a node recomputes its position from the rooted tree.",
         "Deleting a node requires confirmation and never deletes the root."
       ]
     },
@@ -182,7 +188,7 @@
     "versioned-release-pipeline": {
       "id": "versioned-release-pipeline",
       "name": "Version driven release pipeline",
-      "description": "Validates legacy static portfolio data and the new rooted tree, runs a pnpm quality gate for main pushes and pull requests, and creates a GitHub Release after a version-changing main push while Vercel Git Integration independently controls production deployment.",
+      "description": "Validates legacy static portfolio data and the rooted tree with per-node avatars and orbit actions, runs a pnpm quality gate for main pushes and pull requests, and creates a GitHub Release after a version-changing main push while Vercel Git Integration independently controls production deployment.",
       "files": [
         "scripts/validate-data.mjs",
         ".github/workflows/pipeline.yml",
@@ -195,7 +201,7 @@
       ],
       "invariants": [
         "Data validation rejects duplicate generated legacy graph node IDs and duplicate recursive tree node IDs, missing required fields, and empty Vietnamese or English localized text.",
-        "Tree validation rejects invalid node kinds and nonnumeric manual coordinates.",
+        "Tree validation rejects invalid node kinds, manual coordinates, empty avatar URLs, and incomplete or duplicate per-node orbit actions.",
         "CI runs validation, lint, TypeScript checking, and static export on every main push and pull request.",
         "GitHub Release creation requires a successful CI job and a package version change on a main push.",
         "The first commit or a commit without a previous package.json does not fail version detection.",

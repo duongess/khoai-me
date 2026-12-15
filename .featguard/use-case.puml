@@ -14,6 +14,7 @@ rectangle "Static Portfolio" {
   usecase "Open a deep link" as DeepLink
 }
 rectangle "Repository Delivery" {
+  usecase "Maintain rooted portfolio data" as TreeData
   usecase "Bump package version" as Bump
   usecase "Validate portfolio data" as Validate
   usecase "Run quality gate" as Quality
@@ -29,11 +30,13 @@ Visitor --> DeepLink
 Filter ..> Explore : extends
 Inspect ..> Explore : extends
 DeepLink ..> Inspect : may select node
+Maintainer --> TreeData
 Maintainer --> Bump
 Maintainer --> Quality
 CI --> Quality
 CI --> Release
 Vercel --> Deploy
+TreeData ..> Validate : checked by
 Quality ..> Validate : includes
 Release ..> Quality : requires success
 Release ..> Bump : requires version change

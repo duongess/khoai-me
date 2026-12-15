@@ -55,8 +55,10 @@ function validateAllLocalizedObjects(value, path) {
 
 const profile = readJson("src/shared/data/profile.json");
 const projects = readJson("src/shared/data/projects.json");
+const tree = readJson("src/data/graph.json");
 const nodeIds = new Map();
 const technologyIds = new Map();
+const treeNodeIds = new Map();
 
 function registerNode(id, path) {
   if (typeof id !== "string" || !id.trim()) return;
@@ -109,9 +111,47 @@ for (const [id, tag] of technologyIds) registerNode(id, `technology tag ${JSON.s
 if (profile !== null) validateAllLocalizedObjects(profile, "profile");
 if (projects !== null) validateAllLocalizedObjects(projects, "projects");
 
+function validateTreeNode(node, path) {
+  if (!isRecord(node)) { errors.push(`${path} must be an object`); return; }
+  requiredText(node.id, `${path}.id`);
+  if (typeof node.id === "string" && node.id.trim()) {
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(node.id)) errors.push(`${path}.id must be a lowercase slug`);
+    const previous = treeNodeIds.get(node.id);
+    if (previous) errors.push(`${path}.id duplicates tree node ID ${JSON.stringify(node.id)} from ${previous}`);
+    else treeNodeIds.set(node.id, `${path}.id`);
+  }
+  if (!["root", "category", "branch", "leaf"].includes(node.kind)) errors.push(`${path}.kind must be root, category, branch, or leaf`);
+  localized(node.label, `${path}.label`);
+  if (node.summary !== undefined) localized(node.summary, `${path}.summary`);
+  if (node.content !== undefined) localized(node.content, `${path}.content`);
+  for (const axis of ["fx", "fy"]) {
+    if (node[axis] !== undefined && (typeof node[axis] !== "number" || !Number.isFinite(node[axis]))) {
+      errors.push(`${path}.${axis} must be a finite number`);
+    }
+  }
+  if (node.avatarUrl !== undefined) requiredText(node.avatarUrl, `${path}.avatarUrl`);
+  if (node.tags !== undefined) array(node.tags, `${path}.tags`, requiredText);
+  if (node.links !== undefined) array(node.links, `${path}.links`, (link, linkPath) => {
+    if (!isRecord(link)) { errors.push(`${linkPath} must be an object`); return; }
+    localized(link.label, `${linkPath}.label`);
+    requiredText(link.url, `${linkPath}.url`);
+  });
+  if (node.socials !== undefined) array(node.socials, `${path}.socials`, (social, socialPath) => {
+    if (!isRecord(social)) { errors.push(`${socialPath} must be an object`); return; }
+    for (const key of ["id", "label", "url", "icon"]) requiredText(social[key], `${socialPath}.${key}`);
+  });
+  if (node.children !== undefined) array(node.children, `${path}.children`, validateTreeNode);
+}
+
+if (tree !== null) {
+  validateTreeNode(tree, "graph");
+  if (tree.id !== "root" || tree.kind !== "root") errors.push("graph must have a root node with id and kind set to root");
+  validateAllLocalizedObjects(tree, "graph");
+}
+
 if (errors.length) {
   for (const error of [...new Set(errors)]) console.error(`Data validation: ${error}`);
   process.exitCode = 1;
 } else {
-  console.log(`Data valid: ${nodeIds.size} unique graph nodes across profile and projects.`);
+  console.log(`Data valid: ${treeNodeIds.size} unique tree nodes and ${nodeIds.size} legacy graph nodes.`);
 }

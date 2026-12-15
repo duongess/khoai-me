@@ -5,7 +5,7 @@ start
 :Check out the repository with two commits of history;
 :Set up pnpm 9.15.0 and Node.js 20;
 :Install dependencies from the frozen lockfile;
-:Validate static profile and project data;
+:Validate legacy profile and project data and the recursive rooted tree;
 :Run ESLint and TypeScript checks;
 :Build the static site into out/;
 if (All checks pass?) then (yes)

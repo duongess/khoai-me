@@ -1,0 +1,15 @@
+@startuml
+title Compute Radial Tree Layout
+start
+:Receive full rooted tree and expanded node IDs;
+:Keep root and children only where the parent ID is expanded;
+:Create a d3 hierarchy from the visible tree;
+:Apply radial tree layout with depth-aware separation;
+:Convert angle and radius to Cartesian coordinates;
+if (Node has numeric fx and fy?) then (yes)
+  :Use manual x and y coordinates;
+endif
+:Lock the root at coordinate (0, 0);
+:Return visible nodes and parent links;
+stop
+@enduml

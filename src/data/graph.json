@@ -1,0 +1,96 @@
+{
+  "id": "root",
+  "kind": "root",
+  "label": { "vi": "Duong.", "en": "Duong." },
+  "summary": {
+    "vi": "Cấn Tất Dương — sinh viên Trường Đại học Xây dựng Hà Nội.",
+    "en": "Cấn Tất Dương — student at Hanoi University of Civil Engineering."
+  },
+  "socials": [
+    { "id": "github", "label": "GitHub", "url": "https://github.com/duongess", "icon": "github" }
+  ],
+  "children": [
+    {
+      "id": "study",
+      "kind": "category",
+      "label": { "vi": "Học tập", "en": "Study" },
+      "fx": 0,
+      "fy": -220,
+      "children": [
+        {
+          "id": "hanoi-university-of-civil-engineering",
+          "kind": "leaf",
+          "label": {
+            "vi": "Trường Đại học Xây dựng Hà Nội",
+            "en": "Hanoi University of Civil Engineering"
+          }
+        }
+      ]
+    },
+    {
+      "id": "projects",
+      "kind": "category",
+      "label": { "vi": "Dự án", "en": "Projects" },
+      "fx": 220,
+      "fy": 0,
+      "children": [
+        {
+          "id": "selected-projects",
+          "kind": "branch",
+          "label": { "vi": "Dự án tiêu biểu", "en": "Selected projects" },
+          "children": [
+            {
+              "id": "khoai-fish",
+              "kind": "leaf",
+              "label": { "vi": "khoai-fish", "en": "khoai-fish" }
+            },
+            {
+              "id": "khoai-fingerprint-core",
+              "kind": "leaf",
+              "label": { "vi": "khoai-fingerprint-core", "en": "khoai-fingerprint-core" },
+              "tags": ["Rust", "Linux X11", "Windows"]
+            },
+            {
+              "id": "khoai-featguard-mcp",
+              "kind": "leaf",
+              "label": { "vi": "khoai-featguard-mcp", "en": "khoai-featguard-mcp" }
+            },
+            {
+              "id": "denso-factory-hacks-2026",
+              "kind": "leaf",
+              "label": { "vi": "DENSO Factory Hacks 2026", "en": "DENSO Factory Hacks 2026" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "work",
+      "kind": "category",
+      "label": { "vi": "Công việc", "en": "Work" },
+      "fx": 0,
+      "fy": 220,
+      "children": [
+        {
+          "id": "healcode",
+          "kind": "leaf",
+          "label": { "vi": "healcode", "en": "healcode" }
+        }
+      ]
+    },
+    {
+      "id": "research",
+      "kind": "category",
+      "label": { "vi": "Nghiên cứu", "en": "Research" },
+      "fx": -220,
+      "fy": 0,
+      "children": [
+        {
+          "id": "khoai-llm",
+          "kind": "leaf",
+          "label": { "vi": "khoai-llm", "en": "khoai-llm" }
+        }
+      ]
+    }
+  ]
+}

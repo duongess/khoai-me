@@ -4,7 +4,7 @@
     "application-shell": {
       "id": "application-shell",
       "name": "Static portfolio application",
-      "description": "Composes graph and list experiences with the navbar, keyboard search focus, styles, metadata, pnpm tooling, static Next.js export configuration, and Vercel Git Integration release instructions.",
+      "description": "Composes graph and list experiences with the navbar, keyboard search focus, styles, metadata, pnpm tooling including d3-hierarchy, static Next.js export configuration, and Vercel Git Integration release instructions.",
       "files": [
         "README.md",
         "AGENTS.md",
@@ -55,20 +55,23 @@
     },
     "graph-model": {
       "id": "graph-model",
-      "name": "Knowledge graph model",
-      "description": "Builds profile, project, and shared technology nodes with edges derived from static project tags.",
+      "name": "Knowledge graph and rooted portfolio tree model",
+      "description": "Defines the bilingual rooted portfolio tree and computes a d3 radial layout from expanded nodes. The existing pure flat graph builder remains available to the current canvas and list views during migration.",
       "files": [
         "src/entities/graph/model/types.ts",
         "src/entities/graph/lib/buildGraph.ts",
+        "src/entities/graph/lib/computeRadialLayout.ts",
+        "src/data/graph.json",
         "src/shared/config/theme.ts"
       ],
       "dependsOn": [
         "portfolio-content"
       ],
       "invariants": [
-        "The profile is the root node and links to every project.",
-        "Each project links to a shared technology node for each tag.",
-        "Graph construction is a pure function over static content."
+        "The rooted portfolio data has one root and unique node IDs with bilingual labels.",
+        "Only the root and direct children of expanded nodes appear in a computed radial layout.",
+        "The radial layout locks the root at the origin and applies paired manual coordinates when present.",
+        "The existing flat graph builder remains pure, links the profile to every project, and shares technology nodes by tag until the UI migration."
       ]
     },
     "portfolio-content": {
@@ -126,7 +129,7 @@
     "versioned-release-pipeline": {
       "id": "versioned-release-pipeline",
       "name": "Version driven release pipeline",
-      "description": "Validates static portfolio data and runs a pnpm quality gate for main pushes and pull requests; creates a GitHub Release after a version-changing main push while Vercel Git Integration independently controls production deployment through its Ignored Build Step.",
+      "description": "Validates legacy static portfolio data and the new rooted tree, runs a pnpm quality gate for main pushes and pull requests, and creates a GitHub Release after a version-changing main push while Vercel Git Integration independently controls production deployment.",
       "files": [
         "scripts/validate-data.mjs",
         ".github/workflows/pipeline.yml",
@@ -134,10 +137,12 @@
       ],
       "dependsOn": [
         "application-shell",
-        "portfolio-content"
+        "portfolio-content",
+        "graph-model"
       ],
       "invariants": [
-        "Data validation rejects duplicate generated graph node IDs, missing required fields, and empty Vietnamese or English localized text.",
+        "Data validation rejects duplicate generated legacy graph node IDs and duplicate recursive tree node IDs, missing required fields, and empty Vietnamese or English localized text.",
+        "Tree validation rejects invalid node kinds and nonnumeric manual coordinates.",
         "CI runs validation, lint, TypeScript checking, and static export on every main push and pull request.",
         "GitHub Release creation requires a successful CI job and a package version change on a main push.",
         "The first commit or a commit without a previous package.json does not fail version detection.",

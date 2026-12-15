@@ -1,5 +1,9 @@
 @startuml
 title Portfolio Data and UI Structures
+class BilingualText {
+  +vi: string
+  +en: string
+}
 class ProfileInfo {
   +id: string
   +name: string
@@ -16,6 +20,47 @@ class ProjectItem {
   +tags: string[]
   +links: SocialLink[]
 }
+class PortfolioTreeNode {
+  +id: string
+  +kind: root | category | branch | leaf
+  +label: BilingualText
+  +summary?: BilingualText
+  +content?: BilingualText
+  +tags?: string[]
+  +links?: PortfolioTreeLink[]
+  +avatarUrl?: string
+  +socials?: PortfolioSocial[]
+  +fx?: number
+  +fy?: number
+  +children?: PortfolioTreeNode[]
+}
+class PortfolioTreeLink {
+  +label: BilingualText
+  +url: string
+}
+class PortfolioSocial {
+  +id: string
+  +label: string
+  +url: string
+  +icon: string
+}
+class RadialLayoutNode {
+  +id: string
+  +parentId: string?
+  +depth: number
+  +angle: number
+  +radius: number
+  +x: number
+  +y: number
+}
+class RadialLayout {
+  +nodes: RadialLayoutNode[]
+  +links: RadialLayoutLink[]
+}
+class RadialLayoutEngine {
+  +computeRadialLayout(root, expandedIds, maxRadius): RadialLayout
+  +getAncestorPath(root, targetId): PortfolioTreeNode[]
+}
 class GraphNode {
   +id: string
   +kind: GraphNodeKind
@@ -30,11 +75,6 @@ class GraphEdge {
 class GraphData {
   +nodes: GraphNode[]
   +edges: GraphEdge[]
-}
-class UrlState {
-  +nodeId: string?
-  +language: Language
-  +view: ViewMode
 }
 class GraphBuilder {
   +buildGraph(profile, projects): GraphData
@@ -53,13 +93,20 @@ class ClassicCvView {
   +showProjects()
   +showTechnologies()
 }
-ProfileInfo "1" --> "*" ProjectItem : portfolio
+PortfolioTreeNode *-- PortfolioTreeNode : children
+PortfolioTreeNode *-- PortfolioTreeLink
+PortfolioTreeNode *-- PortfolioSocial
+RadialLayout *-- RadialLayoutNode
+RadialLayoutNode --> PortfolioTreeNode : data
+RadialLayoutEngine ..> PortfolioTreeNode : reads
+RadialLayoutEngine ..> RadialLayout : creates
+ProfileInfo "1" --> "*" ProjectItem : current portfolio data
 GraphData *-- GraphNode
 GraphData *-- GraphEdge
 GraphNode --> ProjectItem
 GraphNode --> ProfileInfo
-GraphBuilder ..> GraphData : creates
-GraphCanvas ..> GraphData : renders
-NodeInspector ..> GraphData : reads
-ClassicCvView ..> ProjectItem : displays
+GraphBuilder ..> GraphData : current view projection
+GraphCanvas ..> GraphData : current view
+NodeInspector ..> GraphData : current view
+ClassicCvView ..> ProjectItem : current view
 @enduml

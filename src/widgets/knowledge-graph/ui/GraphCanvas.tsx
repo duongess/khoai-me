@@ -30,8 +30,10 @@ interface Props {
   activeBranchId: string | null;
   activePath: PortfolioTreeNode[];
   focusRequest: FocusRequest | null;
+  editMode: boolean;
   onNode: (id: string) => void;
   onDetails: (id: string) => void;
+  onNodeDragEnd: (id: string, x: number, y: number) => void;
 }
 
 const colors: Record<CanvasKind, string> = {
@@ -43,7 +45,7 @@ function endpointId(endpoint: CanvasLink["source"] | number | undefined): string
   return typeof endpoint === "object" ? endpoint.id : String(endpoint ?? "");
 }
 
-export default function GraphCanvas({ root, layout, expandedIds, language, selectedId, activeBranchId, activePath, focusRequest, onNode, onDetails }: Props) {
+export default function GraphCanvas({ root, layout, expandedIds, language, selectedId, activeBranchId, activePath, focusRequest, editMode, onNode, onDetails, onNodeDragEnd }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const graphRef = useRef<ForceGraphMethods | undefined>(undefined);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -99,7 +101,7 @@ export default function GraphCanvas({ root, layout, expandedIds, language, selec
       x: node.x, y: node.y, fx: node.x, fy: node.y,
     }));
     const links: CanvasLink[] = layout.links.map((link) => ({ source: link.source, target: link.target }));
-    if (orbitOpen) {
+    if (orbitOpen && !editMode) {
       for (const [index, social] of (root.socials ?? []).entries()) {
         const angle = index / Math.max(root.socials?.length ?? 1, 1) * Math.PI * 2 - Math.PI / 2;
         const x = Math.cos(angle) * 87, y = Math.sin(angle) * 87;
@@ -108,7 +110,7 @@ export default function GraphCanvas({ root, layout, expandedIds, language, selec
       }
     }
     return { nodes, links };
-  }, [layout, expandedIds, orbitOpen, root]);
+  }, [layout, expandedIds, orbitOpen, root, editMode]);
 
   const highlightedLinks = useMemo(() => new Set(activePath.slice(1).map((node, index) => `${activePath[index].id}->${node.id}`)), [activePath]);
 
@@ -194,7 +196,8 @@ export default function GraphCanvas({ root, layout, expandedIds, language, selec
       backgroundColor="rgba(0,0,0,0)"
       cooldownTicks={0}
       autoPauseRedraw={false}
-      enableNodeDrag={false}
+      enableNodeDrag={editMode}
+      onNodeDragEnd={(raw) => { const node = raw as CanvasNode; if (node.kind !== "social") onNodeDragEnd(node.id, node.x, node.y); }}
       minZoom={0.42}
       maxZoom={2.4}
       nodeCanvasObjectMode={() => "replace"}
@@ -205,8 +208,8 @@ export default function GraphCanvas({ root, layout, expandedIds, language, selec
       linkWidth={(link) => { const item = link as CanvasLink; return highlightedLinks.has(`${endpointId(item.source)}->${endpointId(item.target)}`) ? 2.2 : 1.1; }}
       linkLineDash={(link) => (link as CanvasLink).orbit ? [2, 5] : null}
       onRenderFramePre={(ctx) => { ctx.save(); ctx.strokeStyle = "#80A8A316"; ctx.lineWidth = 1; for (const radius of [110, 220, 360]) { ctx.beginPath(); ctx.arc(0, 0, radius, 0, Math.PI * 2); ctx.stroke(); } ctx.restore(); }}
-      onNodeHover={(raw) => { const node = raw as CanvasNode | null; setHoveredId(node?.id ?? null); if (node?.kind === "root" || node?.kind === "social") { withinOrbitRef.current = true; cancelClose(); setOrbitOpen(true); } else if (!withinOrbitRef.current) scheduleClose(); }}
-      onNodeClick={(raw) => { const node = raw as CanvasNode; if (node.kind === "social") { if (node.social) window.open(node.social.url, "_blank", "noopener,noreferrer"); return; } if (node.kind === "root") { setOrbitOpen((value) => !value); return; } onNode(node.id); }}
+      onNodeHover={(raw) => { const node = raw as CanvasNode | null; setHoveredId(node?.id ?? null); if (editMode) return; if (node?.kind === "root" || node?.kind === "social") { withinOrbitRef.current = true; cancelClose(); setOrbitOpen(true); } else if (!withinOrbitRef.current) scheduleClose(); }}
+      onNodeClick={(raw) => { const node = raw as CanvasNode; if (editMode) { onNode(node.id); return; } if (node.kind === "social") { if (node.social) window.open(node.social.url, "_blank", "noopener,noreferrer"); return; } if (node.kind === "root") { setOrbitOpen((value) => !value); return; } onNode(node.id); }}
       onNodeRightClick={(raw, event) => { event.preventDefault(); const node = raw as CanvasNode; if (node.kind !== "social") onDetails(node.id); }}
       onBackgroundClick={() => { withinOrbitRef.current = false; setOrbitOpen(false); }}
     />}

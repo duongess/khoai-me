@@ -1,0 +1,32 @@
+@startuml
+title Edit Portfolio Tree Locally
+start
+:Run the site in development;
+:Enable Edit Mode with the badge, E key, or edit=1 query;
+:Select a canvas node;
+repeat
+  if (Drag node?) then (yes)
+    :Round its position and store paired fx and fy in memory;
+  else (no)
+    :Edit bilingual fields, tags, links, kind, or coordinates;
+  endif
+  if (Add child?) then (yes)
+    :Create a unique child and expand its parent;
+  endif
+  if (Delete node?) then (yes)
+    :Confirm deletion of a non-root subtree;
+  endif
+  if (Reset layout?) then (yes)
+    :Remove paired manual coordinates;
+  endif
+repeat while (Continue editing?) is (yes)
+:Validate unique IDs, bilingual fields, kinds, links, and coordinates;
+if (Linked graph.json file available?) then (yes)
+  :Create writable stream through File System Access API;
+  :Write two-space JSON with a trailing newline;
+  :Close writable stream;
+else (no)
+  :Offer Copy JSON fallback;
+endif
+stop
+@enduml

@@ -4,7 +4,7 @@
     "application-shell": {
       "id": "application-shell",
       "name": "Static portfolio application",
-      "description": "Composes the full-screen radial canvas, floating bilingual controls, global tree search, list fallback, URL state, pnpm tooling, static export, and Vercel release instructions.",
+      "description": "Composes the full-screen radial canvas, floating bilingual controls, global tree search, list fallback, URL state, pnpm tooling, static export, Vercel release instructions, and a development-only local tree editor. Production substitutes an empty editor module.",
       "files": [
         "README.md",
         "AGENTS.md",
@@ -29,20 +29,23 @@
         "tree-search",
         "graph-exploration",
         "portfolio-views",
-        "url-state"
+        "url-state",
+        "tree-editor"
       ],
       "invariants": [
         "The application exports as a static site with unoptimized images and no runtime backend.",
         "The Next.js App Router lives in src/app and no src/pages directory is created.",
         "The application supports graph and hierarchical list views with the VI/EN toggle.",
         "Project dependencies install from pnpm-lock.yaml with pnpm 9.15.0.",
-        "A node deep link reveals its ancestors and opens its detail drawer."
+        "A node deep link reveals its ancestors and opens its detail drawer.",
+        "The local editor can be activated only in development; the exported production assets exclude its file picker and authoring UI.",
+        "Local .env files remain ignored by Git."
       ]
     },
     "graph-exploration": {
       "id": "graph-exploration",
       "name": "Interactive radial tree exploration",
-      "description": "Renders a fixed full-screen radial tree with custom canvas nodes, progressive expansion, highlighted ancestor edges, and a timed root social orbit. The legacy flat filter helper remains available in the repository.",
+      "description": "Renders a fixed full-screen radial tree with custom canvas nodes, progressive expansion, highlighted ancestor edges, and a timed root social orbit. In development edit mode, canvas nodes can be selected and dragged for in-memory authoring. The legacy flat filter helper remains available in the repository.",
       "files": [
         "src/widgets/knowledge-graph/ui/GraphCanvas.tsx",
         "src/features/graph-filter/lib/filterGraph.ts"
@@ -52,10 +55,11 @@
         "portfolio-content"
       ],
       "invariants": [
-        "Canvas interaction never changes source tree data.",
-        "The radial canvas uses fixed node coordinates and zero force simulation cooldown ticks.",
-        "The root remains at the origin and its social orbit stays open while the pointer crosses the hover-safe radius.",
-        "Collapsed tree nodes show a visual expansion indicator."
+        "Browsing canvas interactions never change stored tree data; edit-mode drags update only the in-memory tree until explicit save.",
+        "The radial canvas uses fixed node coordinates and zero force simulation cooldown ticks outside an active edit-mode drag.",
+        "The root remains at the origin and its social orbit stays open while the pointer crosses the hover-safe radius in browsing mode.",
+        "Collapsed tree nodes show a visual expansion indicator.",
+        "Node dragging is enabled only in development edit mode and the root cannot be repositioned."
       ]
     },
     "graph-model": {
@@ -115,6 +119,29 @@
         "The new list and graph views use the same rooted tree data.",
         "External links open safely in a new tab.",
         "A share control copies a production deep link for the active node."
+      ]
+    },
+    "tree-editor": {
+      "id": "tree-editor",
+      "name": "Local visual tree editor",
+      "description": "Provides a development-only visual editor for the rooted portfolio tree. Maintainers select and drag canvas nodes, edit bilingual fields and links, add or delete children, link a local graph.json file through the browser File System Access API, and explicitly save or copy the JSON. Production resolves the editor UI to an empty module.",
+      "files": [
+        "src/features/tree-editor/lib/treeEdits.ts",
+        "src/features/tree-editor/ui/TreeEditor.tsx",
+        "src/features/tree-editor/ui/TreeEditor.production.tsx",
+        "src/features/tree-editor/ui/tree-editor.css"
+      ],
+      "dependsOn": [
+        "graph-model",
+        "graph-exploration"
+      ],
+      "invariants": [
+        "The editor mounts only in development and its file picker code and styles are absent from the static production export.",
+        "Editor changes remain in memory until the maintainer explicitly saves them to a linked graph.json file.",
+        "Saving serializes the full rooted tree as two-space JSON with a trailing newline and requires a linked graph.json file.",
+        "The root ID and kind remain root; saved node IDs are unique slugs and localized fields contain non-empty Vietnamese and English text.",
+        "Manual coordinates are finite paired fx and fy values; resetting layout removes both values.",
+        "Deleting a node requires confirmation and never deletes the root."
       ]
     },
     "tree-search": {

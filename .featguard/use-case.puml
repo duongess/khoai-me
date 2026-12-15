@@ -17,6 +17,8 @@ rectangle "Static Portfolio" {
 }
 rectangle "Repository Delivery" {
   usecase "Maintain rooted portfolio data" as TreeData
+  usecase "Edit tree locally" as EditTree
+  usecase "Save graph.json" as SaveTree
   usecase "Bump package version" as Bump
   usecase "Validate portfolio data" as Validate
   usecase "Run quality gate" as Quality
@@ -36,6 +38,11 @@ Search ..> Inspect : reveals result
 DeepLink ..> Inspect : opens node
 Social ..> Explore : extends
 Maintainer --> TreeData
+Maintainer --> EditTree
+Maintainer --> SaveTree
+EditTree ..> TreeData : updates in memory
+SaveTree ..> EditTree : follows
+SaveTree ..> Validate : validates first
 Maintainer --> Bump
 Maintainer --> Quality
 CI --> Quality

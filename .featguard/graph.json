@@ -4,7 +4,7 @@
     "application-shell": {
       "id": "application-shell",
       "name": "Static portfolio application",
-      "description": "Composes the full-screen radial canvas, top-centered bilingual controls, ancestor breadcrumb, global tree search, list fallback, URL state, pnpm tooling, static export, Vercel release instructions, and a development-only local editor whose authoring toolbar stays accessible beside the shared detail sidebar.",
+      "description": "Composes the full-screen radial canvas, top-centered bilingual controls, ancestor breadcrumb, global tree search, list fallback, URL state, pnpm tooling, static export, Vercel release instructions, and a development-only local editor with direct file writes or a graph.json download fallback.",
       "files": [
         "README.md",
         "AGENTS.md",
@@ -137,7 +137,7 @@
     "tree-editor": {
       "id": "tree-editor",
       "name": "Local visual tree editor",
-      "description": "Provides development-only authoring inside the shared detail sidebar. Maintainers edit bilingual fields, tags, links, per-node avatar URLs and orbit actions, add children from the sidebar or canvas orbit, confirm subtree deletion in a modal, recalculate layout, and explicitly save or copy graph.json through the browser File System Access API. Production resolves the editor UI to an empty module.",
+      "description": "Provides development-only authoring inside the shared detail sidebar. Maintainers edit bilingual fields, tags, links, per-node avatar URLs and orbit actions, add children, confirm subtree deletion, recalculate layout, and save through a linked File System Access API handle or download graph.json when direct writing is unavailable. Copy JSON uses Clipboard API or a textarea fallback. Production resolves the editor UI to an empty module.",
       "files": [
         "src/features/tree-editor/lib/treeEdits.ts",
         "src/features/tree-editor/ui/TreeEditor.tsx",
@@ -154,10 +154,11 @@
         "The default visitor view has no authoring controls, and the old standalone editor panel is absent.",
         "Editing a selected node uses the same detail sidebar shell as visitor inspection and updates the in-memory tree.",
         "Editor changes remain in memory until the maintainer explicitly saves them to a linked graph.json file.",
-        "Saving serializes the full rooted tree as two-space JSON with a trailing newline and requires a linked graph.json file.",
+        "Saving validates and serializes the full rooted tree as two-space JSON with a trailing newline. A linked graph.json handle is written directly; an unlinked or failed direct write downloads graph.json.",
         "The root ID and kind remain root; saved node IDs are unique slugs and localized fields contain non-empty Vietnamese and English text.",
         "Nodes contain no manual coordinates, and adding or deleting a node recomputes its position from the rooted tree.",
-        "Deleting a non-root node or subtree requires explicit confirmation in a bilingual modal."
+        "Deleting a non-root node or subtree requires explicit confirmation in a bilingual modal.",
+        "Copy JSON uses the Clipboard API when available and falls back to a temporary textarea and document copy command when it is unavailable or denied."
       ]
     },
     "tree-search": {

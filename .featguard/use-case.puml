@@ -21,6 +21,8 @@ rectangle "Repository Delivery" {
   usecase "Edit tree in detail sidebar" as EditTree
   usecase "Confirm subtree deletion" as ConfirmDelete
   usecase "Save graph.json" as SaveTree
+  usecase "Link graph.json" as LinkTree
+  usecase "Download graph.json fallback" as DownloadTree
   usecase "Bump package version" as Bump
   usecase "Validate portfolio data" as Validate
   usecase "Run quality gate" as Quality
@@ -45,10 +47,14 @@ Maintainer --> TreeData
 Maintainer --> EditTree
 Maintainer --> ConfirmDelete
 Maintainer --> SaveTree
+Maintainer --> LinkTree
+Maintainer --> DownloadTree
 EditTree ..> TreeData : updates in memory
 ConfirmDelete ..> EditTree : removes non-root subtree
 SaveTree ..> EditTree : follows
 SaveTree ..> Validate : validates first
+SaveTree ..> LinkTree : optional direct write
+SaveTree ..> DownloadTree : unlinked or write failed
 Maintainer --> Bump
 Maintainer --> Quality
 CI --> Quality

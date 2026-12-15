@@ -31,8 +31,8 @@ type PickerWindow = Window & {
 };
 
 const labels = {
-  vi: { toggle: "Chế độ sửa (E)", link: "Liên kết graph.json", save: "Lưu (Ctrl+S)", copy: "Sao chép JSON", linked: "Đã liên kết", select: "Chọn một nút trên đồ thị để sửa.", id: "Mã nút", kind: "Loại", label: "Nhãn", close: "Đóng trình sửa", vi: "Tiếng Việt", en: "Tiếng Anh", summary: "Tóm tắt", content: "Nội dung", tags: "Thẻ (ngăn bằng dấu phẩy)", links: "Liên kết", url: "URL", addLink: "+ Thêm liên kết", removeLink: "Xóa liên kết", avatar: "Ảnh đại diện (URL)", actions: "Bong bóng thao tác", actionId: "Mã thao tác", actionIcon: "Biểu tượng", actionType: "Kiểu thao tác", actionInspect: "Chi tiết", actionLink: "Liên kết", addAction: "+ Thêm thao tác", removeAction: "Xóa thao tác", add: "+ Thêm nút con", delete: "Xóa nút", confirm: "Xóa nút này và tất cả nút con?", copied: "Đã sao chép JSON.", saved: "Đã lưu graph.json.", pickerMissing: "Trình duyệt này không hỗ trợ chọn tệp. Dùng Sao chép JSON.", linkFirst: "Liên kết graph.json trước khi lưu.", invalidId: "Mã nút chỉ gồm chữ thường, số và dấu gạch ngang.", invalidFile: "Hãy chọn tệp có tên graph.json.", duplicateId: "Mã nút đã tồn tại" },
-  en: { toggle: "Edit Mode (E)", link: "Link graph.json", save: "Save (Ctrl+S)", copy: "Copy JSON", linked: "Linked", select: "Select a graph node to edit it.", id: "Node ID", kind: "Kind", label: "Label", close: "Close editor", vi: "Vietnamese", en: "English", summary: "Summary", content: "Content", tags: "Tags (comma-separated)", links: "Links", url: "URL", addLink: "+ Add Link", removeLink: "Remove Link", avatar: "Avatar URL", actions: "Orbit actions", actionId: "Action ID", actionIcon: "Icon", actionType: "Action type", actionInspect: "Inspect", actionLink: "Link", addAction: "+ Add action", removeAction: "Remove action", add: "+ Add Child Node", delete: "Delete Node", confirm: "Delete this node and all its children?", copied: "JSON copied.", saved: "graph.json saved.", pickerMissing: "This browser cannot select a file. Use Copy JSON.", linkFirst: "Link graph.json before saving.", invalidId: "Use lowercase letters, numbers, and hyphens for IDs.", invalidFile: "Choose a file named graph.json.", duplicateId: "Node ID already exists" },
+  vi: { toggle: "Chế độ sửa (E)", link: "Liên kết graph.json", save: "Lưu (Ctrl+S)", download: "Tải graph.json", copy: "Sao chép JSON", linked: "Đã liên kết", select: "Chọn một nút trên đồ thị để sửa.", id: "Mã nút", kind: "Loại", label: "Nhãn", close: "Đóng trình sửa", vi: "Tiếng Việt", en: "Tiếng Anh", summary: "Tóm tắt", content: "Nội dung", tags: "Thẻ (ngăn bằng dấu phẩy)", links: "Liên kết", url: "URL", addLink: "+ Thêm liên kết", removeLink: "Xóa liên kết", avatar: "Ảnh đại diện (URL)", actions: "Bong bóng thao tác", actionId: "Mã thao tác", actionIcon: "Biểu tượng", actionType: "Kiểu thao tác", actionInspect: "Chi tiết", actionLink: "Liên kết", addAction: "+ Thêm thao tác", removeAction: "Xóa thao tác", add: "+ Thêm nút con", delete: "Xóa nút", confirm: "Xóa nút này và tất cả nút con?", copied: "Đã sao chép JSON.", copyFailed: "Không thể sao chép JSON trong trình duyệt này.", saved: "Đã lưu graph.json.", downloaded: "Đã tải graph.json. Chép tệp vào src/data/graph.json để áp dụng thay đổi.", writeFailed: "Không thể ghi trực tiếp; đã tải tệp thay thế.", pickerMissing: "Bộ chọn tệp cần http://localhost:3000 hoặc HTTPS và trình duyệt hỗ trợ. Lưu (Ctrl+S) sẽ tải graph.json thay thế.", invalidId: "Mã nút chỉ gồm chữ thường, số và dấu gạch ngang.", invalidFile: "Hãy chọn tệp có tên graph.json.", duplicateId: "Mã nút đã tồn tại" },
+  en: { toggle: "Edit Mode (E)", link: "Link graph.json", save: "Save (Ctrl+S)", download: "Download graph.json", copy: "Copy JSON", linked: "Linked", select: "Select a graph node to edit it.", id: "Node ID", kind: "Kind", label: "Label", close: "Close editor", vi: "Vietnamese", en: "English", summary: "Summary", content: "Content", tags: "Tags (comma-separated)", links: "Links", url: "URL", addLink: "+ Add Link", removeLink: "Remove Link", avatar: "Avatar URL", actions: "Orbit actions", actionId: "Action ID", actionIcon: "Icon", actionType: "Action type", actionInspect: "Inspect", actionLink: "Link", addAction: "+ Add action", removeAction: "Remove action", add: "+ Add Child Node", delete: "Delete Node", confirm: "Delete this node and all its children?", copied: "JSON copied.", copyFailed: "This browser could not copy the JSON.", saved: "graph.json saved.", downloaded: "graph.json downloaded. Move it to src/data/graph.json to apply your changes.", writeFailed: "Direct write failed; downloaded the file instead.", pickerMissing: "File picking requires http://localhost:3000 or HTTPS and a supported browser. Save (Ctrl+S) downloads graph.json instead.", invalidId: "Use lowercase letters, numbers, and hyphens for IDs.", invalidFile: "Choose a file named graph.json.", duplicateId: "Node ID already exists" },
 };
 
 const authoringLabels = {
@@ -50,6 +50,36 @@ function validationText(issue: TreeValidationIssue, language: Language): string 
 }
 
 function errorText(error: unknown): string { return error instanceof Error ? error.message : String(error); }
+
+function downloadJson(json: string) {
+  const url = URL.createObjectURL(new Blob([json], { type: "application/json;charset=utf-8" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "graph.json";
+  document.body.appendChild(link);
+  try { link.click(); }
+  finally {
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+}
+
+function copyWithTextarea(json: string): boolean {
+  const previousFocus = document.activeElement;
+  const field = document.createElement("textarea");
+  field.value = json;
+  field.style.position = "fixed";
+  field.style.opacity = "0";
+  document.body.appendChild(field);
+  try {
+    field.focus();
+    field.select();
+    return document.execCommand("copy");
+  } finally {
+    field.remove();
+    if (previousFocus instanceof HTMLElement) previousFocus.focus({ preventScroll: true });
+  }
+}
 
 function TagField({ node, label, onChange }: { node: PortfolioTreeNode; label: string; onChange: (tags: string[]) => void }) {
   const [draft, setDraft] = useState((node.tags ?? []).join(", "));
@@ -69,38 +99,57 @@ export default function TreeEditor({ tree, node, path, pendingDeleteNode, langua
 
   useEffect(() => setDraftId(node?.id ?? ""), [node?.id]);
 
+  function validJson(): string | null {
+    const validation = validateTreeForSave(tree);
+    if (validation) { setStatus(validationText(validation, language)); return null; }
+    return JSON.stringify(tree, null, 2) + "\n";
+  }
+
   async function linkFile() {
     const picker = (window as PickerWindow).showOpenFilePicker;
     if (!picker) { setStatus(c.pickerMissing); return; }
     try {
-      const [chosen] = await picker({ types: [{ description: "JSON", accept: { "application/json": [".json"] } }] });
+      const [chosen] = await picker.call(window, { types: [{ description: "JSON", accept: { "application/json": [".json"] } }] });
       if (chosen?.name !== "graph.json") { setStatus(c.invalidFile); return; }
       setHandle(chosen); setStatus(`${c.linked}: ${chosen.name}`);
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") return;
-      setStatus(errorText(error));
+      setStatus(`${c.pickerMissing} ${errorText(error)}`);
     }
   }
 
   async function save() {
-    const validation = validateTreeForSave(tree);
-    if (validation) { setStatus(validationText(validation, language)); return; }
-    if (!handle) { setStatus(c.linkFirst); return; }
+    const json = validJson();
+    if (json === null) return;
+    if (!handle) { download(json); return; }
     try {
       const writable = await handle.createWritable();
-      await writable.write(JSON.stringify(tree, null, 2) + "\n");
+      await writable.write(json);
       await writable.close();
       setStatus(c.saved);
-    } catch (error) { setStatus(errorText(error)); }
+    } catch (error) {
+      try { downloadJson(json); setStatus(`${c.writeFailed} ${c.downloaded}`); }
+      catch (downloadError) { setStatus(`${errorText(error)}; ${errorText(downloadError)}`); }
+    }
+  }
+
+  function download(json?: string) {
+    const content = json ?? validJson();
+    if (content === null) return;
+    try { downloadJson(content); setStatus(c.downloaded); }
+    catch (error) { setStatus(errorText(error)); }
   }
 
   async function copyJson() {
-    const validation = validateTreeForSave(tree);
-    if (validation) { setStatus(validationText(validation, language)); return; }
+    const json = validJson();
+    if (json === null) return;
+    if (navigator.clipboard?.writeText) {
+      try { await navigator.clipboard.writeText(json); setStatus(c.copied); return; }
+      catch { /* Fall back when clipboard permission is denied. */ }
+    }
     try {
-      await navigator.clipboard.writeText(JSON.stringify(tree, null, 2) + "\n");
-      setStatus(c.copied);
-    } catch (error) { setStatus(errorText(error)); }
+      setStatus(copyWithTextarea(json) ? c.copied : c.copyFailed);
+    } catch { setStatus(c.copyFailed); }
   }
 
   useEffect(() => {
@@ -161,6 +210,7 @@ export default function TreeEditor({ tree, node, path, pendingDeleteNode, langua
       <button onClick={() => void linkFile()}>{c.link}</button>
       <button onClick={onRecalculate}>{a.recalculate}</button>
       <button data-tree-editor-save onClick={() => void save()}>{c.save}</button>
+      <button onClick={() => download()}>{c.download}</button>
       <button onClick={() => void copyJson()}>{c.copy}</button>
       <button onClick={() => onMode(false)}>{a.exit}</button>
       {handle && <small className="tree-editor-handle">{c.linked}: {handle.name}</small>}

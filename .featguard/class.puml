@@ -77,7 +77,9 @@ class GraphCanvas {
 class TreeEditor {
   +linkFile()
   +save()
+  +downloadJson()
   +copyJson()
+  +copyWithTextarea()
   +editNode()
   +editAvatarUrl()
   +editOrbitActions()
@@ -133,6 +135,7 @@ TreeEditor ..> TreeInspector : inline edit content
 GraphCanvas ..> Home : add/delete requests
 TreeEditor ..> TreeEdits
 TreeEditor ..> FileSystemFileHandle : writes JSON
+TreeEditor ..> Blob : downloads JSON fallback
 TreeEdits ..> PortfolioTreeNode : updates
 Home ..> FloatingControls
 Home ..> TreeInspector

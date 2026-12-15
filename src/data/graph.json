@@ -2,12 +2,12 @@
   "id": "root",
   "kind": "root",
   "label": {
-    "vi": "Duong.",
-    "en": "Duong."
+    "vi": "duongess",
+    "en": "duongess"
   },
   "summary": {
-    "vi": "Cấn Tất Dương — sinh viên Trường Đại học Xây dựng Hà Nội.",
-    "en": "Cấn Tất Dương — student at Hanoi University of Civil Engineering."
+    "vi": "Cấn Tất Dương",
+    "en": "CAN TAT DUONG"
   },
   "socials": [
     {
@@ -158,5 +158,6 @@
         }
       ]
     }
-  ]
+  ],
+  "avatarUrl": "https://avatars.githubusercontent.com/u/140907800?v=4"
 }

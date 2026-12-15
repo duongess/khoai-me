@@ -3,7 +3,7 @@ title Edit Portfolio Tree Locally
 start
 :Run the site in development;
 :Enable Edit Mode with the corner pill, E key, or edit=1 query;
-:Show file, recalculate, save, copy, and exit controls in the authoring toolbar;
+:Show link, recalculate, save, download, copy, and exit controls;
 :Select a canvas node;
 :Open the shared detail sidebar with inline edit fields;
 repeat
@@ -13,22 +13,35 @@ repeat
     :Recompute the deterministic sector layout;
   endif
   if (Delete node?) then (yes)
-    :Open a bilingual confirmation modal from the sidebar or Delete orbit bubble;
-if (Maintainer confirms?) then (yes)
-  :Remove the non-root subtree from the in-memory tree;
-else (no)
-  :Keep the subtree unchanged;
-endif
-    :Recompute the deterministic sector layout;
+    :Open a bilingual confirmation modal;
+    if (Maintainer confirms?) then (yes)
+      :Remove the non-root subtree from memory;
+      :Recompute the deterministic sector layout;
+    else (no)
+      :Keep the subtree unchanged;
+    endif
   endif
 repeat while (Continue editing?) is (yes)
 :Validate unique IDs, bilingual fields, kinds, avatar URLs, and orbit actions;
-if (Linked graph.json file available?) then (yes)
-  :Create writable stream through File System Access API;
-  :Write two-space JSON with a trailing newline;
-  :Close writable stream;
-else (no)
-  :Offer Copy JSON fallback;
+:Serialize two-space JSON with a trailing newline;
+if (Save requested?) then (yes)
+  if (Linked graph.json handle available?) then (yes)
+    :Attempt direct write through File System Access API;
+    if (Direct write succeeded?) then (yes)
+      :Report graph.json saved;
+    else (no)
+      :Download graph.json with a Blob and anchor;
+    endif
+  else (no)
+    :Download graph.json with a Blob and anchor;
+  endif
+endif
+if (Copy JSON requested?) then (yes)
+  if (Clipboard API available and permitted?) then (yes)
+    :Write JSON with Clipboard API;
+  else (no)
+    :Copy from a temporary selected textarea;
+  endif
 endif
 stop
 @enduml

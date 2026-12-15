@@ -20,6 +20,7 @@ rectangle "Development authoring" {
   usecase "Recalculate radial layout" as Recalculate
   usecase "Link graph.json" as Link
   usecase "Save or copy JSON" as Save
+  usecase "Download graph.json fallback" as Download
 }
 Visitor --> Explore
 Visitor --> Expand
@@ -35,10 +36,12 @@ Maintainer --> Delete
 Maintainer --> Recalculate
 Maintainer --> Link
 Maintainer --> Save
+Maintainer --> Download
 Expand ..> Explore : first click
 Inspect ..> Explore : expanded or leaf click
 Edit ..> EditMode : requires
 Add ..> EditMode : requires
 Delete ..> EditMode : requires
 Save ..> Link : file write requires
+Save ..> Download : when unlinked or direct write fails
 @enduml

@@ -21,7 +21,9 @@ class TreeInspector {
 class TreeEditor {
   +linkFile()
   +save()
+  +downloadJson()
   +copyJson()
+  +copyWithTextarea()
   +editNode()
   +requestDelete(id)
 }
@@ -51,6 +53,7 @@ Home --> TreeEditor : development only
 Home --> TreeInspector : visitor details
 TreeEditor --> TreeInspector : editContent slot
 TreeEditor --> FileSystemFileHandle : explicit save
+TreeEditor --> Blob : download fallback
 Home --> RadialLayoutEngine
 GraphCanvas --> Home : add / delete requests
 @enduml

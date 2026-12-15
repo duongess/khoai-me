@@ -1,0 +1,13 @@
+@startuml
+title Create GitHub Release
+start
+:CI job succeeds;
+if (Main branch push and package version changed?) then (yes)
+  :Run the release job;
+  :Create GitHub Release tagged v plus new version;
+  :Generate release notes;
+else (no)
+  :Skip the release job;
+endif
+stop
+@enduml

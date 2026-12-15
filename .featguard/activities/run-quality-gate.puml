@@ -1,0 +1,23 @@
+@startuml
+title Run Quality Gate
+start
+:Push to main or open a pull request targeting main;
+:Check out the repository with two commits of history;
+:Set up pnpm 9.15.0 and Node.js 20;
+:Install dependencies from the frozen lockfile;
+:Validate static profile and project data;
+:Run ESLint and TypeScript checks;
+:Build the static site into out/;
+if (All checks pass?) then (yes)
+  :Read current package version;
+  if (Previous package.json exists?) then (yes)
+    :Compare its version with the current version;
+    :Output version_changed and new_version;
+  else (no)
+    :Output version_changed as false and new_version;
+  endif
+else (no)
+  :Fail the CI job;
+endif
+stop
+@enduml

@@ -4,14 +4,14 @@
     "application-shell": {
       "id": "application-shell",
       "name": "Static portfolio application",
-      "description": "Composes graph and list experiences with the navbar, keyboard search focus, styles, metadata, and static Next.js export configuration.",
+      "description": "Composes graph and list experiences with the navbar, keyboard search focus, styles, metadata, pnpm tooling, static Next.js export configuration, and Vercel Git Integration release instructions.",
       "files": [
         "README.md",
         "AGENTS.md",
         "SPEC.md",
         ".gitignore",
         "package.json",
-        "package-lock.json",
+        "pnpm-lock.yaml",
         "next.config.ts",
         "next-env.d.ts",
         "postcss.config.mjs",
@@ -32,7 +32,8 @@
       "invariants": [
         "The application exports as a static site with unoptimized images and no runtime backend.",
         "The Next.js App Router lives in src/app and no src/pages directory is created.",
-        "The application supports both graph and list views and the VI/EN toggle."
+        "The application supports both graph and list views and the VI/EN toggle.",
+        "Project dependencies install from pnpm-lock.yaml with pnpm 9.15.0."
       ]
     },
     "graph-exploration": {
@@ -120,6 +121,28 @@
         "Language uses vi or en without duplicated routes.",
         "Selected nodes and view mode can be restored from URL query parameters.",
         "Language preference persists locally when no language parameter is present."
+      ]
+    },
+    "versioned-release-pipeline": {
+      "id": "versioned-release-pipeline",
+      "name": "Version driven release pipeline",
+      "description": "Validates static portfolio data and runs a pnpm quality gate for main pushes and pull requests; creates a GitHub Release after a version-changing main push while Vercel Git Integration independently controls production deployment through its Ignored Build Step.",
+      "files": [
+        "scripts/validate-data.mjs",
+        ".github/workflows/pipeline.yml",
+        ".eslintrc.json"
+      ],
+      "dependsOn": [
+        "application-shell",
+        "portfolio-content"
+      ],
+      "invariants": [
+        "Data validation rejects duplicate generated graph node IDs, missing required fields, and empty Vietnamese or English localized text.",
+        "CI runs validation, lint, TypeScript checking, and static export on every main push and pull request.",
+        "GitHub Release creation requires a successful CI job and a package version change on a main push.",
+        "The first commit or a commit without a previous package.json does not fail version detection.",
+        "GitHub Actions does not deploy or transfer static build artifacts.",
+        "Vercel Git Integration builds a production main commit when the configured Ignored Build Step detects a changed package version line."
       ]
     }
   }

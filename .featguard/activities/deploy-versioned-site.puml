@@ -1,0 +1,14 @@
+@startuml
+title Deploy Versioned Site
+start
+:Git push triggers Vercel Git Integration;
+:Run the configured Ignored Build Step;
+if (Main branch and version line changed?) then (yes)
+  :Return exit code 1 to build;
+  :Build the static Next.js site;
+  :Deploy to duongess.id.vn;
+else (no)
+  :Return exit code 0 to skip the build;
+endif
+stop
+@enduml

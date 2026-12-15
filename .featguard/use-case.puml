@@ -1,7 +1,10 @@
 @startuml
 left to right direction
-title Interactive Portfolio Use Cases
+title Interactive Portfolio and Release Use Cases
 actor Visitor
+actor Maintainer
+actor "GitHub Actions" as CI
+actor "Vercel Git Integration" as Vercel
 rectangle "Static Portfolio" {
   usecase "Explore knowledge graph" as Explore
   usecase "Search and filter nodes" as Filter
@@ -9,6 +12,13 @@ rectangle "Static Portfolio" {
   usecase "Browse list and CV" as List
   usecase "Switch language" as Language
   usecase "Open a deep link" as DeepLink
+}
+rectangle "Repository Delivery" {
+  usecase "Bump package version" as Bump
+  usecase "Validate portfolio data" as Validate
+  usecase "Run quality gate" as Quality
+  usecase "Create GitHub release" as Release
+  usecase "Deploy versioned site" as Deploy
 }
 Visitor --> Explore
 Visitor --> Filter
@@ -19,4 +29,13 @@ Visitor --> DeepLink
 Filter ..> Explore : extends
 Inspect ..> Explore : extends
 DeepLink ..> Inspect : may select node
+Maintainer --> Bump
+Maintainer --> Quality
+CI --> Quality
+CI --> Release
+Vercel --> Deploy
+Quality ..> Validate : includes
+Release ..> Quality : requires success
+Release ..> Bump : requires version change
+Deploy ..> Bump : checks version line
 @enduml

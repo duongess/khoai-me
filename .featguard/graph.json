@@ -4,7 +4,7 @@
     "application-shell": {
       "id": "application-shell",
       "name": "Static portfolio application",
-      "description": "Composes the full-screen radial canvas, top-centered bilingual controls with Recalculate Layout, ancestor breadcrumb, global tree search, list fallback, URL state, pnpm tooling, static export, Vercel release instructions, and a development-only local tree editor.",
+      "description": "Composes the full-screen radial canvas, top-centered bilingual controls, ancestor breadcrumb, global tree search, list fallback, URL state, pnpm tooling, static export, Vercel release instructions, and a development-only local editor whose authoring toolbar stays accessible beside the shared detail sidebar.",
       "files": [
         "README.md",
         "AGENTS.md",
@@ -21,7 +21,9 @@
         "src/app/page.tsx",
         "src/app/globals.css",
         "src/widgets/top-navbar/ui/TopNavbar.tsx",
-        "src/widgets/floating-controls/ui/FloatingControls.tsx"
+        "src/widgets/floating-controls/ui/FloatingControls.tsx",
+        "docs/design/use-cases.puml",
+        "docs/design/classes.puml"
       ],
       "dependsOn": [
         "portfolio-content",
@@ -41,13 +43,14 @@
         "The floating controls and deeper ancestor breadcrumb share a compact top-centered stack without obscuring the root node.",
         "Recalculate Layout recomputes deterministic positions and recenters the graph.",
         "The local editor can be activated only in development; the exported production assets exclude its file picker and authoring UI.",
+        "Development deletion requests from the canvas or sidebar open the same confirmation dialog before changing the in-memory tree.",
         "Local .env files remain ignored by Git."
       ]
     },
     "graph-exploration": {
       "id": "graph-exploration",
       "name": "Interactive radial tree exploration",
-      "description": "Renders the rooted tree on a clean fixed canvas with clipped per-node avatars, monogram fallbacks, progressive one-way expansion, second-click details, highlighted ancestor edges, and hover action bubbles around any node. Root socials remain available as orbit links; development edit mode shows add and delete bubbles.",
+      "description": "Renders the rooted tree on a clean fixed canvas with clipped per-node avatars, monogram fallbacks, progressive one-way expansion, second-click details, highlighted ancestor edges, and hover action bubbles around any node. Development edit mode sends add and delete requests to the host; deletion requires confirmation.",
       "files": [
         "src/widgets/knowledge-graph/ui/GraphCanvas.tsx",
         "src/features/graph-filter/lib/filterGraph.ts"
@@ -62,6 +65,7 @@
         "A collapsed branch expands on first click; clicking an already expanded node or a leaf opens its detail drawer and URL endpoint.",
         "Every visible node can show hover action bubbles with a safe pointer radius and a 200 millisecond close delay.",
         "Root socials remain link actions; edit mode shows Add Child on every node and Delete Node only on non-root nodes.",
+        "Delete orbit actions request confirmation and never remove a node immediately.",
         "Node avatars display as clipped circles when loaded and fall back to a monogram when absent or unavailable.",
         "Collapsed tree nodes show a visual expansion indicator, and node dragging is disabled."
       ]
@@ -111,7 +115,7 @@
     "portfolio-views": {
       "id": "portfolio-views",
       "name": "Portfolio detail and list views",
-      "description": "Shows localized rooted tree details in a shareable slide-over drawer and an accessible nested list view; legacy portfolio view components remain in the repository.",
+      "description": "Shows localized rooted tree details in a shareable slide-over drawer and an accessible nested list view. The shared TreeInspector shell accepts development-only inline editing content without changing the visitor detail view; legacy portfolio view components remain in the repository.",
       "files": [
         "src/widgets/node-inspector/ui/NodeInspector.tsx",
         "src/widgets/classic-cv-view/ui/ClassicCvView.tsx",
@@ -124,6 +128,7 @@
       ],
       "invariants": [
         "The active tree node opens in a page-local drawer or mobile modal with its ancestor path.",
+        "Development editing uses the same detail sidebar shell with editable content; visitor details remain read-only.",
         "The new list and graph views use the same rooted tree data.",
         "External links open safely in a new tab.",
         "A share control copies a production deep link for the active node."
@@ -132,7 +137,7 @@
     "tree-editor": {
       "id": "tree-editor",
       "name": "Local visual tree editor",
-      "description": "Provides a development-only visual editor for the rooted tree. Maintainers select nodes, edit bilingual fields, tags, links, per-node avatar URLs and orbit actions, add or delete children, and explicitly save or copy graph.json through the browser File System Access API. Node positions are computed automatically and production resolves the editor UI to an empty module.",
+      "description": "Provides development-only authoring inside the shared detail sidebar. Maintainers edit bilingual fields, tags, links, per-node avatar URLs and orbit actions, add children from the sidebar or canvas orbit, confirm subtree deletion in a modal, recalculate layout, and explicitly save or copy graph.json through the browser File System Access API. Production resolves the editor UI to an empty module.",
       "files": [
         "src/features/tree-editor/lib/treeEdits.ts",
         "src/features/tree-editor/ui/TreeEditor.tsx",
@@ -141,15 +146,18 @@
       ],
       "dependsOn": [
         "graph-model",
-        "graph-exploration"
+        "graph-exploration",
+        "portfolio-views"
       ],
       "invariants": [
         "The editor mounts only in development and its file picker code and styles are absent from the static production export.",
+        "The default visitor view has no authoring controls, and the old standalone editor panel is absent.",
+        "Editing a selected node uses the same detail sidebar shell as visitor inspection and updates the in-memory tree.",
         "Editor changes remain in memory until the maintainer explicitly saves them to a linked graph.json file.",
         "Saving serializes the full rooted tree as two-space JSON with a trailing newline and requires a linked graph.json file.",
         "The root ID and kind remain root; saved node IDs are unique slugs and localized fields contain non-empty Vietnamese and English text.",
         "Nodes contain no manual coordinates, and adding or deleting a node recomputes its position from the rooted tree.",
-        "Deleting a node requires confirmation and never deletes the root."
+        "Deleting a non-root node or subtree requires explicit confirmation in a bilingual modal."
       ]
     },
     "tree-search": {

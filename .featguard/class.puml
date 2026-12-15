@@ -62,6 +62,7 @@ class Home {
   +view: graph | list
   +editMode: boolean
   +editorSelectedId: string?
+  +pendingDeleteId: string?
   +layoutRevision: number
   +revealNode(id)
   +handleCanvasNode(id)
@@ -80,6 +81,8 @@ class TreeEditor {
   +editNode()
   +editAvatarUrl()
   +editOrbitActions()
+  +requestDelete(id)
+  +confirmDelete()
 }
 class TreeEdits {
   +updateTreeNode(root, id, change)
@@ -97,6 +100,7 @@ class FloatingControls {
 }
 class TreeInspector {
   +showNode()
+  +editContent?: ReactNode
   +copyEndpoint()
 }
 class TreeListView {
@@ -125,6 +129,8 @@ Home ..> TreeSearch
 Home ..> UrlState
 Home ..> GraphCanvas
 Home ..> TreeEditor : development only
+TreeEditor ..> TreeInspector : inline edit content
+GraphCanvas ..> Home : add/delete requests
 TreeEditor ..> TreeEdits
 TreeEditor ..> FileSystemFileHandle : writes JSON
 TreeEdits ..> PortfolioTreeNode : updates

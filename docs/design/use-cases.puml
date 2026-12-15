@@ -1,0 +1,44 @@
+@startuml
+left to right direction
+title Portfolio Browsing and Local Authoring
+actor Visitor
+actor Maintainer
+rectangle "Static portfolio" {
+  usecase "Explore radial tree" as Explore
+  usecase "Expand branch" as Expand
+  usecase "Inspect node in detail sidebar" as Inspect
+  usecase "Open hover orbit action" as Orbit
+  usecase "Search all nodes" as Search
+  usecase "Browse hierarchical list" as List
+  usecase "Switch VI / EN" as Language
+}
+rectangle "Development authoring" {
+  usecase "Enable Edit Mode" as EditMode
+  usecase "Edit node in detail sidebar" as Edit
+  usecase "Add child from sidebar or orbit" as Add
+  usecase "Confirm subtree deletion" as Delete
+  usecase "Recalculate radial layout" as Recalculate
+  usecase "Link graph.json" as Link
+  usecase "Save or copy JSON" as Save
+}
+Visitor --> Explore
+Visitor --> Expand
+Visitor --> Inspect
+Visitor --> Orbit
+Visitor --> Search
+Visitor --> List
+Visitor --> Language
+Maintainer --> EditMode
+Maintainer --> Edit
+Maintainer --> Add
+Maintainer --> Delete
+Maintainer --> Recalculate
+Maintainer --> Link
+Maintainer --> Save
+Expand ..> Explore : first click
+Inspect ..> Explore : expanded or leaf click
+Edit ..> EditMode : requires
+Add ..> EditMode : requires
+Delete ..> EditMode : requires
+Save ..> Link : file write requires
+@enduml

@@ -36,6 +36,7 @@ export default function Home() {
   const [hydrated, setHydrated] = useState(false);
   const [editMode, setEditMode] = useState(false);
   const [editorSelectedId, setEditorSelectedId] = useState<string | null>(null);
+  const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const [Editor, setEditor] = useState<ComponentType<TreeEditorProps> | null>(null);
   const treeRef = useRef(root);
   treeRef.current = root;
@@ -44,6 +45,9 @@ export default function Home() {
   const layout = useMemo(() => recalculateLayout(root, expandedIds, layoutRevision), [root, expandedIds, layoutRevision]);
   const selectedNode = selectedId ? byId.get(selectedId) ?? null : null;
   const selectedPath = selectedId ? getAncestorPath(root, selectedId) : [];
+  const editorNode = editorSelectedId ? byId.get(editorSelectedId) ?? null : null;
+  const editorPath = editorSelectedId ? getAncestorPath(root, editorSelectedId) : [];
+  const pendingDeleteNode = pendingDeleteId ? byId.get(pendingDeleteId) ?? null : null;
   const breadcrumbTarget = selectedId ?? (activeBranchId && expandedIds.has(activeBranchId) ? activeBranchId : [...expandedIds].find((id) => id !== "root")) ?? null;
   const breadcrumbPath = breadcrumbTarget ? getAncestorPath(root, breadcrumbTarget) : [];
   const searchResults = useMemo(() => searchTree(root, query, language).map((node) => ({ node, path: getAncestorPath(root, node.id) })), [root, query, language]);
@@ -58,6 +62,7 @@ export default function Home() {
     if (process.env.NODE_ENV !== "development") return;
     setEditMode(active);
     if (active) { setSelectedId(null); setView("graph"); }
+    else { setEditorSelectedId(null); setPendingDeleteId(null); }
     const url = new URL(window.location.href);
     if (active) url.searchParams.set("edit", "1");
     else url.searchParams.delete("edit");
@@ -113,9 +118,13 @@ export default function Home() {
     requestFocus(path.at(-2)!.id);
   }
 
-  function quickDeleteNode(id: string) {
-    if (id === "root") return;
-    if (window.confirm(language === "vi" ? "Xóa nút này và tất cả nút con?" : "Delete this node and all its children?")) deleteNode(id);
+  function requestDeleteNode(id: string) {
+    if (id !== "root" && byId.has(id)) setPendingDeleteId(id);
+  }
+
+  function confirmDeleteNode() {
+    if (pendingDeleteId) deleteNode(pendingDeleteId);
+    setPendingDeleteId(null);
   }
 
   function recalculateGraph() {
@@ -180,14 +189,14 @@ export default function Home() {
 
   return <div className={`tree-app ${view === "graph" ? "is-graph" : "is-list"}`}>
     {view === "graph" ? <>
-      <GraphCanvas layout={layout} expandedIds={expandedIds} language={language} selectedId={editMode ? editorSelectedId : selectedId} activeBranchId={activeBranchId} activePath={breadcrumbPath} focusRequest={focusRequest} editMode={editMode} onNode={handleCanvasNode} onDetails={(id) => editMode ? selectForEdit(id) : revealNode(id)} onAddChild={addChild} onDeleteNode={quickDeleteNode} />
+      <GraphCanvas layout={layout} expandedIds={expandedIds} language={language} selectedId={editMode ? editorSelectedId : selectedId} activeBranchId={activeBranchId} activePath={breadcrumbPath} focusRequest={focusRequest} editMode={editMode} onNode={handleCanvasNode} onDetails={(id) => editMode ? selectForEdit(id) : revealNode(id)} onAddChild={addChild} onDeleteNode={requestDeleteNode} />
     </> : <TreeListView root={root} language={language} onDetails={(id) => revealNode(id)} onGraph={(id) => revealNode(id, true)} />}
     <div className="top-controls-stack">
       <FloatingControls language={language} view={view} query={query} results={searchResults} onQuery={setQuery} onSelect={(id) => editMode ? selectForEdit(id) : revealNode(id, true)} onView={changeView} onLanguage={setLanguage} onRecalculate={recalculateGraph} />
       {view === "graph" && breadcrumbPath.length > 1 && <nav className="breadcrumb-hud" aria-label={language === "vi" ? "Đường dẫn" : "Breadcrumbs"}>{breadcrumbPath.map((node, index) => <span key={node.id}>{index > 0 && <ChevronRight size={13} />}<button onClick={() => revealNode(node.id)} aria-current={index === breadcrumbPath.length - 1 ? "page" : undefined}>{t(node.label, language)}</button></span>)}</nav>}
     </div>
     {!editMode && selectedNode && <TreeInspector node={selectedNode} path={selectedPath} language={language} onClose={() => setSelectedId(null)} onSelect={(id) => revealNode(id)} />}
-    {Editor && <Editor tree={root} node={editorSelectedId ? byId.get(editorSelectedId) ?? null : null} language={language} editMode={editMode} onMode={changeEditMode} onPatch={patchNode} onRename={renameNode} onAddChild={addChild} onDelete={deleteNode} />}
+    {Editor && <Editor tree={root} node={editorNode} path={editorPath} pendingDeleteNode={pendingDeleteNode} language={language} editMode={editMode} onMode={changeEditMode} onClose={() => setEditorSelectedId(null)} onSelect={selectForEdit} onPatch={patchNode} onRename={renameNode} onAddChild={addChild} onRequestDelete={requestDeleteNode} onConfirmDelete={confirmDeleteNode} onCancelDelete={() => setPendingDeleteId(null)} onRecalculate={recalculateGraph} />}
     <span className="sr-only" aria-live="polite">{selectedNode ? t(selectedNode.label, language) : ""}</span>
   </div>;
 }

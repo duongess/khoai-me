@@ -2,8 +2,10 @@
 title Edit Portfolio Tree Locally
 start
 :Run the site in development;
-:Enable Edit Mode with the badge, E key, or edit=1 query;
-:Select a canvas node or its quick action bubble;
+:Enable Edit Mode with the corner pill, E key, or edit=1 query;
+:Show file, recalculate, save, copy, and exit controls in the authoring toolbar;
+:Select a canvas node;
+:Open the shared detail sidebar with inline edit fields;
 repeat
   :Edit bilingual fields, tags, links, avatar URL, or orbit actions;
   if (Add child?) then (yes)
@@ -11,7 +13,12 @@ repeat
     :Recompute the deterministic sector layout;
   endif
   if (Delete node?) then (yes)
-    :Confirm deletion of a non-root subtree;
+    :Open a bilingual confirmation modal from the sidebar or Delete orbit bubble;
+if (Maintainer confirms?) then (yes)
+  :Remove the non-root subtree from the in-memory tree;
+else (no)
+  :Keep the subtree unchanged;
+endif
     :Recompute the deterministic sector layout;
   endif
 repeat while (Continue editing?) is (yes)

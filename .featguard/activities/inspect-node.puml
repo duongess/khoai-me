@@ -4,7 +4,7 @@ start
 :Visitor clicks a leaf, an expanded node, or an Inspect bubble;
 :Expand ancestors and focus the selected node;
 :Write node ID to URL;
-:Open drawer or mobile modal;
+:Open the shared detail sidebar or mobile modal in read-only visitor mode;
 :Show localized breadcrumb, summary, content, tags, and links;
 if (Visitor copies endpoint?) then (yes)
   :Copy production node URL;

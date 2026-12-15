@@ -16,7 +16,13 @@ if (Bubble selected?) then (yes)
   if (Link action?) then (yes)
     :Open URL in a new tab;
   else (no)
-    :Inspect, add, or confirm deletion of the target node;
+    :Inspect the target node, add a child, or request deletion;
+    if (Delete requested?) then (yes)
+      :Open the bilingual confirmation modal;
+      if (Maintainer confirms?) then (yes)
+        :Remove the non-root subtree in memory;
+      endif
+    endif
   endif
 endif
 :Close orbit 200 milliseconds after leaving its safe radius;

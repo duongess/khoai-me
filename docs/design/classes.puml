@@ -1,0 +1,56 @@
+@startuml
+title Rooted Portfolio and Unified Authoring Sidebar
+class PortfolioTreeNode {
+  +id: string
+  +kind: root | category | branch | leaf
+  +label: BilingualText
+  +summary?: BilingualText
+  +content?: BilingualText
+  +avatarUrl?: string
+  +tags?: string[]
+  +links?: PortfolioTreeLink[]
+  +orbitActions?: PortfolioOrbitAction[]
+  +children?: PortfolioTreeNode[]
+}
+class TreeInspector {
+  +node: PortfolioTreeNode
+  +editContent?: ReactNode
+  +showNode()
+  +copyEndpoint()
+}
+class TreeEditor {
+  +linkFile()
+  +save()
+  +copyJson()
+  +editNode()
+  +requestDelete(id)
+}
+class GraphCanvas {
+  +renderNodeAvatar(id)
+  +openNodeOrbit(id)
+  +requestAddChild(id)
+  +requestDelete(id)
+}
+class Home {
+  +root: PortfolioTreeNode
+  +editMode: boolean
+  +editorSelectedId: string?
+  +pendingDeleteId: string?
+  +recalculateGraph()
+  +confirmDeleteNode()
+}
+class RadialLayoutEngine {
+  +recalculateLayout(root, expandedIds, revision)
+}
+class FileSystemFileHandle {
+  +createWritable()
+}
+PortfolioTreeNode *-- PortfolioTreeNode : children
+Home --> GraphCanvas
+Home --> TreeEditor : development only
+Home --> TreeInspector : visitor details
+TreeEditor --> TreeInspector : editContent slot
+TreeEditor --> FileSystemFileHandle : explicit save
+Home --> RadialLayoutEngine
+GraphCanvas --> Home : add / delete requests
+@enduml

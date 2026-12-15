@@ -18,7 +18,8 @@ rectangle "Static Portfolio" {
 }
 rectangle "Repository Delivery" {
   usecase "Maintain rooted portfolio data" as TreeData
-  usecase "Edit tree locally" as EditTree
+  usecase "Edit tree in detail sidebar" as EditTree
+  usecase "Confirm subtree deletion" as ConfirmDelete
   usecase "Save graph.json" as SaveTree
   usecase "Bump package version" as Bump
   usecase "Validate portfolio data" as Validate
@@ -42,8 +43,10 @@ Orbit ..> Explore : extends
 Recalculate ..> Explore : recomputes
 Maintainer --> TreeData
 Maintainer --> EditTree
+Maintainer --> ConfirmDelete
 Maintainer --> SaveTree
 EditTree ..> TreeData : updates in memory
+ConfirmDelete ..> EditTree : removes non-root subtree
 SaveTree ..> EditTree : follows
 SaveTree ..> Validate : validates first
 Maintainer --> Bump

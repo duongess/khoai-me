@@ -3,19 +3,27 @@
 import { useEffect, useState } from "react";
 import type { PortfolioOrbitAction, PortfolioTreeLink, PortfolioTreeNode, PortfolioTreeNodeKind } from "@/entities/graph/model/types";
 import type { Language } from "@/entities/profile/model/types";
+import { TreeInspector } from "@/widgets/tree-inspector/ui/TreeInspector";
 import { validateTreeForSave, type TreeValidationIssue } from "../lib/treeEdits";
 import "./tree-editor.css";
 
 export interface TreeEditorProps {
   tree: PortfolioTreeNode;
   node: PortfolioTreeNode | null;
+  path: PortfolioTreeNode[];
+  pendingDeleteNode: PortfolioTreeNode | null;
   language: Language;
   editMode: boolean;
   onMode: (active: boolean) => void;
+  onClose: () => void;
+  onSelect: (id: string) => void;
   onPatch: (id: string, patch: Partial<PortfolioTreeNode>) => void;
   onRename: (id: string, nextId: string) => string | null;
   onAddChild: (id: string) => void;
-  onDelete: (id: string) => void;
+  onRequestDelete: (id: string) => void;
+  onConfirmDelete: () => void;
+  onCancelDelete: () => void;
+  onRecalculate: () => void;
 }
 
 type PickerWindow = Window & {
@@ -25,6 +33,11 @@ type PickerWindow = Window & {
 const labels = {
   vi: { toggle: "Chế độ sửa (E)", link: "Liên kết graph.json", save: "Lưu (Ctrl+S)", copy: "Sao chép JSON", linked: "Đã liên kết", select: "Chọn một nút trên đồ thị để sửa.", id: "Mã nút", kind: "Loại", label: "Nhãn", close: "Đóng trình sửa", vi: "Tiếng Việt", en: "Tiếng Anh", summary: "Tóm tắt", content: "Nội dung", tags: "Thẻ (ngăn bằng dấu phẩy)", links: "Liên kết", url: "URL", addLink: "+ Thêm liên kết", removeLink: "Xóa liên kết", avatar: "Ảnh đại diện (URL)", actions: "Bong bóng thao tác", actionId: "Mã thao tác", actionIcon: "Biểu tượng", actionType: "Kiểu thao tác", actionInspect: "Chi tiết", actionLink: "Liên kết", addAction: "+ Thêm thao tác", removeAction: "Xóa thao tác", add: "+ Thêm nút con", delete: "Xóa nút", confirm: "Xóa nút này và tất cả nút con?", copied: "Đã sao chép JSON.", saved: "Đã lưu graph.json.", pickerMissing: "Trình duyệt này không hỗ trợ chọn tệp. Dùng Sao chép JSON.", linkFirst: "Liên kết graph.json trước khi lưu.", invalidId: "Mã nút chỉ gồm chữ thường, số và dấu gạch ngang.", invalidFile: "Hãy chọn tệp có tên graph.json.", duplicateId: "Mã nút đã tồn tại" },
   en: { toggle: "Edit Mode (E)", link: "Link graph.json", save: "Save (Ctrl+S)", copy: "Copy JSON", linked: "Linked", select: "Select a graph node to edit it.", id: "Node ID", kind: "Kind", label: "Label", close: "Close editor", vi: "Vietnamese", en: "English", summary: "Summary", content: "Content", tags: "Tags (comma-separated)", links: "Links", url: "URL", addLink: "+ Add Link", removeLink: "Remove Link", avatar: "Avatar URL", actions: "Orbit actions", actionId: "Action ID", actionIcon: "Icon", actionType: "Action type", actionInspect: "Inspect", actionLink: "Link", addAction: "+ Add action", removeAction: "Remove action", add: "+ Add Child Node", delete: "Delete Node", confirm: "Delete this node and all its children?", copied: "JSON copied.", saved: "graph.json saved.", pickerMissing: "This browser cannot select a file. Use Copy JSON.", linkFirst: "Link graph.json before saving.", invalidId: "Use lowercase letters, numbers, and hyphens for IDs.", invalidFile: "Choose a file named graph.json.", duplicateId: "Node ID already exists" },
+};
+
+const authoringLabels = {
+  vi: { recalculate: "Tính lại vị trí", exit: "Thoát sửa", cancel: "Hủy", confirmDelete: "Xác nhận xóa", deleteWarning: "Nút này và tất cả nút con sẽ bị xóa khỏi cây đang chỉnh sửa. Chỉ lưu graph.json sau khi bạn muốn giữ thay đổi này.", deleteTitle: "Xóa nút và nhánh con?" },
+  en: { recalculate: "Recalculate Layout", exit: "Exit Edit", cancel: "Cancel", confirmDelete: "Confirm Delete", deleteWarning: "This node and all its descendants will be removed from the in-memory tree. Save graph.json only when you want to keep this change.", deleteTitle: "Delete node and descendants?" },
 };
 
 const validationMessages: Record<Language, Record<TreeValidationIssue["code"], string>> = {
@@ -38,16 +51,23 @@ function validationText(issue: TreeValidationIssue, language: Language): string 
 
 function errorText(error: unknown): string { return error instanceof Error ? error.message : String(error); }
 
-export default function TreeEditor({ tree, node, language, editMode, onMode, onPatch, onRename, onAddChild, onDelete }: TreeEditorProps) {
-  const tagsValue = (node?.tags ?? []).join(", ");
+function TagField({ node, label, onChange }: { node: PortfolioTreeNode; label: string; onChange: (tags: string[]) => void }) {
+  const [draft, setDraft] = useState((node.tags ?? []).join(", "));
+  return <label>{label}<input value={draft} onChange={(event) => {
+    const value = event.target.value;
+    setDraft(value);
+    onChange(value.split(",").map((tag) => tag.trim()).filter(Boolean));
+  }} /></label>;
+}
+
+export default function TreeEditor({ tree, node, path, pendingDeleteNode, language, editMode, onMode, onClose, onSelect, onPatch, onRename, onAddChild, onRequestDelete, onConfirmDelete, onCancelDelete, onRecalculate }: TreeEditorProps) {
   const [handle, setHandle] = useState<FileSystemFileHandle | null>(null);
   const [status, setStatus] = useState("");
   const [draftId, setDraftId] = useState(node?.id ?? "");
-  const [draftTags, setDraftTags] = useState(tagsValue);
   const c = labels[language];
+  const a = authoringLabels[language];
 
   useEffect(() => setDraftId(node?.id ?? ""), [node?.id]);
-  useEffect(() => setDraftTags(tagsValue), [node?.id, tagsValue]);
 
   async function linkFile() {
     const picker = (window as PickerWindow).showOpenFilePicker;
@@ -85,6 +105,8 @@ export default function TreeEditor({ tree, node, language, editMode, onMode, onP
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && pendingDeleteNode) { event.preventDefault(); onCancelDelete(); return; }
+      if (pendingDeleteNode) return;
       if (event.key.toLowerCase() === "s" && (event.ctrlKey || event.metaKey) && editMode) {
         event.preventDefault();
         const focused = document.activeElement;
@@ -135,18 +157,23 @@ export default function TreeEditor({ tree, node, language, editMode, onMode, onP
 
   return <>
     <button className={`tree-edit-toggle ${editMode ? "active" : ""}`} onClick={() => onMode(!editMode)} aria-pressed={editMode}>{c.toggle}</button>
-    {editMode && <aside className="tree-editor" aria-label={c.toggle}>
-      <div className="tree-editor-head"><strong>{c.toggle}</strong><button onClick={() => onMode(false)} aria-label={c.close}>×</button></div>
-      <div className="tree-editor-file"><button onClick={() => void linkFile()}>{c.link}</button><button data-tree-editor-save onClick={() => void save()}>{c.save}</button><button onClick={() => void copyJson()}>{c.copy}</button></div>
+    {editMode && <div className="tree-editor-toolbar" role="toolbar" aria-label={c.toggle}>
+      <button onClick={() => void linkFile()}>{c.link}</button>
+      <button onClick={onRecalculate}>{a.recalculate}</button>
+      <button data-tree-editor-save onClick={() => void save()}>{c.save}</button>
+      <button onClick={() => void copyJson()}>{c.copy}</button>
+      <button onClick={() => onMode(false)}>{a.exit}</button>
       {handle && <small className="tree-editor-handle">{c.linked}: {handle.name}</small>}
-      {status && <p className="tree-editor-status" role="status">{status}</p>}
-      {node ? <div className="tree-editor-fields" key={node.id}>
+      {status && <span className="tree-editor-status" role="status">{status}</span>}
+    </div>}
+    {editMode && node && <TreeInspector node={node} path={path} language={language} onClose={onClose} onSelect={onSelect} editContent={<div className="tree-editor-fields" key={node.id}>
+        <div className="tree-editor-actions"><button className="tree-editor-add" onClick={() => onAddChild(node.id)}>{c.add}</button>{node.id !== "root" && <button className="tree-editor-delete" onClick={() => onRequestDelete(node.id)}>{c.delete}</button>}</div>
         <label>{c.id}<input value={draftId} disabled={node.id === "root"} onChange={(event) => setDraftId(event.target.value)} onBlur={commitId} onKeyDown={(event) => { if (event.key === "Enter") event.currentTarget.blur(); }} /></label>
         <label>{c.kind}<select value={node.kind} disabled={node.id === "root"} onChange={(event) => onPatch(node.id, { kind: event.target.value as PortfolioTreeNodeKind })}><option value="category">{language === "vi" ? "Danh mục" : "Category"}</option><option value="branch">{language === "vi" ? "Nhánh" : "Branch"}</option><option value="leaf">{language === "vi" ? "Lá" : "Leaf"}</option>{node.id === "root" && <option value="root">{language === "vi" ? "Gốc" : "Root"}</option>}</select></label>
         {(["label", "summary", "content"] as const).map((field) => <fieldset key={field}><legend>{field === "label" ? c.label : field === "summary" ? c.summary : c.content}</legend>
           {(["vi", "en"] as const).map((locale) => <label key={locale}>{c[locale]}{field === "content" ? <textarea rows={5} value={node[field]?.[locale] ?? ""} onChange={(event) => setLocalized(field, locale, event.target.value)} /> : <input value={node[field]?.[locale] ?? ""} onChange={(event) => setLocalized(field, locale, event.target.value)} />}</label>)}
         </fieldset>)}
-        <label>{c.tags}<input value={draftTags} onChange={(event) => setDraftTags(event.target.value)} onBlur={() => onPatch(node.id, { tags: draftTags.split(",").map((tag) => tag.trim()).filter(Boolean) })} /></label>
+        <TagField key={node.id} node={node} label={c.tags} onChange={(tags) => onPatch(node.id, { tags })} />
         <label>{c.avatar}<input type="url" value={node.avatarUrl ?? ""} onChange={(event) => onPatch(node.id, { avatarUrl: event.target.value || undefined })} /></label>
         <fieldset><legend>{c.links}</legend>{(node.links ?? []).map((link, index) => <div className="tree-editor-link" key={index}>
           <label>{c.vi}<input value={link.label.vi} onChange={(event) => setLink(index, { label: { ...link.label, vi: event.target.value } })} /></label>
@@ -163,9 +190,15 @@ export default function TreeEditor({ tree, node, language, editMode, onMode, onP
           {(action.actionType === "link" || (!action.actionType && action.url)) && <label>{c.url}<input type="url" value={action.url ?? ""} onChange={(event) => setOrbitAction(index, { url: event.target.value })} /></label>}
           <button onClick={() => onPatch(node.id, { orbitActions: node.orbitActions?.filter((_, current) => current !== index) })}>{c.removeAction}</button>
         </div>)}<button onClick={addOrbitAction}>{c.addAction}</button></fieldset>
-        <button className="tree-editor-add" onClick={() => onAddChild(node.id)}>{c.add}</button>
-        {node.id !== "root" && <button className="tree-editor-delete" onClick={() => { if (window.confirm(c.confirm)) onDelete(node.id); }}>{c.delete}</button>}
-      </div> : <p className="tree-editor-empty">{c.select}</p>}
-    </aside>}
+      </div>} />}
+    {editMode && pendingDeleteNode && <div className="tree-delete-backdrop" onMouseDown={onCancelDelete}>
+      <div className="tree-delete-dialog" role="alertdialog" aria-modal="true" aria-labelledby="tree-delete-title" aria-describedby="tree-delete-description" onMouseDown={(event) => event.stopPropagation()}>
+        <span className="tree-delete-kicker">{c.delete}</span>
+        <h2 id="tree-delete-title">{a.deleteTitle}</h2>
+        <p><strong>{pendingDeleteNode.label[language]}</strong></p>
+        <p id="tree-delete-description">{a.deleteWarning}</p>
+        <div className="tree-delete-actions"><button autoFocus onClick={onCancelDelete}>{a.cancel}</button><button className="tree-delete-confirm" onClick={onConfirmDelete}>{a.confirmDelete}</button></div>
+      </div>
+    </div>}
   </>;
 }

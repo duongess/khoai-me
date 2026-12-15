@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState, type ComponentType } from "react";
-import { ArrowUpRight, ChevronRight, MousePointer2 } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import treeJson from "@/data/graph.json";
 import { computeRadialLayout, getAncestorPath } from "@/entities/graph/lib/computeRadialLayout";
 import type { PortfolioTreeNode } from "@/entities/graph/model/types";
@@ -11,7 +11,7 @@ import { flattenTree, searchTree } from "@/features/node-search/lib/searchTree";
 import { removeTreeNode, updateTreeNode } from "@/features/tree-editor/lib/treeEdits";
 import type { TreeEditorProps } from "@/features/tree-editor/ui/TreeEditor";
 import { readUrlState, writeUrlState, type ViewMode } from "@/features/url-state-sync/lib/urlState";
-import { copy, t } from "@/shared/lib/i18n";
+import { t } from "@/shared/lib/i18n";
 import { FloatingControls } from "@/widgets/floating-controls/ui/FloatingControls";
 import { TreeInspector } from "@/widgets/tree-inspector/ui/TreeInspector";
 import { TreeListView } from "@/widgets/tree-list-view/ui/TreeListView";
@@ -36,7 +36,6 @@ export default function Home() {
   const [editMode, setEditMode] = useState(false);
   const [editorSelectedId, setEditorSelectedId] = useState<string | null>(null);
   const [Editor, setEditor] = useState<ComponentType<TreeEditorProps> | null>(null);
-  const c = copy[language];
   const treeRef = useRef(root);
   treeRef.current = root;
   const byId = useMemo(() => new Map(flattenTree(root).map((node) => [node.id, node])), [root]);
@@ -190,12 +189,11 @@ export default function Home() {
   return <div className={`tree-app ${view === "graph" ? "is-graph" : "is-list"}`}>
     {view === "graph" ? <>
       <GraphCanvas root={root} layout={layout} expandedIds={expandedIds} language={language} selectedId={editMode ? editorSelectedId : selectedId} activeBranchId={activeBranchId} activePath={breadcrumbPath} focusRequest={focusRequest} editMode={editMode} onNode={handleCanvasNode} onDetails={(id) => editMode ? selectForEdit(id) : revealNode(id)} onNodeDragEnd={finishNodeDrag} />
-      <div className="map-wordmark"><span className="wordmark-symbol">D<span>.</span></span><span>DUONG <small>/ KNOWLEDGE MAP</small></span></div>
-      {breadcrumbPath.length > 0 && <nav className="breadcrumb-hud" aria-label={language === "vi" ? "Đường dẫn" : "Breadcrumbs"}>{breadcrumbPath.map((node, index) => <span key={node.id}>{index > 0 && <ChevronRight size={13} />}<button onClick={() => revealNode(node.id)} aria-current={index === breadcrumbPath.length - 1 ? "page" : undefined}>{t(node.label, language)}</button></span>)}</nav>}
-      {!editMode && activeBranchId && byId.get(activeBranchId)?.children?.length && <div className="branch-action"><span className="branch-action-mark">+</span><div><small>{expandedIds.has(activeBranchId) ? c.collapse : c.expand}</small><strong>{t(byId.get(activeBranchId)!.label, language)}</strong></div><button onClick={() => revealNode(activeBranchId)}>{c.details}<ArrowUpRight size={14} /></button></div>}
-      <div className="map-help"><MousePointer2 size={14} /><span>{language === "vi" ? "Chạm để mở nhánh · Kéo để khám phá" : "Tap to expand · Drag to explore"}</span><i /><span>{c.rootHint}</span></div>
     </> : <TreeListView root={root} language={language} onDetails={(id) => revealNode(id)} onGraph={(id) => revealNode(id, true)} />}
-    <FloatingControls language={language} view={view} query={query} results={searchResults} onQuery={setQuery} onSelect={(id) => editMode ? selectForEdit(id) : revealNode(id, true)} onView={changeView} onLanguage={setLanguage} />
+    <div className="top-controls-stack">
+      <FloatingControls language={language} view={view} query={query} results={searchResults} onQuery={setQuery} onSelect={(id) => editMode ? selectForEdit(id) : revealNode(id, true)} onView={changeView} onLanguage={setLanguage} />
+      {view === "graph" && breadcrumbPath.length > 1 && <nav className="breadcrumb-hud" aria-label={language === "vi" ? "Đường dẫn" : "Breadcrumbs"}>{breadcrumbPath.map((node, index) => <span key={node.id}>{index > 0 && <ChevronRight size={13} />}<button onClick={() => revealNode(node.id)} aria-current={index === breadcrumbPath.length - 1 ? "page" : undefined}>{t(node.label, language)}</button></span>)}</nav>}
+    </div>
     {!editMode && selectedNode && <TreeInspector node={selectedNode} path={selectedPath} language={language} onClose={() => setSelectedId(null)} onSelect={(id) => revealNode(id)} />}
     {Editor && <Editor tree={root} node={editorSelectedId ? byId.get(editorSelectedId) ?? null : null} language={language} editMode={editMode} onMode={changeEditMode} onPatch={patchNode} onRename={renameNode} onAddChild={addChild} onDelete={deleteNode} onResetLayout={resetLayout} />}
     <span className="sr-only" aria-live="polite">{selectedNode ? t(selectedNode.label, language) : ""}</span>

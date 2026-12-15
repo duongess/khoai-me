@@ -4,7 +4,7 @@
     "application-shell": {
       "id": "application-shell",
       "name": "Static portfolio application",
-      "description": "Composes the full-screen radial canvas, floating bilingual controls, global tree search, list fallback, URL state, pnpm tooling, static export, Vercel release instructions, and a development-only local tree editor. Production substitutes an empty editor module.",
+      "description": "Composes the full-screen radial canvas, a compact top-centered bilingual control bar and ancestor breadcrumb, global tree search, list fallback, URL state, pnpm tooling, static export, Vercel release instructions, and a development-only local tree editor. Production substitutes an empty editor module.",
       "files": [
         "README.md",
         "AGENTS.md",
@@ -38,6 +38,7 @@
         "The application supports graph and hierarchical list views with the VI/EN toggle.",
         "Project dependencies install from pnpm-lock.yaml with pnpm 9.15.0.",
         "A node deep link reveals its ancestors and opens its detail drawer.",
+        "The floating controls and deeper ancestor breadcrumb share a compact top-centered stack without obscuring the root node.",
         "The local editor can be activated only in development; the exported production assets exclude its file picker and authoring UI.",
         "Local .env files remain ignored by Git."
       ]
@@ -45,7 +46,7 @@
     "graph-exploration": {
       "id": "graph-exploration",
       "name": "Interactive radial tree exploration",
-      "description": "Renders a fixed full-screen radial tree with custom canvas nodes, progressive expansion, highlighted ancestor edges, and a timed root social orbit. In development edit mode, canvas nodes can be selected and dragged for in-memory authoring. The legacy flat filter helper remains available in the repository.",
+      "description": "Renders a fixed full-screen radial tree with custom canvas nodes, progressive expansion, highlighted ancestor edges, a centered clickable ancestor breadcrumb, and a timed root social orbit. In development edit mode, canvas nodes can be selected and dragged for in-memory authoring. The legacy flat filter helper remains available in the repository.",
       "files": [
         "src/widgets/knowledge-graph/ui/GraphCanvas.tsx",
         "src/features/graph-filter/lib/filterGraph.ts"
@@ -59,6 +60,7 @@
         "The radial canvas uses fixed node coordinates and zero force simulation cooldown ticks outside an active edit-mode drag.",
         "The root remains at the origin and its social orbit stays open while the pointer crosses the hover-safe radius in browsing mode.",
         "Collapsed tree nodes show a visual expansion indicator.",
+        "Expanded branches remain reachable through clickable centered breadcrumbs, and branch details remain available through a context click or breadcrumb selection.",
         "Node dragging is enabled only in development edit mode and the root cannot be repositioned."
       ]
     },

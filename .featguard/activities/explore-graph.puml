@@ -13,7 +13,10 @@ repeat
       :Remove all descendant IDs from expanded set;
     endif
     :Recompute visible radial layout;
-    :Show Details action for the branch;
+    :Update the centered clickable breadcrumb;
+    if (Visitor requests branch details via context click or breadcrumb?) then (yes)
+      :Open node detail drawer;
+    endif
   else (no)
     :Open node detail drawer;
   endif

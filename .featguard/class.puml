@@ -1,24 +1,8 @@
 @startuml
-title Portfolio Data and UI Structures
+title Portfolio Tree and View Structures
 class BilingualText {
   +vi: string
   +en: string
-}
-class ProfileInfo {
-  +id: string
-  +name: string
-  +role: BilingualText
-  +bio: BilingualText
-  +socialLinks: SocialLink[]
-  +milestones: Milestone[]
-}
-class ProjectItem {
-  +id: string
-  +name: string
-  +summary: BilingualText
-  +description: BilingualText
-  +tags: string[]
-  +links: SocialLink[]
 }
 class PortfolioTreeNode {
   +id: string
@@ -61,37 +45,42 @@ class RadialLayoutEngine {
   +computeRadialLayout(root, expandedIds, maxRadius): RadialLayout
   +getAncestorPath(root, targetId): PortfolioTreeNode[]
 }
-class GraphNode {
-  +id: string
-  +kind: GraphNodeKind
-  +label: string
-  +project?: ProjectItem
-  +profile?: ProfileInfo
+class TreeSearch {
+  +flattenTree(root): PortfolioTreeNode[]
+  +searchTree(root, query, language): PortfolioTreeNode[]
 }
-class GraphEdge {
-  +source: string
-  +target: string
-}
-class GraphData {
-  +nodes: GraphNode[]
-  +edges: GraphEdge[]
-}
-class GraphBuilder {
-  +buildGraph(profile, projects): GraphData
+class Home {
+  +expandedIds: Set
+  +selectedId: string?
+  +view: graph | list
+  +revealNode(id)
+  +handleCanvasNode(id)
 }
 class GraphCanvas {
-  +pan()
-  +zoom()
-  +dragNode()
-  +focusNode()
+  +renderFixedNodes()
+  +focusNode(id)
+  +openSocialOrbit()
 }
-class NodeInspector {
-  +showDetails()
-  +selectRelatedNode()
+class FloatingControls {
+  +search()
+  +switchView()
+  +switchLanguage()
 }
-class ClassicCvView {
-  +showProjects()
-  +showTechnologies()
+class TreeInspector {
+  +showNode()
+  +copyEndpoint()
+}
+class TreeListView {
+  +renderNestedTree()
+}
+class UrlState {
+  +nodeId: string?
+  +language: vi | en
+  +view: graph | list
+}
+class LegacyGraphData {
+  +nodes: GraphNode[]
+  +edges: GraphEdge[]
 }
 PortfolioTreeNode *-- PortfolioTreeNode : children
 PortfolioTreeNode *-- PortfolioTreeLink
@@ -100,13 +89,16 @@ RadialLayout *-- RadialLayoutNode
 RadialLayoutNode --> PortfolioTreeNode : data
 RadialLayoutEngine ..> PortfolioTreeNode : reads
 RadialLayoutEngine ..> RadialLayout : creates
-ProfileInfo "1" --> "*" ProjectItem : current portfolio data
-GraphData *-- GraphNode
-GraphData *-- GraphEdge
-GraphNode --> ProjectItem
-GraphNode --> ProfileInfo
-GraphBuilder ..> GraphData : current view projection
-GraphCanvas ..> GraphData : current view
-NodeInspector ..> GraphData : current view
-ClassicCvView ..> ProjectItem : current view
+TreeSearch ..> PortfolioTreeNode : traverses
+Home ..> RadialLayoutEngine
+Home ..> TreeSearch
+Home ..> UrlState
+Home ..> GraphCanvas
+Home ..> FloatingControls
+Home ..> TreeInspector
+Home ..> TreeListView
+GraphCanvas ..> RadialLayout : renders
+GraphCanvas ..> PortfolioSocial : orbit
+TreeInspector ..> PortfolioTreeNode : details
+TreeListView ..> PortfolioTreeNode : nested list
 @enduml

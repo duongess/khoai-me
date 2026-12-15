@@ -4,7 +4,7 @@
     "application-shell": {
       "id": "application-shell",
       "name": "Static portfolio application",
-      "description": "Composes graph and list experiences with the navbar, keyboard search focus, styles, metadata, pnpm tooling including d3-hierarchy, static Next.js export configuration, and Vercel Git Integration release instructions.",
+      "description": "Composes the full-screen radial canvas, floating bilingual controls, global tree search, list fallback, URL state, pnpm tooling, static export, and Vercel release instructions.",
       "files": [
         "README.md",
         "AGENTS.md",
@@ -20,11 +20,13 @@
         "src/app/layout.tsx",
         "src/app/page.tsx",
         "src/app/globals.css",
-        "src/widgets/top-navbar/ui/TopNavbar.tsx"
+        "src/widgets/top-navbar/ui/TopNavbar.tsx",
+        "src/widgets/floating-controls/ui/FloatingControls.tsx"
       ],
       "dependsOn": [
         "portfolio-content",
         "graph-model",
+        "tree-search",
         "graph-exploration",
         "portfolio-views",
         "url-state"
@@ -32,31 +34,34 @@
       "invariants": [
         "The application exports as a static site with unoptimized images and no runtime backend.",
         "The Next.js App Router lives in src/app and no src/pages directory is created.",
-        "The application supports both graph and list views and the VI/EN toggle.",
-        "Project dependencies install from pnpm-lock.yaml with pnpm 9.15.0."
+        "The application supports graph and hierarchical list views with the VI/EN toggle.",
+        "Project dependencies install from pnpm-lock.yaml with pnpm 9.15.0.",
+        "A node deep link reveals its ancestors and opens its detail drawer."
       ]
     },
     "graph-exploration": {
       "id": "graph-exploration",
-      "name": "Interactive graph exploration",
-      "description": "Renders the canvas force graph with pan, zoom, dragging, focus, neighbor highlighting, keyword and tag search, and category filtering.",
+      "name": "Interactive radial tree exploration",
+      "description": "Renders a fixed full-screen radial tree with custom canvas nodes, progressive expansion, highlighted ancestor edges, and a timed root social orbit. The legacy flat filter helper remains available in the repository.",
       "files": [
         "src/widgets/knowledge-graph/ui/GraphCanvas.tsx",
         "src/features/graph-filter/lib/filterGraph.ts"
       ],
       "dependsOn": [
-        "graph-model"
+        "graph-model",
+        "portfolio-content"
       ],
       "invariants": [
-        "Canvas interaction never changes source graph data.",
-        "The force simulation cools after a fixed number of ticks.",
-        "Filtering dims unrelated nodes without deleting their relationships."
+        "Canvas interaction never changes source tree data.",
+        "The radial canvas uses fixed node coordinates and zero force simulation cooldown ticks.",
+        "The root remains at the origin and its social orbit stays open while the pointer crosses the hover-safe radius.",
+        "Collapsed tree nodes show a visual expansion indicator."
       ]
     },
     "graph-model": {
       "id": "graph-model",
       "name": "Knowledge graph and rooted portfolio tree model",
-      "description": "Defines the bilingual rooted portfolio tree and computes a d3 radial layout from expanded nodes. The existing pure flat graph builder remains available to the current canvas and list views during migration.",
+      "description": "Defines the bilingual rooted portfolio tree and computes a d3 radial layout from expanded nodes. The existing pure flat graph builder remains in the repository for compatibility.",
       "files": [
         "src/entities/graph/model/types.ts",
         "src/entities/graph/lib/buildGraph.ts",
@@ -71,13 +76,13 @@
         "The rooted portfolio data has one root and unique node IDs with bilingual labels.",
         "Only the root and direct children of expanded nodes appear in a computed radial layout.",
         "The radial layout locks the root at the origin and applies paired manual coordinates when present.",
-        "The existing flat graph builder remains pure, links the profile to every project, and shares technology nodes by tag until the UI migration."
+        "The legacy flat graph builder remains pure and shares technology nodes by tag."
       ]
     },
     "portfolio-content": {
       "id": "portfolio-content",
-      "name": "Bilingual portfolio content",
-      "description": "Provides the profile, project records, localized text, and language copy used by every portfolio view.",
+      "name": "Bilingual portfolio copy and legacy content",
+      "description": "Provides shared Vietnamese and English copy, localized text types, and the legacy profile and project JSON still covered by data validation.",
       "files": [
         "src/entities/profile/model/types.ts",
         "src/shared/data/profile.json",
@@ -88,25 +93,44 @@
       "invariants": [
         "Localized portfolio fields provide both Vietnamese and English text.",
         "Profile and project records are static JSON and require no runtime backend.",
-        "Project IDs are unique and stable for deep links."
+        "Legacy project IDs remain unique and stable."
       ]
     },
     "portfolio-views": {
       "id": "portfolio-views",
       "name": "Portfolio detail and list views",
-      "description": "Shows selected node details, connected nodes, links, and a mobile friendly list and CV view of the same content.",
+      "description": "Shows localized rooted tree details in a shareable slide-over drawer and an accessible nested list view; legacy portfolio view components remain in the repository.",
       "files": [
         "src/widgets/node-inspector/ui/NodeInspector.tsx",
-        "src/widgets/classic-cv-view/ui/ClassicCvView.tsx"
+        "src/widgets/classic-cv-view/ui/ClassicCvView.tsx",
+        "src/widgets/tree-inspector/ui/TreeInspector.tsx",
+        "src/widgets/tree-list-view/ui/TreeListView.tsx"
       ],
       "dependsOn": [
         "portfolio-content",
         "graph-model"
       ],
       "invariants": [
-        "The inspector stays within the page when a node is selected.",
-        "The list and graph views use the same static profile and project data.",
-        "External links open safely in a new tab."
+        "The active tree node opens in a page-local drawer or mobile modal with its ancestor path.",
+        "The new list and graph views use the same rooted tree data.",
+        "External links open safely in a new tab.",
+        "A share control copies a production deep link for the active node."
+      ]
+    },
+    "tree-search": {
+      "id": "tree-search",
+      "name": "Rooted tree search",
+      "description": "Searches every node in the full bilingual portfolio tree, including descendants hidden by collapsed branches.",
+      "files": [
+        "src/features/node-search/lib/searchTree.ts"
+      ],
+      "dependsOn": [
+        "graph-model",
+        "portfolio-content"
+      ],
+      "invariants": [
+        "Search traverses the full tree regardless of visible expansion state.",
+        "Search checks both languages, node IDs, content, and tags without mutating the tree."
       ]
     },
     "url-state": {

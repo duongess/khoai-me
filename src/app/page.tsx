@@ -2,41 +2,86 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowDownRight, Compass, MousePointer2 } from "lucide-react";
-import profileJson from "@/shared/data/profile.json";
-import projectsJson from "@/shared/data/projects.json";
-import type { Language, ProfileInfo, ProjectItem } from "@/entities/profile/model/types";
-import { buildGraph } from "@/entities/graph/lib/buildGraph";
-import { matchingNodeIds, type Category } from "@/features/graph-filter/lib/filterGraph";
+import { ArrowUpRight, ChevronRight, MousePointer2 } from "lucide-react";
+import treeJson from "@/data/graph.json";
+import { computeRadialLayout, getAncestorPath } from "@/entities/graph/lib/computeRadialLayout";
+import type { PortfolioTreeNode } from "@/entities/graph/model/types";
+import type { Language } from "@/entities/profile/model/types";
+import { flattenTree, searchTree } from "@/features/node-search/lib/searchTree";
 import { readUrlState, writeUrlState, type ViewMode } from "@/features/url-state-sync/lib/urlState";
 import { copy, t } from "@/shared/lib/i18n";
-import { TopNavbar } from "@/widgets/top-navbar/ui/TopNavbar";
-import { NodeInspector } from "@/widgets/node-inspector/ui/NodeInspector";
-import { ClassicCvView } from "@/widgets/classic-cv-view/ui/ClassicCvView";
+import { FloatingControls } from "@/widgets/floating-controls/ui/FloatingControls";
+import { TreeInspector } from "@/widgets/tree-inspector/ui/TreeInspector";
+import { TreeListView } from "@/widgets/tree-list-view/ui/TreeListView";
 
 const GraphCanvas = dynamic(() => import("@/widgets/knowledge-graph/ui/GraphCanvas"), { ssr: false });
-const profile = profileJson as ProfileInfo;
-const projects = projectsJson as ProjectItem[];
-const graph = buildGraph(profile, projects);
+const root = treeJson as PortfolioTreeNode;
+const allNodes = flattenTree(root);
+const byId = new Map(allNodes.map((node) => [node.id, node]));
+
+function descendantsOf(node: PortfolioTreeNode): string[] {
+  return (node.children ?? []).flatMap((child) => [child.id, ...descendantsOf(child)]);
+}
 
 export default function Home() {
   const [language, setLanguage] = useState<Language>("vi");
   const [view, setView] = useState<ViewMode>("graph");
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [category, setCategory] = useState<Category>("all");
+  const [activeBranchId, setActiveBranchId] = useState<string | null>(null);
+  const [expandedIds, setExpandedIds] = useState<Set<string>>(() => new Set(["root"]));
+  const [focusRequest, setFocusRequest] = useState<{ id: string; sequence: number } | null>(null);
   const [query, setQuery] = useState("");
   const [hydrated, setHydrated] = useState(false);
   const c = copy[language];
-  const matchingIds = useMemo(() => matchingNodeIds(graph, category, query), [category, query]);
-  const isFiltering = category !== "all" || Boolean(query.trim());
-  const selectedNode = graph.nodes.find((node) => node.id === selectedId) || null;
+
+  const layout = useMemo(() => computeRadialLayout(root, expandedIds, 430), [expandedIds]);
+  const selectedNode = selectedId ? byId.get(selectedId) ?? null : null;
+  const selectedPath = selectedId ? getAncestorPath(root, selectedId) : [];
+  const breadcrumbTarget = selectedId ?? (activeBranchId && expandedIds.has(activeBranchId) ? activeBranchId : [...expandedIds].find((id) => id !== "root")) ?? null;
+  const breadcrumbPath = breadcrumbTarget ? getAncestorPath(root, breadcrumbTarget) : [];
+  const searchResults = useMemo(() => searchTree(root, query, language).map((node) => ({ node, path: getAncestorPath(root, node.id) })), [query, language]);
+
+  function requestFocus(id: string) {
+    setFocusRequest((current) => ({ id, sequence: (current?.sequence ?? 0) + 1 }));
+  }
+
+  function revealNode(id: string, switchToGraph = false) {
+    const path = getAncestorPath(root, id);
+    if (!path.length) return;
+    setExpandedIds((current) => new Set([...current, ...path.slice(0, -1).map((node) => node.id)]));
+    setSelectedId(id);
+    if (switchToGraph) setView("graph");
+    requestFocus(id);
+  }
+
+  function handleCanvasNode(id: string) {
+    const node = byId.get(id);
+    if (!node) return;
+    if (!node.children?.length) { revealNode(id); return; }
+    const collapsing = expandedIds.has(id);
+    if (collapsing && selectedId && selectedId !== id && getAncestorPath(root, selectedId).some((ancestor) => ancestor.id === id)) setSelectedId(null);
+    setExpandedIds((current) => {
+      const next = new Set(current);
+      if (next.has(id)) {
+        next.delete(id);
+        for (const descendant of descendantsOf(node)) next.delete(descendant);
+      } else next.add(id);
+      next.add("root");
+      return next;
+    });
+    setActiveBranchId(collapsing ? getAncestorPath(root, id).at(-2)?.id ?? null : id);
+    requestFocus(id);
+  }
 
   useEffect(() => {
     const syncFromUrl = () => {
       const state = readUrlState();
+      const id = state.nodeId && byId.has(state.nodeId) ? state.nodeId : null;
       setLanguage(state.language);
-      setSelectedId(graph.nodes.some((node) => node.id === state.nodeId) ? state.nodeId : null);
-      setView(!window.location.search.includes("view=") && !state.nodeId && window.innerWidth < 720 ? "list" : state.view);
+      setView(id ? "graph" : state.view);
+      setSelectedId(id);
+      setExpandedIds(new Set(["root", ...(id ? getAncestorPath(root, id).slice(0, -1).map((node) => node.id) : [])]));
+      if (id) requestFocus(id);
     };
     syncFromUrl();
     setHydrated(true);
@@ -44,41 +89,29 @@ export default function Home() {
     return () => window.removeEventListener("popstate", syncFromUrl);
   }, []);
 
-  useEffect(() => {
-    if (hydrated) writeUrlState({ nodeId: selectedId, language, view });
-  }, [selectedId, language, view, hydrated]);
-
+  useEffect(() => { if (hydrated) writeUrlState({ nodeId: selectedId, language, view }); }, [selectedId, language, view, hydrated]);
   useEffect(() => { document.documentElement.lang = language; }, [language]);
-
   useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "/" && !(event.target instanceof HTMLInputElement)) {
-        event.preventDefault(); document.querySelector<HTMLInputElement>(".search-box input")?.focus();
-      }
-      if (event.key === "Escape") { setSelectedId(null); document.querySelector<HTMLInputElement>(".search-box input")?.blur(); }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") setSelectedId(null); };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
   }, []);
 
-  function selectNode(id: string | null) { setSelectedId(id); }
-  function selectFromList(id: string) { setSelectedId(id); setView("graph"); }
-  function focusFirstSearchResult() {
-    const first = graph.nodes.find((node) => matchingIds.has(node.id) && node.kind !== "root");
-    if (first) { setView("graph"); setSelectedId(first.id); }
+  function changeView(next: ViewMode) {
+    setView(next);
+    if (next === "graph" && selectedId) requestFocus(selectedId);
   }
 
-  return <div className="app-shell">
-    <TopNavbar language={language} view={view} query={query} onLanguage={setLanguage} onView={setView} onQuery={setQuery} onSearchEnter={focusFirstSearchResult} />
-    {view === "graph" ? <main className="graph-view">
-      <div className="graph-heading"><span className="eyebrow"><span className="eyebrow-dot" />INTERACTIVE PORTFOLIO / 001</span><h1>{c.explore}<span>.</span></h1><p>{c.intro}</p></div>
-      <div className="graph-stage"><GraphCanvas data={graph} selectedId={selectedId} matchingIds={matchingIds} isFiltering={isFiltering} onSelect={selectNode} />{isFiltering && matchingIds.size === 0 && <div className="graph-empty">{c.empty}</div>}</div>
-      <div className="graph-filters"><span className="filter-label">FILTER /</span>{(["all", "project", "tech", "note"] as Category[]).map((item) => <button key={item} className={category === item ? "active" : ""} onClick={() => setCategory(item)}>{c[item]}</button>)}</div>
-      <div className="graph-help"><span><MousePointer2 size={14} />{c.drag}</span><span><Compass size={15} />{c.scroll}</span></div>
-      <div className="graph-hint"><span className="hint-line" /><ArrowDownRight size={16} /><span>{c.select}</span></div>
-      <div className="graph-stats"><div><strong>{projects.length.toString().padStart(2, "0")}</strong><span>{c.project}</span></div><div><strong>{graph.nodes.filter((node) => node.kind === "tech").length.toString().padStart(2, "0")}</strong><span>{c.tech}</span></div><div><strong>{graph.edges.length.toString().padStart(2, "0")}</strong><span>{c.connections}</span></div></div>
-    </main> : <ClassicCvView profile={profile} projects={projects} data={graph} language={language} matchingIds={matchingIds} isFiltering={isFiltering} onSelect={selectFromList} onGraph={() => setView("graph")} />}
-    {selectedNode && <NodeInspector node={selectedNode} data={graph} language={language} onClose={() => setSelectedId(null)} onSelect={selectNode} />}
-    <div className="sr-only" aria-live="polite">{selectedNode ? `${selectedNode.label}: ${selectedNode.summary ? t(selectedNode.summary, language) : ""}` : ""}</div>
+  return <div className={`tree-app ${view === "graph" ? "is-graph" : "is-list"}`}>
+    {view === "graph" ? <>
+      <GraphCanvas root={root} layout={layout} expandedIds={expandedIds} language={language} selectedId={selectedId} activeBranchId={activeBranchId} activePath={breadcrumbPath} focusRequest={focusRequest} onNode={handleCanvasNode} onDetails={(id) => revealNode(id)} />
+      <div className="map-wordmark"><span className="wordmark-symbol">D<span>.</span></span><span>DUONG <small>/ KNOWLEDGE MAP</small></span></div>
+      {breadcrumbPath.length > 0 && <nav className="breadcrumb-hud" aria-label={language === "vi" ? "Đường dẫn" : "Breadcrumbs"}>{breadcrumbPath.map((node, index) => <span key={node.id}>{index > 0 && <ChevronRight size={13} />}<button onClick={() => revealNode(node.id)} aria-current={index === breadcrumbPath.length - 1 ? "page" : undefined}>{t(node.label, language)}</button></span>)}</nav>}
+      {activeBranchId && byId.get(activeBranchId)?.children?.length && <div className="branch-action"><span className="branch-action-mark">+</span><div><small>{expandedIds.has(activeBranchId) ? c.collapse : c.expand}</small><strong>{t(byId.get(activeBranchId)!.label, language)}</strong></div><button onClick={() => revealNode(activeBranchId)}>{c.details}<ArrowUpRight size={14} /></button></div>}
+      <div className="map-help"><MousePointer2 size={14} /><span>{language === "vi" ? "Chạm để mở nhánh · Kéo để khám phá" : "Tap to expand · Drag to explore"}</span><i /><span>{c.rootHint}</span></div>
+    </> : <TreeListView root={root} language={language} onDetails={(id) => revealNode(id)} onGraph={(id) => revealNode(id, true)} />}
+    <FloatingControls language={language} view={view} query={query} results={searchResults} onQuery={setQuery} onSelect={(id) => revealNode(id, true)} onView={changeView} onLanguage={setLanguage} />
+    {selectedNode && <TreeInspector node={selectedNode} path={selectedPath} language={language} onClose={() => setSelectedId(null)} onSelect={(id) => revealNode(id)} />}
+    <span className="sr-only" aria-live="polite">{selectedNode ? t(selectedNode.label, language) : ""}</span>
   </div>;
 }

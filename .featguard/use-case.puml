@@ -6,12 +6,14 @@ actor Maintainer
 actor "GitHub Actions" as CI
 actor "Vercel Git Integration" as Vercel
 rectangle "Static Portfolio" {
-  usecase "Explore knowledge graph" as Explore
-  usecase "Search and filter nodes" as Filter
-  usecase "Inspect a node" as Inspect
-  usecase "Browse list and CV" as List
+  usecase "Explore radial tree" as Explore
+  usecase "Expand or collapse branch" as Expand
+  usecase "Search all tree nodes" as Search
+  usecase "Inspect tree node" as Inspect
+  usecase "Browse hierarchical list" as List
   usecase "Switch language" as Language
   usecase "Open a deep link" as DeepLink
+  usecase "Open root social links" as Social
 }
 rectangle "Repository Delivery" {
   usecase "Maintain rooted portfolio data" as TreeData
@@ -22,14 +24,17 @@ rectangle "Repository Delivery" {
   usecase "Deploy versioned site" as Deploy
 }
 Visitor --> Explore
-Visitor --> Filter
+Visitor --> Expand
+Visitor --> Search
 Visitor --> Inspect
 Visitor --> List
 Visitor --> Language
 Visitor --> DeepLink
-Filter ..> Explore : extends
-Inspect ..> Explore : extends
-DeepLink ..> Inspect : may select node
+Visitor --> Social
+Expand ..> Explore : extends
+Search ..> Inspect : reveals result
+DeepLink ..> Inspect : opens node
+Social ..> Explore : extends
 Maintainer --> TreeData
 Maintainer --> Bump
 Maintainer --> Quality

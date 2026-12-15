@@ -5,11 +5,13 @@ start
 if (Language missing?) then (yes)
   :Read saved local preference or use Vietnamese;
 endif
-:Render localized text and selected view;
 if (Valid node ID present?) then (yes)
-  :Select node and focus graph;
+  :Expand its ancestors and select the node;
+  :Switch to graph and focus the node;
+  :Open its drawer;
 endif
-:Visitor changes language, view, or node;
+:Visitor changes language or view;
+:Preserve selected node while updating localized text;
 :Update URL query and save language locally;
 stop
 @enduml

@@ -1,15 +1,15 @@
 @startuml
-title Browse List and CV
+title Browse Hierarchical List
 start
-:Visitor selects list view or opens on mobile;
-:Show profile, projects, technologies, and milestones;
-if (Search or filter active?) then (yes)
-  :Show matching content;
-endif
-if (Project or technology selected?) then (yes)
-  :Switch to graph and open node inspector;
+:Visitor chooses list view;
+:Render every node as a semantic nested list;
+:Show bilingual labels and summaries;
+if (Visitor chooses Details?) then (yes)
+  :Open node detail drawer;
 else (no)
-  :Continue reading or switch to graph;
+  if (Visitor chooses graph action?) then (yes)
+    :Reveal node ancestors and switch to graph;
+  endif
 endif
 stop
 @enduml

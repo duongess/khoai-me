@@ -1,14 +1,16 @@
 @startuml
-title Inspect a Node
+title Inspect a Tree Node
 start
-:Visitor selects a graph node or list item;
-:Focus graph camera on selected node;
+:Visitor selects a leaf or a branch Details action;
+:Expand ancestors and focus the selected node;
 :Write node ID to URL;
-:Open detail drawer;
-:Show localized details, links, tags, and related nodes;
-if (Related node selected?) then (yes)
-  :Select related node;
-  :Refresh drawer and camera focus;
+:Open drawer or mobile modal;
+:Show localized breadcrumb, summary, content, tags, and links;
+if (Visitor copies endpoint?) then (yes)
+  :Copy production node URL;
+endif
+if (Visitor selects an ancestor?) then (yes)
+  :Select and focus that ancestor;
 endif
 :Visitor closes drawer;
 :Clear selected node from URL;

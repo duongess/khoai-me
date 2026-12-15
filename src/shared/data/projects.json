@@ -1,0 +1,53 @@
+[
+  {
+    "id": "khoai-me",
+    "name": "khoai-me",
+    "category": { "vi": "Portfolio tương tác", "en": "Interactive portfolio" },
+    "summary": {
+      "vi": "Một portfolio được kể bằng đồ thị tri thức.",
+      "en": "A portfolio told through a knowledge graph."
+    },
+    "description": {
+      "vi": "Trang web tĩnh kết nối dự án và công nghệ bằng một đồ thị tương tác. Có thể chuyển sang dạng danh sách để đọc nhanh.",
+      "en": "A static site connecting projects and technologies in an interactive graph, with a clear list view for quick reading."
+    },
+    "year": "2026",
+    "status": "building",
+    "tags": ["Next.js", "TypeScript", "Canvas", "Tailwind CSS"],
+    "links": []
+  },
+  {
+    "id": "interface-lab",
+    "name": "Interface Lab",
+    "category": { "vi": "Ý tưởng mẫu", "en": "Concept project" },
+    "summary": {
+      "vi": "Nơi thử nghiệm những ý tưởng giao diện.",
+      "en": "A place to experiment with interface ideas."
+    },
+    "description": {
+      "vi": "Dự án ý tưởng minh họa cho cách các thử nghiệm thiết kế có thể được kết nối với công cụ và ghi chú.",
+      "en": "An illustrative concept showing how design experiments can connect with tools and notes."
+    },
+    "year": "2026",
+    "status": "building",
+    "tags": ["React", "TypeScript", "Design Systems"],
+    "links": []
+  },
+  {
+    "id": "field-notes",
+    "name": "Field Notes",
+    "category": { "vi": "Ý tưởng mẫu", "en": "Concept project" },
+    "summary": {
+      "vi": "Ghi lại những điều học được khi xây dựng sản phẩm.",
+      "en": "Capturing lessons learned while building products."
+    },
+    "description": {
+      "vi": "Dự án ý tưởng cho một thư viện ghi chú kỹ thuật ngắn gọn, liên kết chủ đề với dự án thực tế.",
+      "en": "An illustrative concept for concise engineering notes that link topics with practical projects."
+    },
+    "year": "2025",
+    "status": "archive",
+    "tags": ["Markdown", "Next.js", "Writing"],
+    "links": []
+  }
+]

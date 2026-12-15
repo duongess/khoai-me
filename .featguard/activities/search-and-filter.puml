@@ -1,0 +1,18 @@
+@startuml
+title Search and Filter Nodes
+start
+:Visitor enters keyword or selects category;
+:Match node labels, localized details, and project tags;
+if (Matches found?) then (yes)
+  :Highlight matches and dim unrelated nodes;
+  :Keep graph edges and nodes available;
+  if (Visitor presses Enter?) then (yes)
+    :Focus the first matching node;
+    :Open its inspector;
+  endif
+else (no)
+  :Show empty result message;
+endif
+:Visitor may clear search or select all;
+stop
+@enduml

@@ -1,0 +1,65 @@
+@startuml
+title Portfolio Data and UI Structures
+class ProfileInfo {
+  +id: string
+  +name: string
+  +role: BilingualText
+  +bio: BilingualText
+  +socialLinks: SocialLink[]
+  +milestones: Milestone[]
+}
+class ProjectItem {
+  +id: string
+  +name: string
+  +summary: BilingualText
+  +description: BilingualText
+  +tags: string[]
+  +links: SocialLink[]
+}
+class GraphNode {
+  +id: string
+  +kind: GraphNodeKind
+  +label: string
+  +project?: ProjectItem
+  +profile?: ProfileInfo
+}
+class GraphEdge {
+  +source: string
+  +target: string
+}
+class GraphData {
+  +nodes: GraphNode[]
+  +edges: GraphEdge[]
+}
+class UrlState {
+  +nodeId: string?
+  +language: Language
+  +view: ViewMode
+}
+class GraphBuilder {
+  +buildGraph(profile, projects): GraphData
+}
+class GraphCanvas {
+  +pan()
+  +zoom()
+  +dragNode()
+  +focusNode()
+}
+class NodeInspector {
+  +showDetails()
+  +selectRelatedNode()
+}
+class ClassicCvView {
+  +showProjects()
+  +showTechnologies()
+}
+ProfileInfo "1" --> "*" ProjectItem : portfolio
+GraphData *-- GraphNode
+GraphData *-- GraphEdge
+GraphNode --> ProjectItem
+GraphNode --> ProfileInfo
+GraphBuilder ..> GraphData : creates
+GraphCanvas ..> GraphData : renders
+NodeInspector ..> GraphData : reads
+ClassicCvView ..> ProjectItem : displays
+@enduml

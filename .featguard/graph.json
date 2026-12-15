@@ -1,0 +1,126 @@
+{
+  "version": 1,
+  "features": {
+    "application-shell": {
+      "id": "application-shell",
+      "name": "Static portfolio application",
+      "description": "Composes graph and list experiences with the navbar, keyboard search focus, styles, metadata, and static Next.js export configuration.",
+      "files": [
+        "README.md",
+        "AGENTS.md",
+        "SPEC.md",
+        ".gitignore",
+        "package.json",
+        "package-lock.json",
+        "next.config.ts",
+        "next-env.d.ts",
+        "postcss.config.mjs",
+        "tailwind.config.ts",
+        "tsconfig.json",
+        "src/app/layout.tsx",
+        "src/app/page.tsx",
+        "src/app/globals.css",
+        "src/widgets/top-navbar/ui/TopNavbar.tsx"
+      ],
+      "dependsOn": [
+        "portfolio-content",
+        "graph-model",
+        "graph-exploration",
+        "portfolio-views",
+        "url-state"
+      ],
+      "invariants": [
+        "The application exports as a static site with unoptimized images and no runtime backend.",
+        "The Next.js App Router lives in src/app and no src/pages directory is created.",
+        "The application supports both graph and list views and the VI/EN toggle."
+      ]
+    },
+    "graph-exploration": {
+      "id": "graph-exploration",
+      "name": "Interactive graph exploration",
+      "description": "Renders the canvas force graph with pan, zoom, dragging, focus, neighbor highlighting, keyword and tag search, and category filtering.",
+      "files": [
+        "src/widgets/knowledge-graph/ui/GraphCanvas.tsx",
+        "src/features/graph-filter/lib/filterGraph.ts"
+      ],
+      "dependsOn": [
+        "graph-model"
+      ],
+      "invariants": [
+        "Canvas interaction never changes source graph data.",
+        "The force simulation cools after a fixed number of ticks.",
+        "Filtering dims unrelated nodes without deleting their relationships."
+      ]
+    },
+    "graph-model": {
+      "id": "graph-model",
+      "name": "Knowledge graph model",
+      "description": "Builds profile, project, and shared technology nodes with edges derived from static project tags.",
+      "files": [
+        "src/entities/graph/model/types.ts",
+        "src/entities/graph/lib/buildGraph.ts",
+        "src/shared/config/theme.ts"
+      ],
+      "dependsOn": [
+        "portfolio-content"
+      ],
+      "invariants": [
+        "The profile is the root node and links to every project.",
+        "Each project links to a shared technology node for each tag.",
+        "Graph construction is a pure function over static content."
+      ]
+    },
+    "portfolio-content": {
+      "id": "portfolio-content",
+      "name": "Bilingual portfolio content",
+      "description": "Provides the profile, project records, localized text, and language copy used by every portfolio view.",
+      "files": [
+        "src/entities/profile/model/types.ts",
+        "src/shared/data/profile.json",
+        "src/shared/data/projects.json",
+        "src/shared/lib/i18n.ts"
+      ],
+      "dependsOn": null,
+      "invariants": [
+        "Localized portfolio fields provide both Vietnamese and English text.",
+        "Profile and project records are static JSON and require no runtime backend.",
+        "Project IDs are unique and stable for deep links."
+      ]
+    },
+    "portfolio-views": {
+      "id": "portfolio-views",
+      "name": "Portfolio detail and list views",
+      "description": "Shows selected node details, connected nodes, links, and a mobile friendly list and CV view of the same content.",
+      "files": [
+        "src/widgets/node-inspector/ui/NodeInspector.tsx",
+        "src/widgets/classic-cv-view/ui/ClassicCvView.tsx"
+      ],
+      "dependsOn": [
+        "portfolio-content",
+        "graph-model"
+      ],
+      "invariants": [
+        "The inspector stays within the page when a node is selected.",
+        "The list and graph views use the same static profile and project data.",
+        "External links open safely in a new tab."
+      ]
+    },
+    "url-state": {
+      "id": "url-state",
+      "name": "Deep link and language state",
+      "description": "Reads and writes selected node, language, and view mode in URL parameters, with local language persistence.",
+      "files": [
+        "src/features/url-state-sync/lib/urlState.ts"
+      ],
+      "dependsOn": [
+        "graph-model",
+        "portfolio-content"
+      ],
+      "invariants": [
+        "Language uses vi or en without duplicated routes.",
+        "Selected nodes and view mode can be restored from URL query parameters.",
+        "Language preference persists locally when no language parameter is present."
+      ]
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "id": "duong",
+  "name": "Duong",
+  "initials": "D.",
+  "role": {
+    "vi": "Người xây dựng sản phẩm số",
+    "en": "Digital product builder"
+  },
+  "location": {
+    "vi": "Việt Nam",
+    "en": "Vietnam"
+  },
+  "bio": {
+    "vi": "Đây là bản đồ về những ý tưởng, dự án và công nghệ tôi đang khám phá. Chọn một điểm để bắt đầu.",
+    "en": "This is a map of ideas, projects, and technologies I am exploring. Pick a node to begin."
+  },
+  "socialLinks": [],
+  "milestones": [
+    {
+      "year": "2026",
+      "title": { "vi": "Xây dựng bản đồ này", "en": "Building this map" },
+      "description": {
+        "vi": "Một portfolio có thể khám phá như một hệ thống kết nối.",
+        "en": "A portfolio that can be explored as a connected system."
+      }
+    }
+  ]
+}

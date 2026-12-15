@@ -1,0 +1,22 @@
+@startuml
+left to right direction
+title Interactive Portfolio Use Cases
+actor Visitor
+rectangle "Static Portfolio" {
+  usecase "Explore knowledge graph" as Explore
+  usecase "Search and filter nodes" as Filter
+  usecase "Inspect a node" as Inspect
+  usecase "Browse list and CV" as List
+  usecase "Switch language" as Language
+  usecase "Open a deep link" as DeepLink
+}
+Visitor --> Explore
+Visitor --> Filter
+Visitor --> Inspect
+Visitor --> List
+Visitor --> Language
+Visitor --> DeepLink
+Filter ..> Explore : extends
+Inspect ..> Explore : extends
+DeepLink ..> Inspect : may select node
+@enduml

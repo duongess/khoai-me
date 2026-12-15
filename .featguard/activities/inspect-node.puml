@@ -1,0 +1,16 @@
+@startuml
+title Inspect a Node
+start
+:Visitor selects a graph node or list item;
+:Focus graph camera on selected node;
+:Write node ID to URL;
+:Open detail drawer;
+:Show localized details, links, tags, and related nodes;
+if (Related node selected?) then (yes)
+  :Select related node;
+  :Refresh drawer and camera focus;
+endif
+:Visitor closes drawer;
+:Clear selected node from URL;
+stop
+@enduml

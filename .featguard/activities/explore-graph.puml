@@ -1,0 +1,12 @@
+@startuml
+title Explore Knowledge Graph
+start
+:Load static profile and projects;
+:Build profile, project, and technology nodes;
+:Render canvas and run limited force simulation;
+repeat
+  :Visitor pans, zooms, drags, or hovers;
+  :Redraw graph and highlight neighbors;
+repeat while (Continue exploring?) is (yes)
+stop
+@enduml

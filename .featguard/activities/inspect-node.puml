@@ -1,7 +1,7 @@
 @startuml
 title Inspect a Tree Node
 start
-:Visitor clicks a leaf, an expanded node, or an explicitly configured Inspect action;
+:Visitor clicks a leaf, an expanded node, an already-expanded root, or an explicitly configured Inspect action;
 :Expand ancestors and adjust the bounded camera while keeping the target in view;
 :Write node ID to URL;
 :Open the shared detail sidebar or mobile modal in read-only visitor mode;

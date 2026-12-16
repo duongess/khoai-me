@@ -10,7 +10,8 @@ rectangle "Static Portfolio" {
   usecase "Expand a branch or inspect it" as Expand
   usecase "Search all tree nodes" as Search
   usecase "Inspect tree node" as Inspect
-  usecase "Browse hierarchical list" as List
+  usecase "Open root-only intro" as Intro
+  usecase "Expand entire tree from root" as ExpandAll
   usecase "Switch language" as Language
   usecase "Open a deep link" as DeepLink
   usecase "Open link or action in hover crown" as Orbit
@@ -34,11 +35,14 @@ Visitor --> Explore
 Visitor --> Expand
 Visitor --> Search
 Visitor --> Inspect
-Visitor --> List
+Visitor --> Intro
+Visitor --> ExpandAll
 Visitor --> Language
 Visitor --> DeepLink
 Visitor --> Orbit
 Maintainer --> Recalculate
+Intro ..> Explore : starts at root
+ExpandAll ..> Explore : root double click
 Expand ..> Explore : extends
 Search ..> Inspect : reveals result
 DeepLink ..> Inspect : opens node

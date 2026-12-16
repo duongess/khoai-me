@@ -7,7 +7,7 @@ if (Results found?) then (yes)
   :Show matching labels and ancestor paths;
   :Visitor selects a result;
   :Add all ancestors to expanded IDs;
-  :Switch to graph view and recompute layout;
+  :Recompute the graph layout;
   :Fit visible nodes when possible and keep the selected node in view within world bounds;
   :Open detail drawer and write node ID to URL;
 else (no)

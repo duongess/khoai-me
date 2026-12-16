@@ -37,6 +37,8 @@ class TreeEditor {
 class GraphCanvas {
   +renderNodeAvatar(id)
   +renderLinkAvatar(id)
+  +drawIntroCue()
+  +renderUniformSlateEdges()
   +openNodeOrbit(id)
   +renderAlternatingCrownFan(id)
   +disableCursorTooltip()
@@ -45,11 +47,22 @@ class GraphCanvas {
 }
 class Home {
   +root: PortfolioTreeNode
+  +expandedIds: Set
+  +rootClickTimer: 220ms
   +editMode: boolean
   +editorSelectedId: string?
   +pendingDeleteId: string?
   +recalculateGraph()
+  +expandAll()
   +confirmDeleteNode()
+}
+class FloatingControls {
+  +search()
+  +switchLanguage()
+}
+class UrlState {
+  +nodeId: string?
+  +language: vi | en
 }
 class RadialLayoutEngine {
   +recalculateLayout(root, expandedIds, revision)
@@ -60,6 +73,8 @@ class FileSystemFileHandle {
 PortfolioTreeNode *-- PortfolioTreeNode : children
 PortfolioTreeNode *-- PortfolioTreeLink : links on every node
 Home --> GraphCanvas
+Home --> FloatingControls : after root expansion or deep link
+Home --> UrlState : node and language only
 Home --> TreeEditor : development only
 Home --> TreeInspector : visitor details
 TreeEditor --> TreeInspector : editContent slot

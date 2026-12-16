@@ -5,11 +5,12 @@ actor Visitor
 actor Maintainer
 rectangle "Static portfolio" {
   usecase "Explore radial tree" as Explore
+  usecase "Open root-only landing" as Intro
   usecase "Expand branch" as Expand
+  usecase "Expand entire tree by double-clicking root" as ExpandAll
   usecase "Inspect node in detail sidebar" as Inspect
   usecase "Open link or action in hover crown" as Orbit
   usecase "Search all nodes" as Search
-  usecase "Browse hierarchical list" as List
   usecase "Switch VI / EN" as Language
 }
 rectangle "Development authoring" {
@@ -24,11 +25,12 @@ rectangle "Development authoring" {
   usecase "Download graph.json fallback" as Download
 }
 Visitor --> Explore
+Visitor --> Intro
 Visitor --> Expand
+Visitor --> ExpandAll
 Visitor --> Inspect
 Visitor --> Orbit
 Visitor --> Search
-Visitor --> List
 Visitor --> Language
 Maintainer --> EditMode
 Maintainer --> Edit
@@ -39,7 +41,10 @@ Maintainer --> Recalculate
 Maintainer --> Link
 Maintainer --> Save
 Maintainer --> Download
-Expand ..> Explore : first click
+Intro ..> Explore : starts at root
+Expand ..> Intro : root single click
+ExpandAll ..> Intro : root double click
+Expand ..> Explore : branch click
 Inspect ..> Explore : expanded or leaf click
 Edit ..> EditMode : requires
 EditLinks ..> Edit : uses shared sidebar

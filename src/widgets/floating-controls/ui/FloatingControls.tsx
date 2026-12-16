@@ -1,10 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { List, Network, Search, X } from "lucide-react";
+import { Search, X } from "lucide-react";
 import type { PortfolioTreeNode } from "@/entities/graph/model/types";
 import type { Language } from "@/entities/profile/model/types";
-import type { ViewMode } from "@/features/url-state-sync/lib/urlState";
 import { copy, t } from "@/shared/lib/i18n";
 
 export interface SearchResult {
@@ -14,16 +13,14 @@ export interface SearchResult {
 
 interface Props {
   language: Language;
-  view: ViewMode;
   query: string;
   results: SearchResult[];
   onQuery: (query: string) => void;
   onSelect: (id: string) => void;
-  onView: (view: ViewMode) => void;
   onLanguage: (language: Language) => void;
 }
 
-export function FloatingControls({ language, view, query, results, onQuery, onSelect, onView, onLanguage }: Props) {
+export function FloatingControls({ language, query, results, onQuery, onSelect, onLanguage }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [focused, setFocused] = useState(false);
   const c = copy[language];
@@ -56,11 +53,6 @@ export function FloatingControls({ language, view, query, results, onQuery, onSe
       {focused && query.trim() && <div id="tree-search-results" className="search-results" role="listbox" onMouseDown={(event) => event.preventDefault()}>
         {results.length ? results.map(({ node, path }) => <button key={node.id} role="option" aria-selected="false" onClick={() => choose(node.id)}><span className={`result-glyph kind-${node.kind}`} /><span className="result-copy"><strong>{t(node.label, language)}</strong><small>{path.slice(0, -1).map((item) => t(item.label, language)).join(" / ")}</small></span><span className="result-arrow">↗</span></button>) : <p>{c.noResults}</p>}
       </div>}
-    </div>
-    <div className="control-divider" />
-    <div className="control-toggle" role="group" aria-label={language === "vi" ? "Chế độ xem" : "View mode"}>
-      <button aria-label={c.graph} title={c.graph} className={view === "graph" ? "is-active" : ""} aria-pressed={view === "graph"} onClick={() => onView("graph")}><Network size={17} /><span>{c.graph}</span></button>
-      <button aria-label={c.classic} title={c.classic} className={view === "list" ? "is-active" : ""} aria-pressed={view === "list"} onClick={() => onView("list")}><List size={17} /><span>{c.classic}</span></button>
     </div>
     <div className="control-divider" />
     <div className="language-toggle" role="group" aria-label="Language">

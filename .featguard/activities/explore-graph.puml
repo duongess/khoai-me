@@ -1,26 +1,37 @@
 @startuml
-title Explore Bounded Radial Tree
+title Explore Root-First Radial Tree
 start
 :Load rooted bilingual portfolio tree;
-:Expand root only;
-:Compute adaptive minimum-spacing radial layout;
-:Render world-space node labels on a viewport-sized canvas;
-:Set minimum zoom from viewport and fixed world dimensions;
-:Fit visible bounds with label and control clearance when possible;
+:Start with an empty expanded ID set;
+:Render only the centered root and its world-space click click me cue;
+:Hide floating controls and breadcrumb;
 repeat
   :Visitor pans, zooms, hovers, or selects a node without a cursor tooltip;
   :Clamp camera so viewport edges remain inside the world;
-  if (Collapsed node with children clicked?) then (yes)
-    :Expand its direct children without collapsing existing branches;
-    :Recompute layout and adjust camera within world bounds;
-    :Keep the expanded branch in view when the full tree cannot fit;
-    :Update breadcrumb;
+  if (Root clicked?) then (yes)
+    :Wait 220 milliseconds for a second root click;
+    if (Second root click arrives?) then (yes)
+      :Expand every node ID and fit the full tree where world bounds permit;
+      :Keep the root detail drawer closed;
+    else (no)
+      if (Root still collapsed?) then (yes)
+        :Expand direct root children;
+        :Hide the intro cue and show search and language controls;
+      else (no)
+        :Open root details;
+      endif
+    endif
   else (no)
-    if (Expanded node or leaf clicked?) then (yes)
-      :Open detail drawer and write node ID to URL;
+    if (Collapsed branch clicked?) then (yes)
+      :Expand direct children without collapsing existing branches;
+      :Adjust camera within world bounds;
+    else (no)
+      if (Expanded node or leaf clicked?) then (yes)
+        :Open detail drawer and write node ID to URL;
+      endif
     endif
   endif
-  :Highlight active ancestor edges;
+  :Render every visible edge with the same subtle slate stroke;
 repeat while (Continue exploring?) is (yes)
 stop
 @enduml

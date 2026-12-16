@@ -60,17 +60,20 @@ class TreeSearch {
 class Home {
   +expandedIds: Set
   +selectedId: string?
-  +view: graph | list
   +editMode: boolean
   +editorSelectedId: string?
   +pendingDeleteId: string?
   +layoutRevision: number
   +revealNode(id)
   +handleCanvasNode(id)
+  +expandAll()
+  +rootClickTimer: 220ms
   +recalculateGraph()
 }
 class GraphCanvas {
   +renderFixedNodes()
+  +drawIntroCue()
+  +renderUniformEdges()
   +fitVisibleNodes()
   +clampCameraToWorld()
   +focusNode(id)
@@ -105,7 +108,6 @@ class FileSystemFileHandle {
 }
 class FloatingControls {
   +search()
-  +switchView()
   +switchLanguage()
 }
 class TreeInspector {
@@ -120,7 +122,6 @@ class TreeListView {
 class UrlState {
   +nodeId: string?
   +language: vi | en
-  +view: graph | list
 }
 class LegacyGraphData {
   +nodes: GraphNode[]
@@ -149,9 +150,8 @@ TreeEditor ..> Blob : downloads JSON fallback
 TreeEdits ..> PortfolioTreeNode : updates
 Home ..> FloatingControls
 Home ..> TreeInspector
-Home ..> TreeListView
 GraphCanvas ..> RadialLayout : renders
 GraphCanvas ..> PortfolioTreeLink : hover orbit
 TreeInspector ..> PortfolioTreeNode : details
-TreeListView ..> PortfolioTreeNode : nested list
+TreeListView ..> PortfolioTreeNode : legacy nested list
 @enduml

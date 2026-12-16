@@ -4,7 +4,7 @@
     "application-shell": {
       "id": "application-shell",
       "name": "Static portfolio application",
-      "description": "Composes the viewport-sized radial canvas over a bounded world, top-centered bilingual visitor controls, ancestor breadcrumb, global tree search, list fallback, URL state, pnpm tooling, static export, Vercel release instructions, and a development-only local editor. Design documents describe unified external links and alternating top hover actions without cursor tooltips.",
+      "description": "Composes a root-only graph landing with a click cue, graph-only search and language controls revealed after expansion or deep link, deterministic full-tree expansion on root double click, a bounded radial canvas, URL node and language state, pnpm tooling, static export, Vercel release instructions, and a development-only local editor. Legacy list and top navbar components remain in the repository without being mounted by the active visitor page.",
       "files": [
         "README.md",
         "AGENTS.md",
@@ -37,12 +37,15 @@
       "invariants": [
         "The application exports as a static site with unoptimized images and no runtime backend.",
         "The Next.js App Router lives in src/app and no src/pages directory is created.",
-        "The application supports graph and hierarchical list views with the VI/EN toggle.",
+        "The active visitor page uses only the graph view, with no list switcher or list URL mode.",
         "Project dependencies install from pnpm-lock.yaml with pnpm 9.15.0.",
-        "A node deep link reveals its ancestors and opens its detail drawer.",
+        "Without a valid node deep link, the initial visitor state has an empty expanded ID set, only a centered root node, and no floating controls or breadcrumb.",
+        "A root single click expands its direct children; a second root click within 220 milliseconds expands every tree node without opening the drawer.",
+        "A valid node deep link reveals ancestors, shows the search and language controls, and opens its detail drawer.",
         "The graph canvas stays within the viewport without page scrollbars, and camera zoom and pan never expose space outside the fixed world.",
         "Visible nodes fit with label and top-control clearance when world bounds permit; the selected branch remains in view otherwise.",
-        "The floating controls and deeper ancestor breadcrumb share a compact top-centered stack without obscuring the root node.",
+        "After expansion or deep link, the floating controls and deeper ancestor breadcrumb share a compact top-centered stack without obscuring the root node.",
+        "FloatingControls contains only global tree search and the VI/EN language toggle.",
         "Only the development Edit Mode toolbar can request Recalculate Layout; recomputation updates deterministic positions and adjusts the bounded camera.",
         "The local editor can be activated only in development; the exported production assets exclude its file picker and authoring UI.",
         "Development deletion requests from the canvas or sidebar open the same confirmation dialog before changing the in-memory tree.",
@@ -52,7 +55,7 @@
     "graph-exploration": {
       "id": "graph-exploration",
       "name": "Interactive radial tree exploration",
-      "description": "Renders the rooted tree on a viewport-sized canvas over a fixed 2200 by 1400 world. Node labels and fallback initials use world-space typography, and the library cursor tooltip is disabled. The camera fits visible nodes when possible and otherwise keeps the focused branch in view while bounding zoom and pan to the world. Standard links and configured actions appear in an alternating top-centered hover fan; link bubbles show clipped link avatars when loaded and a crisp icon fallback otherwise. Development authoring actions occupy a separate outer arc.",
+      "description": "Renders the rooted tree on a viewport-sized canvas over a fixed 2200 by 1400 world. The intro shows only the centered root and a world-space click cue until expansion. All graph edges use one subtle slate stroke. Node labels use world-space typography, the library cursor tooltip is disabled, and configured links and actions appear in an alternating hover crown. The camera fits visible nodes when possible while bounding zoom and pan to the world.",
       "files": [
         "src/widgets/knowledge-graph/ui/GraphCanvas.tsx",
         "src/features/graph-filter/lib/filterGraph.ts"
@@ -64,7 +67,10 @@
       "invariants": [
         "Browsing canvas interactions never change stored tree data.",
         "The radial canvas keeps computed node coordinates fixed with zero force simulation cooldown ticks and no decorative guide rings.",
-        "A collapsed branch expands on first click; clicking an already expanded node or a leaf opens its detail drawer and URL endpoint.",
+        "With no expanded IDs, only the root at the origin is visible and a world-space click click me cue points to it.",
+        "A root single click expands its direct children when collapsed and opens root details when already expanded; a root double click expands every tree node without opening details.",
+        "A collapsed non-root branch expands on first click; clicking an already expanded node or a leaf opens its detail drawer and URL endpoint.",
+        "Every visible graph edge, including orbit connectors, uses the same subtle slate color and width without active-path highlighting.",
         "Node labels and fallback initials use fixed world-space font sizes and scale with canvas zoom.",
         "The viewport minimum zoom is the greater of viewport width divided by world width and viewport height divided by world height; maximum zoom is at least 2.5.",
         "Camera pan keeps all viewport edges inside the 2200 by 1400 world at every zoom level.",
@@ -128,8 +134,8 @@
     },
     "portfolio-views": {
       "id": "portfolio-views",
-      "name": "Portfolio detail and list views",
-      "description": "Shows localized rooted tree details in a shareable slide-over drawer and an accessible nested list view. The detail drawer reads all node links, including root links, from the standard bilingual links array. The shared TreeInspector shell accepts development-only inline editing content without changing the visitor detail view; legacy portfolio view components remain in the repository.",
+      "name": "Portfolio detail and legacy list components",
+      "description": "Shows localized rooted tree details in a shareable slide-over drawer. The detail drawer reads all node links, including root links, from the standard bilingual links array and accepts development-only inline editing content. A hierarchical list component remains in the repository for compatibility but is not mounted by the active graph-only visitor flow.",
       "files": [
         "src/widgets/node-inspector/ui/NodeInspector.tsx",
         "src/widgets/classic-cv-view/ui/ClassicCvView.tsx",
@@ -143,7 +149,7 @@
       "invariants": [
         "The active tree node opens in a page-local drawer or mobile modal with its ancestor path.",
         "Development editing uses the same detail sidebar shell with editable content; visitor details remain read-only.",
-        "The new list and graph views use the same rooted tree data.",
+        "The active visitor flow uses the rooted graph; the legacy hierarchical list component is not mounted by the application shell.",
         "Every node, including root, displays its external links from the same localized links array.",
         "External links open safely in a new tab.",
         "A share control copies a production deep link for the active node."
@@ -198,7 +204,7 @@
     "url-state": {
       "id": "url-state",
       "name": "Deep link and language state",
-      "description": "Reads and writes selected node, language, and view mode in URL parameters, with local language persistence.",
+      "description": "Reads and writes selected node and language URL parameters, with local language persistence. The active application is graph-only and strips obsolete view parameters.",
       "files": [
         "src/features/url-state-sync/lib/urlState.ts"
       ],
@@ -208,7 +214,8 @@
       ],
       "invariants": [
         "Language uses vi or en without duplicated routes.",
-        "Selected nodes and view mode can be restored from URL query parameters.",
+        "Selected nodes can be restored from URL query parameters, revealing their ancestors and opening details.",
+        "The obsolete view query parameter is ignored and removed when URL state is written; the active application remains in graph mode.",
         "Language preference persists locally when no language parameter is present."
       ]
     },

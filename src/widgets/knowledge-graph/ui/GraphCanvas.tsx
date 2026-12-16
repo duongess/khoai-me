@@ -36,7 +36,6 @@ interface Props {
   language: Language;
   selectedId: string | null;
   activeBranchId: string | null;
-  activePath: PortfolioTreeNode[];
   focusRequest: FocusRequest | null;
   editMode: boolean;
   onNode: (id: string) => void;
@@ -49,10 +48,6 @@ const colors: Record<CanvasKind, string> = {
   root: "#BEF264", category: "#5EEAD4", branch: "#67E8F9", leaf: "#B9C8CC", action: "#D9F99D",
 };
 const radii: Record<CanvasKind, number> = { root: 43, category: 21, branch: 17, leaf: 12, action: 15 };
-
-function endpointId(endpoint: CanvasLink["source"] | number | undefined): string {
-  return typeof endpoint === "object" ? endpoint.id : String(endpoint ?? "");
-}
 
 function actionsForNode(node: PortfolioTreeNode, editMode: boolean): { id: string; action: CanvasAction }[] {
   const links = (node.links ?? []).map((link, index) => ({
@@ -90,6 +85,11 @@ function clampCamera(x: number, y: number, zoom: number, width: number, height: 
 }
 
 function viewportFit(layout: RadialLayout, width: number, height: number, focusId: string | null) {
+  if (layout.nodes.length === 1) {
+    const minZoom = minimumWorldZoom(width, height);
+    const zoom = Math.max(minZoom, Math.min(1.15, Math.max(2.5, minZoom)));
+    return { zoom, x: 0, y: 0 };
+  }
   const side = 90, top = 110, bottom = 90;
   const minX = Math.min(...layout.nodes.map((node) => node.x));
   const maxX = Math.max(...layout.nodes.map((node) => node.x));
@@ -112,7 +112,31 @@ function viewportFit(layout: RadialLayout, width: number, height: number, focusI
   return { zoom, ...clampCamera(centerX, centerY, zoom, width, height) };
 }
 
-export default function GraphCanvas({ layout, expandedIds, language, selectedId, activeBranchId, activePath, focusRequest, editMode, onNode, onDetails, onAddChild, onDeleteNode }: Props) {
+function drawIntroCue(ctx: CanvasRenderingContext2D) {
+  ctx.save();
+  ctx.strokeStyle = "rgba(203, 213, 225, 0.58)";
+  ctx.fillStyle = "rgba(226, 232, 240, 0.82)";
+  ctx.lineWidth = 1.4;
+  ctx.lineCap = "round";
+  ctx.font = "600 12px Arial, sans-serif";
+  ctx.textAlign = "left";
+  ctx.textBaseline = "top";
+  ctx.fillText("click click me", -170, -118);
+  ctx.beginPath();
+  ctx.moveTo(-142, -86);
+  ctx.bezierCurveTo(-111, -95, -77, -76, -38, -22);
+  ctx.stroke();
+  const angle = Math.atan2(54, 39);
+  ctx.beginPath();
+  ctx.moveTo(-38, -22);
+  ctx.lineTo(-38 - 10 * Math.cos(angle - 0.55), -22 - 10 * Math.sin(angle - 0.55));
+  ctx.moveTo(-38, -22);
+  ctx.lineTo(-38 - 10 * Math.cos(angle + 0.55), -22 - 10 * Math.sin(angle + 0.55));
+  ctx.stroke();
+  ctx.restore();
+}
+
+export default function GraphCanvas({ layout, expandedIds, language, selectedId, activeBranchId, focusRequest, editMode, onNode, onDetails, onAddChild, onDeleteNode }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const graphRef = useRef<ForceGraphMethods | undefined>(undefined);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -191,8 +215,6 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
     }
     return { nodes, links };
   }, [layout, expandedIds, orbitNodeId, editMode]);
-
-  const highlightedLinks = useMemo(() => new Set(activePath.slice(1).map((node, index) => `${activePath[index].id}->${node.id}`)), [activePath]);
 
   function cancelClose() {
     if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
@@ -309,11 +331,11 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
       maxZoom={Math.max(2.5, minimumWorldZoom(size.width, size.height))}
       nodeCanvasObjectMode={() => "replace"}
       nodeCanvasObject={(node, ctx) => drawNode(node as CanvasNode, ctx)}
+      onRenderFramePost={(ctx) => { if (!expandedIds.has("root") && !selectedId && !editMode) drawIntroCue(ctx); }}
       nodePointerAreaPaint={(node, paintColor, ctx) => { const item = node as CanvasNode; ctx.fillStyle = paintColor; ctx.beginPath(); ctx.arc(item.x ?? item.fx, item.y ?? item.fy, radii[item.kind] + 9, 0, Math.PI * 2); ctx.fill(); }}
       nodeLabel={() => ""}
-      linkColor={(link) => { const item = link as CanvasLink; return item.orbit ? "#BEF26455" : highlightedLinks.has(`${endpointId(item.source)}->${endpointId(item.target)}`) ? "#BEF264" : "#52727A66"; }}
-      linkWidth={(link) => { const item = link as CanvasLink; return highlightedLinks.has(`${endpointId(item.source)}->${endpointId(item.target)}`) ? 2.2 : 1.1; }}
-      linkLineDash={(link) => (link as CanvasLink).orbit ? [2, 5] : null}
+      linkColor={() => "rgba(148, 163, 184, 0.22)"}
+      linkWidth={1.1}
       onZoom={({ k, x, y }) => {
         const bounded = clampCamera(x, y, k, size.width, size.height);
         if (Math.abs(x - bounded.x) > 0.1 || Math.abs(y - bounded.y) > 0.1) {

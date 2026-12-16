@@ -46,7 +46,7 @@ interface NodeMotion {
 }
 interface RingMotion { node: CanvasNode; from: number; to: number; start: number }
 interface Camera { x: number; y: number; zoom: number }
-interface PanPointer { id: number; x: number; y: number; time: number; distance: number; moved: boolean }
+interface PanPointer { id: number; x: number; y: number; time: number; distance: number; moved: boolean; startTarget: CanvasNode | null }
 
 interface Props {
   layout: RadialLayout;
@@ -188,7 +188,6 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
   const viewportSizeRef = useRef({ width: 0, height: 0 });
   const isPanningRef = useRef(false);
   const movingPointerTargetRef = useRef<{ id: string; x: number; y: number; time: number } | null>(null);
-  const backgroundHandledRef = useRef(false);
   const idlePauseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const libraryRunningRef = useRef(true);
   const renderedNodesRef = useRef(new Map<string, CanvasNode>());
@@ -563,23 +562,42 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
     } else scheduleClose();
   }
   function startPan(event: React.PointerEvent<HTMLDivElement>) {
-    backgroundHandledRef.current = false;
-    wakeGraph();
-    if (event.button !== 0 || hitTestPointer(event.clientX, event.clientY)) return;
-    const center = graphRef.current?.centerAt();
-    const zoom = graphRef.current?.zoom();
-    if (!center || !zoom) return;
-    if (!targetCameraRef.current) targetCameraRef.current = { ...center, zoom };
-    if (!renderCameraRef.current) renderCameraRef.current = { ...center, zoom };
+    const previous = panPointerRef.current;
+    if (previous && event.currentTarget.hasPointerCapture(previous.id)) {
+      try { event.currentTarget.releasePointerCapture(previous.id); } catch { /* Capture may already be gone. */ }
+    }
+    panPointerRef.current = null;
+    isPanningRef.current = false;
+    setIsPanning(false);
     panVelocityRef.current = { x: 0, y: 0 };
-    panPointerRef.current = { id: event.pointerId, x: event.clientX, y: event.clientY, time: performance.now(), distance: 0, moved: false };
-    isPanningRef.current = true;
-    setIsPanning(true);
+    wakeGraph();
+    if (event.button !== 0) return;
+    const startTarget = hitTestPointer(event.clientX, event.clientY);
+    panPointerRef.current = { id: event.pointerId, x: event.clientX, y: event.clientY, time: performance.now(), distance: 0, moved: false, startTarget };
+    if (!startTarget) {
+      const center = graphRef.current?.centerAt();
+      const zoom = graphRef.current?.zoom();
+      if (center && zoom) {
+        if (!targetCameraRef.current) targetCameraRef.current = { ...center, zoom };
+        if (!renderCameraRef.current) renderCameraRef.current = { ...center, zoom };
+        isPanningRef.current = true;
+        setIsPanning(true);
+      }
+    }
     event.currentTarget.setPointerCapture(event.pointerId);
   }
   function movePan(event: React.PointerEvent<HTMLDivElement>) {
-    if (!isPanningRef.current) { updatePointerHover(event.clientX, event.clientY); return; }
     const pointer = panPointerRef.current;
+    if (!isPanningRef.current) {
+      if (pointer?.id === event.pointerId) {
+        pointer.distance += Math.hypot(event.clientX - pointer.x, event.clientY - pointer.y);
+        pointer.x = event.clientX;
+        pointer.y = event.clientY;
+        if (pointer.distance >= 5) pointer.moved = true;
+      }
+      updatePointerHover(event.clientX, event.clientY);
+      return;
+    }
     const camera = targetCameraRef.current;
     if (!pointer || pointer.id !== event.pointerId || !camera) return;
     const now = performance.now();
@@ -617,15 +635,21 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
       hoveredIdRef.current = null; hoveredBubbleRef.current = false;
       setHoveredId(null); setHoveredBubble(false);
     } else updatePointerHover(event.clientX, event.clientY);
-    if (!cancelled && pointer && pointer.distance < 5 && !hitTestPointer(event.clientX, event.clientY)) {
-      backgroundHandledRef.current = true;
-      const target = movingPointerTargetRef.current;
-      if (target && performance.now() - target.time <= 220 && Math.hypot(event.clientX - target.x, event.clientY - target.y) <= 8) onNode(target.id);
-      else {
-        withinOrbitRef.current = false;
-        setOrbitNodeId(null);
-        setOrbitClosing(false);
-        onBackgroundClick();
+    if (!cancelled && pointer && pointer.distance < 5) {
+      const target = pointer.startTarget ?? hitTestPointer(event.clientX, event.clientY);
+      if (target?.kind === "action") {
+        if (target.action) activateAction(target.action);
+      } else if (target) {
+        onNode(target.id);
+      } else {
+        const movingTarget = movingPointerTargetRef.current;
+        if (movingTarget && performance.now() - movingTarget.time <= 220 && Math.hypot(event.clientX - movingTarget.x, event.clientY - movingTarget.y) <= 8) onNode(movingTarget.id);
+        else {
+          withinOrbitRef.current = false;
+          setOrbitNodeId(null);
+          setOrbitClosing(false);
+          onBackgroundClick();
+        }
       }
     }
     requestMotionFrame();
@@ -784,15 +808,7 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
         panVelocityRef.current = { x: 0, y: 0 };
         requestMotionFrame();
       }}
-      onNodeClick={(raw) => { const node = raw as CanvasNode; if (node.kind === "action") { if (node.action) activateAction(node.action); return; } onNode(node.id); }}
       onNodeRightClick={(raw, event) => { event.preventDefault(); const node = raw as CanvasNode; if (node.kind !== "action") onDetails(node.id); }}
-      onBackgroundClick={(event) => {
-        if (backgroundHandledRef.current) return;
-        const target = movingPointerTargetRef.current;
-        if (target && performance.now() - target.time <= 220 && Math.hypot(event.clientX - target.x, event.clientY - target.y) <= 8) {
-          onNode(target.id);
-        }
-      }}
     />}
   </div>;
 }

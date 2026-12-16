@@ -26,7 +26,9 @@ repeat
   :Clamp target and rendered camera within dynamic worldBounds;
   :Guard the correction against recursive zoom callbacks;
   :Keep viewport edges inside dynamic full-tree worldBounds with comfort pan margin;
-  :Forward tree clicks without changing orbit state; recover recent moving-node clicks;
+  :On each primary pointerdown, clear prior drag state and record the hit target;
+  :On pointerup, route one clean gesture to its node, orbit action, or empty background;
+  :Keep node and background dispatch mutually exclusive; recover recent moving-node clicks;
   :Start or find this node's 220 millisecond timer;
   if (Same node clicked again within 220 milliseconds?) then (yes)
     :Cancel its single-click timer;

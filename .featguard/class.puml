@@ -124,6 +124,7 @@ class GraphCanvas {
   +hitTestPointer(x, y)
   +releaseCaptureAndRefreshHover()
   +dismissOnCleanBackgroundClick()
+  +resolveCleanPointerGesture()
   +wakeRendererOnHighlightChange()
   +renderFixedNodes()
   +forwardMovingNodeClick(id)

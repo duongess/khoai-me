@@ -79,6 +79,7 @@ class GraphCanvas {
   +renderUniformEdges()
   +fitVisibleNodes()
   +clampCameraToWorld()
+  +scheduleGuardedCameraCorrection()
   +focusNode(id)
   +openNodeOrbit(id)
   +renderAlternatingCrownFan(id)

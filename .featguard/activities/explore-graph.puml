@@ -9,7 +9,9 @@ repeat
   :Fit the bounded camera around visible boxes and control clearance;
   :Draw clipped node avatars or solid hex colors with white default and no initials;
   :Visitor pans, zooms, hovers, or selects without a cursor tooltip;
-  :Clamp camera so viewport edges remain inside the world;
+  :Defer out-of-bounds camera correction to the next frame;
+  :Guard the correction against recursive zoom callbacks;
+  :Keep viewport edges inside the fixed world;
   if (Root clicked twice within 220 milliseconds?) then (yes)
     :Expand every node ID and keep root drawer closed;
   else (no)

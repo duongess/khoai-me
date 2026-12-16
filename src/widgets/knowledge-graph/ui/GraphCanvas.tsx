@@ -140,6 +140,8 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
   const containerRef = useRef<HTMLDivElement>(null);
   const graphRef = useRef<ForceGraphMethods | undefined>(undefined);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const cameraClampFrameRef = useRef<number | null>(null);
+  const correctingCameraRef = useRef(false);
   const withinOrbitRef = useRef(false);
   const initializedRef = useRef(false);
   const [size, setSize] = useState({ width: 0, height: 0 });
@@ -170,6 +172,7 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
   }, [layout]);
 
   useEffect(() => () => { if (closeTimerRef.current) clearTimeout(closeTimerRef.current); }, []);
+  useEffect(() => () => { if (cameraClampFrameRef.current !== null) cancelAnimationFrame(cameraClampFrameRef.current); }, []);
 
   useEffect(() => {
     if (!size.width || !size.height || !layout.nodes.length) return;
@@ -332,10 +335,22 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
       linkColor={() => "rgba(148, 163, 184, 0.22)"}
       linkWidth={1.1}
       onZoom={({ k, x, y }) => {
+        if (correctingCameraRef.current) return;
         const bounded = clampCamera(x, y, k, size.width, size.height);
-        if (Math.abs(x - bounded.x) > 0.1 || Math.abs(y - bounded.y) > 0.1) {
-          graphRef.current?.centerAt(bounded.x, bounded.y, 0);
-        }
+        if (Math.abs(x - bounded.x) <= 0.1 && Math.abs(y - bounded.y) <= 0.1) return;
+        if (cameraClampFrameRef.current !== null) return;
+        cameraClampFrameRef.current = requestAnimationFrame(() => {
+          cameraClampFrameRef.current = null;
+          const graph = graphRef.current;
+          const center = graph?.centerAt();
+          const zoom = graph?.zoom();
+          if (!graph || !center || !zoom) return;
+          const next = clampCamera(center.x, center.y, zoom, size.width, size.height);
+          if (Math.abs(center.x - next.x) <= 0.1 && Math.abs(center.y - next.y) <= 0.1) return;
+          correctingCameraRef.current = true;
+          try { graph.centerAt(next.x, next.y, 0); }
+          finally { correctingCameraRef.current = false; }
+        });
       }}
       onNodeHover={(raw) => { const node = raw as CanvasNode | null; setHoveredId(node?.kind === "action" ? node.action?.parentId ?? null : node?.id ?? null); if (node?.kind === "action") { withinOrbitRef.current = true; cancelClose(); } else if (node) { withinOrbitRef.current = true; cancelClose(); setOrbitNodeId(node.item && actionsForNode(node.item, editMode).length ? node.id : null); } else scheduleClose(); }}
       onNodeClick={(raw) => { const node = raw as CanvasNode; if (node.kind === "action") { if (node.action) activateAction(node.action); return; } setOrbitNodeId(node.item && actionsForNode(node.item, editMode).length ? node.id : null); onNode(node.id); }}

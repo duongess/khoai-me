@@ -84,7 +84,8 @@
         "Link orbit bubbles clip loaded link avatar images to their circles and show a readable link icon while an avatar is absent, loading, or unavailable.",
         "Node labels use fixed world-space font sizes and scale with canvas zoom; no fallback initials are drawn inside tree nodes.",
         "Loaded node avatars display as clipped circles. An absent, loading, or broken avatar shows a solid node color with a matching subtle border and glow; the default is #FFFFFF.",
-        "The camera fit measures each visible localized label and circle box plus control clearance."
+        "The camera fit measures each visible localized label and circle box plus control clearance.",
+        "Out-of-bounds zoom and pan corrections are deferred and guarded against reentrant zoom callbacks."
       ]
     },
     "graph-model": {

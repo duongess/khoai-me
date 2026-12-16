@@ -47,8 +47,15 @@ class RadialLayout {
   +nodes: RadialLayoutNode[]
   +links: RadialLayoutLink[]
 }
+class WorldFrame {
+  +width: 2200
+  +height: 1400
+  +nodePadding: 100
+}
 class RadialLayoutEngine {
   +computeRadialLayout(root, expandedIds): RadialLayout
+  -spacingRadius(count, spread, wraps): number
+  -placeGroup(parent, children, headings): void
   +recalculateLayout(root, expandedIds, revision): RadialLayout
   +getAncestorPath(root, targetId): PortfolioTreeNode[]
 }
@@ -71,6 +78,7 @@ class Home {
 class GraphCanvas {
   +renderFixedNodes()
   +fitVisibleNodes()
+  +clampCameraToWorld()
   +focusNode(id)
   +openNodeOrbit(id)
   +renderNodeAvatar(id)
@@ -125,6 +133,8 @@ PortfolioTreeNode *-- PortfolioSocial
 PortfolioTreeNode *-- PortfolioOrbitAction
 RadialLayout *-- RadialLayoutNode
 RadialLayoutNode --> PortfolioTreeNode : data
+RadialLayoutEngine ..> WorldFrame : clamps nodes
+GraphCanvas ..> WorldFrame : bounds camera
 RadialLayoutEngine ..> PortfolioTreeNode : reads
 RadialLayoutEngine ..> RadialLayout : creates
 TreeSearch ..> PortfolioTreeNode : traverses

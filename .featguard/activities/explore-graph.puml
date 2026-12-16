@@ -1,16 +1,19 @@
 @startuml
-title Explore Radial Tree
+title Explore Bounded Radial Tree
 start
 :Load rooted bilingual portfolio tree;
 :Expand root only;
-:Compute compact parent-centric radial layout;
-:Fit visible node bounds within the fixed viewport;
-:Render fixed nodes on the full-screen canvas;
+:Compute adaptive minimum-spacing radial layout;
+:Render world-space node labels on a viewport-sized canvas;
+:Set minimum zoom from viewport and fixed world dimensions;
+:Fit visible bounds with label and control clearance when possible;
 repeat
   :Visitor pans, zooms, hovers, or selects a node;
+  :Clamp camera so viewport edges remain inside the world;
   if (Collapsed node with children clicked?) then (yes)
     :Expand its direct children without collapsing existing branches;
-    :Recompute layout and fit all visible nodes;
+    :Recompute layout and adjust camera within world bounds;
+    :Keep the expanded branch in view when the full tree cannot fit;
     :Update breadcrumb;
   else (no)
     if (Expanded node or leaf clicked?) then (yes)

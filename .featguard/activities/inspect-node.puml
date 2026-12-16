@@ -2,7 +2,7 @@
 title Inspect a Tree Node
 start
 :Visitor clicks a leaf, an expanded node, or an explicitly configured Inspect action;
-:Expand ancestors and fit the visible tree while keeping the target in view;
+:Expand ancestors and adjust the bounded camera while keeping the target in view;
 :Write node ID to URL;
 :Open the shared detail sidebar or mobile modal in read-only visitor mode;
 :Show localized breadcrumb, summary, content, tags, and links;
@@ -10,7 +10,7 @@ if (Visitor copies endpoint?) then (yes)
   :Copy production node URL;
 endif
 if (Visitor selects an ancestor?) then (yes)
-  :Select and focus that ancestor within the fitted tree;
+  :Select and focus that ancestor within the bounded world;
 endif
 :Visitor closes drawer;
 :Clear selected node from URL;

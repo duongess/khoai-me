@@ -1,17 +1,20 @@
 @startuml
-title Compute Compact Radial Tree Layout
+title Compute Adaptive Radial Tree Layout
 start
 :Receive rooted tree and expanded node IDs;
 :Visit only the root and children of expanded nodes;
 :Lock the root at coordinate (0, 0);
-:Place first-level children evenly on a 145px ring;
-:Point the first visible branch straight up;
+:Place first-level children evenly around the root;
 repeat
-  :Read visible children of a deeper parent;
-  :Find the parent's outward angle from the root;
-  :Choose a sibling spread from count and clamp it to the parent's sector;
-  :Place children with short steps from the parent;
+  :Read visible children of an expanded parent;
+  :Choose an outward sector up to 210 degrees based on sibling count;
+  :Calculate radius from a 165px base step and 125px arc and chord clearance;
+  :Place siblings around the parent in source order;
+  :Clamp each coordinate inside the padded 2200 by 1400 world;
+  if (World clamping reduces sibling clearance?) then (yes)
+    :Increase step radius until clearance is restored where feasible;
+  endif
 repeat while (More expanded descendants?) is (yes)
-:Return visible nodes and parent links without mutating source data;
+:Return visible nodes and links without mutating source data;
 stop
 @enduml

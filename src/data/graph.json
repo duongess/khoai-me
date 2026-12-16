@@ -84,10 +84,28 @@
             },
             {
               "id": "denso-factory-hacks-2026",
-              "kind": "leaf",
+              "kind": "branch",
               "label": {
                 "vi": "DENSO Factory Hacks 2026",
                 "en": "DENSO Factory Hacks 2026"
+              },
+              "children": [
+                {
+                  "id": "new-node-2",
+                  "kind": "leaf",
+                  "label": {
+                    "vi": "Nút mới",
+                    "en": "New node"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "new-node-3",
+              "kind": "leaf",
+              "label": {
+                "vi": "Nút mới",
+                "en": "New node"
               }
             }
           ]
@@ -149,5 +167,14 @@
       ]
     }
   ],
-  "avatarUrl": "https://avatars.githubusercontent.com/u/140907800?v=4"
+  "avatarUrl": "https://avatars.githubusercontent.com/u/140907800?v=4",
+  "links": [
+    {
+      "label": {
+        "vi": "Github",
+        "en": "Github"
+      },
+      "url": "https://github.com/duongess"
+    }
+  ]
 }

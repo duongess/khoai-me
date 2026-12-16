@@ -4,20 +4,20 @@ start
 :Run the site in development;
 :Enable Edit Mode with the corner pill, E key, or edit=1 query;
 :Show link, recalculate, save, download, copy, and exit controls only in Edit Mode;
-:Recalculate from the toolbar when requested and fit visible nodes;
+:Recalculate from the toolbar when requested and adjust the bounded camera;
 :Select a canvas node;
 :Open the shared detail sidebar with inline edit fields;
 repeat
   :Edit bilingual fields, tags, links, avatar URL, or orbit actions;
   if (Add child?) then (yes)
     :Create a unique child and expand its parent;
-    :Recompute the compact sector layout and fit visible nodes;
+    :Recompute the adaptive sector layout and adjust the bounded camera;
   endif
   if (Delete node?) then (yes)
     :Open a bilingual confirmation modal;
     if (Maintainer confirms?) then (yes)
       :Remove the non-root subtree from memory;
-      :Recompute the deterministic sector layout;
+      :Recompute the adaptive sector layout within the world;
     else (no)
       :Keep the subtree unchanged;
     endif

@@ -4,7 +4,7 @@
     "application-shell": {
       "id": "application-shell",
       "name": "Static portfolio application",
-      "description": "Composes the fixed viewport radial canvas with automatic visible-tree fit, top-centered bilingual visitor controls, ancestor breadcrumb, global tree search, list fallback, URL state, pnpm tooling, static export, Vercel release instructions, and a development-only local editor with direct file writes or a graph.json download fallback.",
+      "description": "Composes the viewport-sized radial canvas over a bounded world, top-centered bilingual visitor controls, ancestor breadcrumb, global tree search, list fallback, URL state, pnpm tooling, static export, Vercel release instructions, and a development-only local editor with direct file writes or a graph.json download fallback.",
       "files": [
         "README.md",
         "AGENTS.md",
@@ -40,9 +40,10 @@
         "The application supports graph and hierarchical list views with the VI/EN toggle.",
         "Project dependencies install from pnpm-lock.yaml with pnpm 9.15.0.",
         "A node deep link reveals its ancestors and opens its detail drawer.",
-        "The graph canvas stays within the viewport without page scrollbars, and its visible nodes fit with space for labels and top controls.",
+        "The graph canvas stays within the viewport without page scrollbars, and camera zoom and pan never expose space outside the fixed world.",
+        "Visible nodes fit with label and top-control clearance when world bounds permit; the selected branch remains in view otherwise.",
         "The floating controls and deeper ancestor breadcrumb share a compact top-centered stack without obscuring the root node.",
-        "Only the development Edit Mode toolbar can request Recalculate Layout; recomputation updates deterministic positions and fits the visible graph.",
+        "Only the development Edit Mode toolbar can request Recalculate Layout; recomputation updates deterministic positions and adjusts the bounded camera.",
         "The local editor can be activated only in development; the exported production assets exclude its file picker and authoring UI.",
         "Development deletion requests from the canvas or sidebar open the same confirmation dialog before changing the in-memory tree.",
         "Local .env files remain ignored by Git."
@@ -51,7 +52,7 @@
     "graph-exploration": {
       "id": "graph-exploration",
       "name": "Interactive radial tree exploration",
-      "description": "Renders the rooted tree on a fixed viewport canvas with automatic visible-node bounding-box fit, clipped per-node avatars, monogram fallbacks, progressive one-way expansion, second-click details, highlighted ancestor edges, and configured hover orbit actions. Development edit mode sends add and delete requests to the host; deletion requires confirmation.",
+      "description": "Renders the rooted tree on a viewport-sized canvas over a fixed 2200 by 1400 world. Node labels and fallback initials use world-space typography. The camera fits visible nodes when possible and otherwise keeps the focused branch in view while bounding zoom and pan to the world. It preserves avatars, progressive expansion, second-click details, highlighted ancestor edges, and configured hover orbit actions.",
       "files": [
         "src/widgets/knowledge-graph/ui/GraphCanvas.tsx",
         "src/features/graph-filter/lib/filterGraph.ts"
@@ -64,7 +65,10 @@
         "Browsing canvas interactions never change stored tree data.",
         "The radial canvas keeps computed node coordinates fixed with zero force simulation cooldown ticks and no decorative guide rings.",
         "A collapsed branch expands on first click; clicking an already expanded node or a leaf opens its detail drawer and URL endpoint.",
-        "The fixed viewport automatically fits all visible node centers with label margins and top control clearance after layout or size changes, while preserving manual pan and zoom between fits.",
+        "Node labels and fallback initials use fixed world-space font sizes and scale with canvas zoom.",
+        "The viewport minimum zoom is the greater of viewport width divided by world width and viewport height divided by world height; maximum zoom is at least 2.5.",
+        "Camera pan keeps all viewport edges inside the 2200 by 1400 world at every zoom level.",
+        "On layout or viewport changes, the camera fits visible nodes with label and control clearance where world zoom bounds permit; otherwise it keeps the focused branch in view.",
         "Browsing hover shows only configured orbit actions, links, and root socials; a node without configured actions shows no orbit bubble, and no Inspect action is generated automatically.",
         "Configured orbit actions retain a safe pointer radius and a 200 millisecond close delay.",
         "Root socials remain link actions; edit mode shows Add Child on every node and Delete Node only on non-root nodes.",
@@ -76,7 +80,7 @@
     "graph-model": {
       "id": "graph-model",
       "name": "Knowledge graph and rooted portfolio tree model",
-      "description": "Defines the bilingual rooted portfolio tree with optional per-node avatars and orbit actions. A pure TypeScript engine places visible first-level branches evenly on a compact ring and deeper children in bounded parent-relative outward sectors. The legacy pure flat graph builder remains for compatibility.",
+      "description": "Defines the bilingual rooted portfolio tree with optional per-node avatars and orbit actions. A pure TypeScript engine places visible siblings in outward radial sectors with adaptive arc and chord clearance, then bounds their coordinates within a fixed 2200 by 1400 world. The legacy pure flat graph builder remains for compatibility.",
       "files": [
         "src/entities/graph/model/types.ts",
         "src/entities/graph/lib/buildGraph.ts",
@@ -92,7 +96,9 @@
         "The rooted portfolio data has one root and unique node IDs with bilingual labels.",
         "Only the root and direct children of expanded nodes appear in a computed radial layout.",
         "The radial layout is deterministic, locks the root at the origin, and points the first visible branch upward.",
-        "First-level children are evenly spaced around a compact primary ring; deeper children use short parent-relative steps within bounded wedges centered on their parent's outward direction.",
+        "Visible siblings use a base 165px step and adaptive arc and chord radius calculations targeting at least 125px center spacing where the finite world frame permits; the step radius grows when boundary clamping reduces clearance.",
+        "Deeper child sectors fan outward from the parent's radial direction and widen with sibling count up to 210 degrees.",
+        "Every computed node coordinate stays within the 2200 by 1400 world frame with 100px inset padding.",
         "Portfolio tree nodes do not store manual fx or fy coordinates.",
         "Per-node avatar URLs and orbit action labels are optional; orbit action labels contain both Vietnamese and English text.",
         "The legacy flat graph builder remains pure and shares technology nodes by tag."
@@ -140,7 +146,7 @@
     "tree-editor": {
       "id": "tree-editor",
       "name": "Local visual tree editor",
-      "description": "Provides development-only authoring inside the shared detail sidebar and toolbar. Maintainers edit bilingual fields, tags, links, per-node avatar URLs and orbit actions, add children, confirm subtree deletion, recalculate and fit the layout from the edit toolbar, and save through a linked File System Access API handle or download graph.json when direct writing is unavailable. Copy JSON uses Clipboard API or a textarea fallback. Production resolves the editor UI to an empty module.",
+      "description": "Provides development-only authoring inside the shared detail sidebar and toolbar. Maintainers edit bilingual fields, tags, links, per-node avatar URLs and orbit actions, add children, confirm subtree deletion, recalculate the adaptive layout within the bounded world, and save through a linked File System Access API handle or download graph.json when direct writing is unavailable. Copy JSON uses Clipboard API or a textarea fallback. Production resolves the editor UI to an empty module.",
       "files": [
         "src/features/tree-editor/lib/treeEdits.ts",
         "src/features/tree-editor/ui/TreeEditor.tsx",
@@ -160,7 +166,7 @@
         "Editor changes remain in memory until the maintainer explicitly saves them to a linked graph.json file.",
         "Saving validates and serializes the full rooted tree as two-space JSON with a trailing newline. A linked graph.json handle is written directly; an unlinked or failed direct write downloads graph.json.",
         "The root ID and kind remain root; saved node IDs are unique slugs and localized fields contain non-empty Vietnamese and English text.",
-        "Nodes contain no manual coordinates, and adding or deleting a node recomputes its position from the rooted tree.",
+        "Nodes contain no manual coordinates, and adding or deleting a node recomputes its position from the rooted tree within the bounded world.",
         "Deleting a non-root node or subtree requires explicit confirmation in a bilingual modal.",
         "Copy JSON uses the Clipboard API when available and falls back to a temporary textarea and document copy command when it is unavailable or denied."
       ]

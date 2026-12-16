@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import ForceGraph2D, { type ForceGraphMethods } from "react-force-graph-2d";
+import { WORLD_HEIGHT, WORLD_WIDTH } from "@/entities/graph/lib/computeRadialLayout";
 import type { PortfolioTreeNode, RadialLayout } from "@/entities/graph/model/types";
 import type { Language } from "@/entities/profile/model/types";
 import { t } from "@/shared/lib/i18n";
@@ -74,23 +75,37 @@ function actionsForNode(node: PortfolioTreeNode, editMode: boolean): { id: strin
   return [...socials, ...configured, ...links];
 }
 
+function minimumWorldZoom(width: number, height: number): number {
+  return Math.max(width / WORLD_WIDTH, height / WORLD_HEIGHT);
+}
+
+function clampCamera(x: number, y: number, zoom: number, width: number, height: number) {
+  const xLimit = Math.max(0, (WORLD_WIDTH - width / zoom) / 2);
+  const yLimit = Math.max(0, (WORLD_HEIGHT - height / zoom) / 2);
+  return { x: Math.max(-xLimit, Math.min(xLimit, x)), y: Math.max(-yLimit, Math.min(yLimit, y)) };
+}
+
 function viewportFit(layout: RadialLayout, width: number, height: number, focusId: string | null) {
   const side = 90, top = 110, bottom = 90;
   const minX = Math.min(...layout.nodes.map((node) => node.x));
   const maxX = Math.max(...layout.nodes.map((node) => node.x));
   const minY = Math.min(...layout.nodes.map((node) => node.y));
   const maxY = Math.max(...layout.nodes.map((node) => node.y));
-  const zoom = Math.min(1.2, Math.max(1, width - side * 2) / Math.max(1, maxX - minX),
-    Math.max(1, height - top - bottom) / Math.max(1, maxY - minY));
+  const minZoom = minimumWorldZoom(width, height);
+  const maxZoom = Math.max(2.5, minZoom);
+  const availableWidth = Math.max(1, width - side * 2);
+  const availableHeight = Math.max(1, height - top - bottom);
+  const zoom = Math.max(minZoom, Math.min(maxZoom, 1.15,
+    availableWidth / Math.max(1, maxX - minX), availableHeight / Math.max(1, maxY - minY)));
   const focus = layout.nodes.find((node) => node.id === focusId);
-  const centerX = focus?.x ?? (minX + maxX) / 2;
-  const centerY = focus?.y ?? ((minY + maxY) / 2 - (top - bottom) / (2 * zoom));
+  let centerX = focus?.x ?? (minX + maxX) / 2;
+  let centerY = focus?.y ?? ((minY + maxY) / 2 - (top - bottom) / (2 * zoom));
   const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
-  return {
-    zoom,
-    x: clamp(centerX, maxX - (width / 2 - side) / zoom, minX + (width / 2 - side) / zoom),
-    y: clamp(centerY, maxY - (height / 2 - bottom) / zoom, minY + (height / 2 - top) / zoom),
-  };
+  if ((maxX - minX) * zoom <= availableWidth && (maxY - minY) * zoom <= availableHeight) {
+    centerX = clamp(centerX, maxX - (width / 2 - side) / zoom, minX + (width / 2 - side) / zoom);
+    centerY = clamp(centerY, maxY - (height / 2 - bottom) / zoom, minY + (height / 2 - top) / zoom);
+  }
+  return { zoom, ...clampCamera(centerX, centerY, zoom, width, height) };
 }
 
 export default function GraphCanvas({ layout, expandedIds, language, selectedId, activeBranchId, activePath, focusRequest, editMode, onNode, onDetails, onAddChild, onDeleteNode }: Props) {
@@ -98,6 +113,7 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
   const graphRef = useRef<ForceGraphMethods | undefined>(undefined);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const withinOrbitRef = useRef(false);
+  const initializedRef = useRef(false);
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [orbitNodeId, setOrbitNodeId] = useState<string | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
@@ -130,8 +146,10 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
     if (!size.width || !size.height || !layout.nodes.length) return;
     const frame = requestAnimationFrame(() => {
       const fit = viewportFit(layout, size.width, size.height, focusRequest?.id ?? null);
-      graphRef.current?.zoom(fit.zoom, 0);
-      graphRef.current?.centerAt(fit.x, fit.y, 0);
+      const duration = initializedRef.current ? 360 : 0;
+      graphRef.current?.zoom(fit.zoom, duration);
+      graphRef.current?.centerAt(fit.x, fit.y, duration);
+      initializedRef.current = true;
     });
     return () => cancelAnimationFrame(frame);
   }, [layout, size.width, size.height, focusRequest]);
@@ -192,7 +210,7 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
     setOrbitNodeId(null);
   }
 
-  function drawNode(node: CanvasNode, ctx: CanvasRenderingContext2D, scale: number) {
+  function drawNode(node: CanvasNode, ctx: CanvasRenderingContext2D) {
     const x = node.x ?? node.fx, y = node.y ?? node.fy;
     const r = radii[node.kind];
     const color = node.action?.type === "delete" ? "#FDA4AF" : node.kind === "category" && node.id === "research" ? "#FBBF77" : colors[node.kind];
@@ -244,10 +262,10 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
 
     const label = t(node.item!.label, language);
     const fontSize = node.kind === "root" ? 14 : 12;
-    ctx.font = `${node.kind === "root" ? 700 : 600} ${fontSize / scale}px Arial, sans-serif`;
+    ctx.font = `${node.kind === "root" ? 700 : 600} ${fontSize}px Arial, sans-serif`;
     ctx.textAlign = "center"; ctx.textBaseline = "top";
     ctx.fillStyle = node.kind === "root" ? "#EAF5D4" : "#D4E4E6";
-    ctx.fillText(label, x, y + r + 10 / scale, 150 / scale);
+    ctx.fillText(label, x, y + r + 10, 150);
     ctx.restore();
   }
 
@@ -261,15 +279,21 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
       cooldownTicks={0}
       autoPauseRedraw={false}
       enableNodeDrag={false}
-      minZoom={0.1}
-      maxZoom={2.4}
+      minZoom={minimumWorldZoom(size.width, size.height)}
+      maxZoom={Math.max(2.5, minimumWorldZoom(size.width, size.height))}
       nodeCanvasObjectMode={() => "replace"}
-      nodeCanvasObject={(node, ctx, scale) => drawNode(node as CanvasNode, ctx, scale)}
+      nodeCanvasObject={(node, ctx) => drawNode(node as CanvasNode, ctx)}
       nodePointerAreaPaint={(node, paintColor, ctx) => { const item = node as CanvasNode; ctx.fillStyle = paintColor; ctx.beginPath(); ctx.arc(item.x ?? item.fx, item.y ?? item.fy, radii[item.kind] + 9, 0, Math.PI * 2); ctx.fill(); }}
       nodeLabel={(node) => { const item = node as CanvasNode; return item.kind === "action" ? t(item.action!.label, language) : t(item.item!.label, language); }}
       linkColor={(link) => { const item = link as CanvasLink; return item.orbit ? "#BEF26455" : highlightedLinks.has(`${endpointId(item.source)}->${endpointId(item.target)}`) ? "#BEF264" : "#52727A66"; }}
       linkWidth={(link) => { const item = link as CanvasLink; return highlightedLinks.has(`${endpointId(item.source)}->${endpointId(item.target)}`) ? 2.2 : 1.1; }}
       linkLineDash={(link) => (link as CanvasLink).orbit ? [2, 5] : null}
+      onZoom={({ k, x, y }) => {
+        const bounded = clampCamera(x, y, k, size.width, size.height);
+        if (Math.abs(x - bounded.x) > 0.1 || Math.abs(y - bounded.y) > 0.1) {
+          graphRef.current?.centerAt(bounded.x, bounded.y, 0);
+        }
+      }}
       onNodeHover={(raw) => { const node = raw as CanvasNode | null; setHoveredId(node?.kind === "action" ? node.action?.parentId ?? null : node?.id ?? null); if (node?.kind === "action") { withinOrbitRef.current = true; cancelClose(); } else if (node) { withinOrbitRef.current = true; cancelClose(); setOrbitNodeId(node.item && actionsForNode(node.item, editMode).length ? node.id : null); } else scheduleClose(); }}
       onNodeClick={(raw) => { const node = raw as CanvasNode; if (node.kind === "action") { if (node.action) activateAction(node.action); return; } setOrbitNodeId(node.item && actionsForNode(node.item, editMode).length ? node.id : null); onNode(node.id); }}
       onNodeRightClick={(raw, event) => { event.preventDefault(); const node = raw as CanvasNode; if (node.kind !== "action") onDetails(node.id); }}

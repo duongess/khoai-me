@@ -164,6 +164,7 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
   const cameraClampFrameRef = useRef<number | null>(null);
   const correctingCameraRef = useRef(false);
   const motionFrameRef = useRef<number | null>(null);
+  const movingPointerTargetRef = useRef<{ id: string; x: number; y: number; time: number } | null>(null);
   const idlePauseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const libraryRunningRef = useRef(true);
   const renderedNodesRef = useRef(new Map<string, CanvasNode>());
@@ -422,6 +423,25 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
   function handlePointerMove(event: React.MouseEvent<HTMLDivElement>) {
     wakeGraph();
     scheduleIdlePause(140);
+    const graph = graphRef.current;
+    const container = containerRef.current;
+    const now = performance.now();
+    movingPointerTargetRef.current = null;
+    if (graph && container) {
+      const x = event.clientX - container.getBoundingClientRect().left;
+      const y = event.clientY - container.getBoundingClientRect().top;
+      const zoom = graph.zoom() ?? 1;
+      let nearest: { id: string; distance: number } | null = null;
+      for (const node of renderedNodesRef.current.values()) {
+        if (node.kind === "action" || (!nodeMotionsRef.current.has(node.id) && now >= cameraMotionEndRef.current)) continue;
+        const center = graph.graph2ScreenCoords(node.x, node.y);
+        const distance = Math.hypot(center.x - x, center.y - y);
+        if (distance <= Math.max(24, (radii[node.kind] + 9) * zoom) && (!nearest || distance < nearest.distance)) {
+          nearest = { id: node.id, distance };
+        }
+      }
+      if (nearest) movingPointerTargetRef.current = { id: nearest.id, x: event.clientX, y: event.clientY, time: now };
+    }
     if (!orbitNodeId || !graphRef.current || !containerRef.current) return;
     const parent = layout.nodes.find((node) => node.id === orbitNodeId);
     if (!parent) return;
@@ -555,9 +575,16 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
         });
       }}
       onNodeHover={(raw) => { const node = raw as CanvasNode | null; setHoveredId(node?.kind === "action" ? node.action?.parentId ?? null : node?.id ?? null); if (node?.kind === "action") { withinOrbitRef.current = true; cancelClose(); } else if (node) { withinOrbitRef.current = true; cancelClose(); setOrbitNodeId(node.item && actionsForNode(node.item, editMode).length ? node.id : null); } else scheduleClose(); }}
-      onNodeClick={(raw) => { const node = raw as CanvasNode; if (node.kind === "action") { if (node.action) activateAction(node.action); return; } cancelClose(); setOrbitNodeId(node.item && actionsForNode(node.item, editMode).length ? node.id : null); onNode(node.id); }}
+      onNodeClick={(raw) => { const node = raw as CanvasNode; if (node.kind === "action") { if (node.action) activateAction(node.action); return; } onNode(node.id); }}
       onNodeRightClick={(raw, event) => { event.preventDefault(); const node = raw as CanvasNode; if (node.kind !== "action") onDetails(node.id); }}
-      onBackgroundClick={() => { withinOrbitRef.current = false; setOrbitNodeId(null); setOrbitClosing(false); }}
+      onBackgroundClick={(event) => {
+        const target = movingPointerTargetRef.current;
+        if (target && performance.now() - target.time <= 220 && Math.hypot(event.clientX - target.x, event.clientY - target.y) <= 8) {
+          onNode(target.id);
+          return;
+        }
+        withinOrbitRef.current = false; setOrbitNodeId(null); setOrbitClosing(false);
+      }}
     />}
   </div>;
 }

@@ -49,6 +49,8 @@ class GraphCanvas {
   +animateHoverRingAndOrbitPop()
   +pauseRendererWhenIdle()
   +renderUniformSlateEdges()
+  +forwardTreeNodeClick(id)
+  +forwardMovingNodeClick(id)
   +openNodeOrbit(id)
   +renderAlternatingCrownFan(id)
   +disableCursorTooltip()
@@ -58,12 +60,13 @@ class GraphCanvas {
 class Home {
   +root: PortfolioTreeNode
   +expandedIds: Set
-  +rootClickTimer: 220ms
+  +clickTimers: Map<string, 220ms timer>
   +editMode: boolean
   +editorSelectedId: string?
   +pendingDeleteId: string?
   +recalculateGraph()
   +expandAll()
+  +expandSubtree(id)
   +handleCanvasNode(id)
   +confirmDeleteNode()
 }

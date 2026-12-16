@@ -4,7 +4,7 @@
     "application-shell": {
       "id": "application-shell",
       "name": "Static portfolio application",
-      "description": "Composes the root-only graph landing, immediate first-click expansion and selection in visitor and Edit Mode, language-aware subtree layout, graph search and language controls, bounded radial canvas, URL node state, static export, and a development-only local editor. Development and production use separate Next.js build directories. Floating controls and breadcrumbs enter with a short slide and fade after reveal.",
+      "description": "Composes the root-only graph landing, a per-node 220ms click guard for unified single and double clicks in visitor and Edit Mode, language-aware subtree layout, graph search and language controls, bounded radial canvas, URL node state, static export, and a development-only local editor. Development and production use separate Next.js build directories.",
       "files": [
         "README.md",
         "AGENTS.md",
@@ -40,8 +40,8 @@
         "The active visitor page uses only the graph view, with no list switcher or list URL mode.",
         "Project dependencies install from pnpm-lock.yaml with pnpm 9.15.0.",
         "Without a valid node deep link, the initial visitor state has an empty expanded ID set, only a centered root node, and no floating controls or breadcrumb.",
-        "A root single click expands direct children immediately; a second root click within 220 milliseconds expands every tree node without opening the drawer. Clicking an already expanded root once opens its details after the double-click window.",
-        "A non-root branch with children expands and becomes selected on its first click in visitor and Edit Mode. An expanded branch collapses only when it is clicked while already selected; otherwise the click selects it.",
+        "Every node with children uses its own 220ms click timer for both collapsed and expanded states. A single click on a collapsed node expands only its direct children after the window without opening details; a single click on an expanded node opens details after the window without collapsing it. Leaves open details immediately.",
+        "A second click on the same node with children within 220ms cancels its pending single click and expands that node and every descendant, whether it was collapsed or expanded, without opening the detail sidebar; root is the full-tree case.",
         "A valid node deep link reveals ancestors, shows the search and language controls, and opens its detail drawer.",
         "The graph canvas stays within the viewport without page scrollbars, and camera zoom and pan never expose space outside the fixed world.",
         "After expansion or deep link, the floating controls and deeper ancestor breadcrumb share a compact top-centered stack without obscuring the root node.",
@@ -58,7 +58,7 @@
     "graph-exploration": {
       "id": "graph-exploration",
       "name": "Interactive radial tree exploration",
-      "description": "Renders the rooted tree on a viewport-sized canvas over a fixed 2200 by 1400 world. The root cue disappears as soon as root expands. New nodes start at their parent's rendered position at visible 0.25 scale and 0.15 opacity, then sprout over 450ms with 35ms sibling stagger. Layout morph and hover crown pop use transient render coordinates while deterministic layout stays fixed. Per-node deadlines survive graph-data refreshes, completed nodes reach exact targets, and the renderer draws a settled frame before pausing. All graph edges retain uniform subtle slate styling.",
+      "description": "Renders the rooted tree on a viewport-sized canvas over a fixed 2200 by 1400 world. Tree-node clicks forward to a per-node 220ms single/double-click guard without click-time orbit state changes; a recent pointer target keeps moving nodes clickable during active layout or camera motion. The root cue disappears on expansion. Sprout, layout morph, and hover crown pop use transient render coordinates while deterministic layout stays fixed. All graph edges retain uniform subtle slate styling.",
       "files": [
         "src/widgets/knowledge-graph/ui/GraphCanvas.tsx",
         "src/features/graph-filter/lib/filterGraph.ts"
@@ -71,9 +71,10 @@
         "Browsing canvas interactions never change stored tree data.",
         "The radial canvas keeps computed node coordinates fixed with zero force simulation cooldown ticks and no decorative guide rings.",
         "With no expanded IDs, only the root at the origin is visible and a world-space click click me cue points to it.",
-        "A root single click expands its direct children when collapsed and opens root details when already expanded; a root double click expands every tree node without opening details.",
-        "A collapsed non-root branch expands and becomes selected on its first click in visitor and Edit Mode; an expanded branch collapses only when already selected, while leaf clicks select details.",
+        "For every node with children, a 220ms single click expands direct children if collapsed or opens details if expanded; a second click on the same node during the window expands its full subtree without opening details. Leaf details open immediately.",
+        "Single and double clicks use the same rules for root, category, and branch nodes in visitor and Edit Mode; no canvas click collapses children under this interaction contract.",
         "Every visible graph edge, including orbit connectors, uses the same subtle slate color and width without active-path highlighting.",
+        "The canvas forwards each tree-node click without click-time orbit state changes. During active node or camera motion, a recent nearby pointer target forwards a missed background click to the moving node within the double-click window.",
         "The viewport minimum zoom is the greater of viewport width divided by world width and viewport height divided by world height; maximum zoom is at least 2.5.",
         "Camera pan keeps all viewport edges inside the 2200 by 1400 world at every zoom level.",
         "On layout or viewport changes, the camera fits visible nodes with label and control clearance where world zoom bounds permit; otherwise it keeps the focused branch in view.",
@@ -174,7 +175,7 @@
     "tree-editor": {
       "id": "tree-editor",
       "name": "Local visual tree editor",
-      "description": "Provides development-only local tree authoring inside the shared animated detail sidebar. Maintainers edit bilingual content, links, avatars, orbit actions, and per-node CSS hex colors, add and delete nodes, recalculate the bounded layout, and save validated graph.json.",
+      "description": "Provides development-only local tree authoring inside the shared animated detail sidebar. Canvas clicks use the same per-node 220ms guard as visitor mode: a collapsed node single click expands direct children without opening the editor, an expanded node single click opens its editor, and a double click expands its full subtree without opening the sidebar. Maintainers edit bilingual content, links, avatars, orbit actions, and per-node CSS hex colors, add and delete nodes, recalculate the bounded layout, and save validated graph.json.",
       "files": [
         "src/features/tree-editor/lib/treeEdits.ts",
         "src/features/tree-editor/ui/TreeEditor.tsx",
@@ -190,7 +191,7 @@
         "The editor mounts only in development and its file picker code and styles are absent from the static production export.",
         "The default visitor view has no authoring controls, and the old standalone editor panel is absent.",
         "Recalculate Layout is available only in the development Edit Mode toolbar.",
-        "Editing a selected node uses the same detail sidebar shell as visitor inspection and updates the in-memory tree.",
+        "Edit Mode canvas clicks use the shared per-node 220ms guard: a collapsed node single click expands direct children without opening the editor, an expanded node single click opens the shared detail sidebar, a double click expands its full subtree without opening the sidebar, and a leaf opens the editor immediately.",
         "Root and non-root external links are edited through the same bilingual links fields.",
         "Editor changes remain in memory until the maintainer explicitly saves them to a linked graph.json file.",
         "Saving validates and serializes the full rooted tree as two-space JSON with a trailing newline. A linked graph.json handle is written directly; an unlinked or failed direct write downloads graph.json.",

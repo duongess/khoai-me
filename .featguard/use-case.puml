@@ -7,7 +7,8 @@ actor "GitHub Actions" as CI
 actor "Vercel Git Integration" as Vercel
 rectangle "Static Portfolio" {
   usecase "Explore radial tree" as Explore
-  usecase "Expand, select, or collapse a branch" as Expand
+  usecase "Single click to expand or inspect" as Expand
+  usecase "Double click to expand a subtree" as ExpandSubtree
   usecase "Search all tree nodes" as Search
   usecase "Inspect tree node" as Inspect
   usecase "Open root-only intro" as Intro
@@ -39,6 +40,7 @@ rectangle "Repository Delivery" {
 }
 Visitor --> Explore
 Visitor --> Expand
+Visitor --> ExpandSubtree
 Visitor --> Search
 Visitor --> Inspect
 Visitor --> Intro
@@ -52,10 +54,12 @@ Visitor --> GraphMotion
 Visitor --> OrbitMotion
 Visitor --> DrawerMotion
 Maintainer --> Expand
+Maintainer --> ExpandSubtree
 Maintainer --> Recalculate
 Intro ..> Explore : starts at root
-ExpandAll ..> Explore : root double click
-Expand ..> Explore : first click in visitor or Edit Mode
+ExpandAll ..> ExpandSubtree : root case
+Expand ..> Explore : 220ms per-node guard
+ExpandSubtree ..> Explore : any node with children
 Search ..> Inspect : reveals result
 DeepLink ..> Inspect : opens node
 Orbit ..> Explore : extends

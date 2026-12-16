@@ -76,7 +76,8 @@ class Home {
   +revealNode(id)
   +handleCanvasNode(id)
   +expandAll()
-  +rootClickTimer: 220ms
+  +expandSubtree(id)
+  +clickTimers: Map<string, 220ms timer>
   +recalculateGraph()
 }
 class CanvasMotionState {
@@ -90,6 +91,7 @@ class CanvasMotionState {
 }
 class GraphCanvas {
   +renderFixedNodes()
+  +forwardMovingNodeClick(id)
   +drawIntroCueOnlyWhileRootCollapsed()
   +animateIntroPulse()
   +animateNodeSproutAndLayoutMorph()

@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useMemo, useRef, useState, type ComponentType } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType } from "react";
 import { ChevronRight } from "lucide-react";
 import treeJson from "@/data/graph.json";
 import { getAncestorPath, recalculateLayout } from "@/entities/graph/lib/computeRadialLayout";
@@ -37,8 +37,14 @@ export default function Home() {
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const [Editor, setEditor] = useState<ComponentType<TreeEditorProps> | null>(null);
   const treeRef = useRef(root);
-  const rootClickTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const clickTimersRef = useRef(new Map<string, ReturnType<typeof setTimeout>>());
+  const expandedIdsRef = useRef(expandedIds);
   treeRef.current = root;
+  expandedIdsRef.current = expandedIds;
+  const clearClickTimers = useCallback(() => {
+    for (const timer of clickTimersRef.current.values()) clearTimeout(timer);
+    clickTimersRef.current.clear();
+  }, []);
   const byId = useMemo(() => new Map(flattenTree(root).map((node) => [node.id, node])), [root]);
 
   const layout = useMemo(() => recalculateLayout(root, expandedIds, language, layoutRevision), [root, expandedIds, language, layoutRevision]);
@@ -57,10 +63,11 @@ export default function Home() {
     void import("@/features/tree-editor/ui/TreeEditor").then((module) => setEditor(() => module.default));
     if (new URLSearchParams(window.location.search).get("edit") === "1") setEditMode(true);
   }, []);
-  useEffect(() => () => { if (rootClickTimerRef.current) clearTimeout(rootClickTimerRef.current); }, []);
+  useEffect(() => () => clearClickTimers(), [clearClickTimers]);
 
   function changeEditMode(active: boolean) {
     if (process.env.NODE_ENV !== "development") return;
+    clearClickTimers();
     setEditMode(active);
     if (active) setSelectedId(null);
     else { setEditorSelectedId(null); setPendingDeleteId(null); }
@@ -144,63 +151,55 @@ export default function Home() {
     requestFocus(id);
   }
 
-  function expandAll() {
-    setExpandedIds(new Set(byId.keys()));
+  function expandSubtree(node: PortfolioTreeNode) {
+    const ancestors = getAncestorPath(root, node.id).map((ancestor) => ancestor.id);
+    setExpandedIds((current) => new Set([...current, ...ancestors, ...descendantsOf(node)]));
     setSelectedId(null);
     setEditorSelectedId(null);
-    setActiveBranchId("root");
-    requestFocus("root");
+    setActiveBranchId(node.id);
+    requestFocus(node.id);
+  }
+
+  function expandAll() {
+    expandSubtree(root);
   }
 
   function handleCanvasNode(id: string) {
-    if (id === "root") {
-      if (rootClickTimerRef.current) {
-        clearTimeout(rootClickTimerRef.current);
-        rootClickTimerRef.current = null;
-        expandAll();
-        return;
-      }
-      const wasExpanded = expandedIds.has("root");
-      if (!wasExpanded) {
-        setExpandedIds((current) => new Set([...current, "root"]));
-        setSelectedId(null);
-        setActiveBranchId("root");
-        requestFocus("root");
-      }
-      rootClickTimerRef.current = setTimeout(() => {
-        rootClickTimerRef.current = null;
-        if (editMode) selectForEdit("root");
-        else if (wasExpanded) revealNode("root");
-      }, 220);
-      return;
-    }
     const node = byId.get(id);
     if (!node) return;
-    if (node.children?.length) {
-      if (!expandedIds.has(id)) {
-        const ancestors = getAncestorPath(root, id).map((ancestor) => ancestor.id);
-        setExpandedIds((current) => new Set([...current, ...ancestors]));
-        if (editMode) { setEditorSelectedId(id); setSelectedId(null); }
-        else setSelectedId(id);
+    if (!node.children?.length) {
+      if (editMode) selectForEdit(id);
+      else revealNode(id);
+      return;
+    }
+    const pending = clickTimersRef.current.get(id);
+    if (pending) {
+      clearTimeout(pending);
+      clickTimersRef.current.delete(id);
+      if (id === "root") expandAll();
+      else expandSubtree(node);
+      return;
+    }
+    const timer = setTimeout(() => {
+      clickTimersRef.current.delete(id);
+      if (!getAncestorPath(treeRef.current, id).length) return;
+      if (expandedIdsRef.current.has(id)) {
+        if (editMode) selectForEdit(id);
+        else revealNode(id);
+      } else {
+        setExpandedIds((current) => new Set([...current, id]));
+        setSelectedId(null);
+        setEditorSelectedId(null);
         setActiveBranchId(id);
         requestFocus(id);
-        return;
       }
-      if ((editMode ? editorSelectedId : selectedId) === id) {
-        setExpandedIds((current) => { const next = new Set(current); next.delete(id); return next; });
-        if (editMode) setEditorSelectedId(null);
-        else setSelectedId(null);
-        setActiveBranchId(null);
-        requestFocus(id);
-        return;
-      }
-    }
-    if (editMode) selectForEdit(id);
-    else revealNode(id);
+    }, 220);
+    clickTimersRef.current.set(id, timer);
   }
 
   useEffect(() => {
     const syncFromUrl = () => {
+      clearClickTimers();
       const state = readUrlState();
       const currentTree = treeRef.current;
       const id = state.nodeId && flattenTree(currentTree).some((node) => node.id === state.nodeId) ? state.nodeId : null;
@@ -214,7 +213,7 @@ export default function Home() {
     setHydrated(true);
     window.addEventListener("popstate", syncFromUrl);
     return () => window.removeEventListener("popstate", syncFromUrl);
-  }, []);
+  }, [clearClickTimers]);
 
   useEffect(() => { if (hydrated) writeUrlState({ nodeId: selectedId, language }); }, [selectedId, language, hydrated]);
   useEffect(() => { document.documentElement.lang = language; }, [language]);

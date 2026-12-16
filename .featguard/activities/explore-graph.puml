@@ -17,18 +17,20 @@ repeat
   :Defer out-of-bounds camera correction to the next frame;
   :Guard the correction against recursive zoom callbacks;
   :Keep viewport edges inside the fixed world;
-  if (Root clicked twice within 220 milliseconds?) then (yes)
-    :Expand every node ID with staggered radial sprouts and keep root drawer closed;
+  :Forward tree clicks without changing orbit state; recover recent moving-node clicks;
+  if (Leaf clicked?) then (yes)
+    :Open its details immediately;
   else (no)
-    if (Collapsed root or branch clicked?) then (yes)
-      :Expand direct children on the first click in visitor or Edit Mode and select the branch;
-      :Reveal controls with a slide and fade;
-      :Stop drawing the intro cue immediately when root expands;
+    :Start or find this node's 220 millisecond timer;
+    if (Same node clicked again within 220 milliseconds?) then (yes)
+      :Cancel its single-click timer and expand the node plus every descendant;
+      :Keep the detail sidebar closed and reveal controls;
     else (no)
-      if (Expanded and already selected branch clicked?) then (yes)
-        :Collapse that branch and close its drawer;
+      if (Node collapsed after timer?) then (yes)
+        :Expand only direct children without opening details;
+        :Reveal controls and stop drawing the intro cue if root expanded;
       else (no)
-        :Select the expanded node or leaf and open its details;
+        :Open the expanded node's details without collapsing children;
       endif
     endif
   endif

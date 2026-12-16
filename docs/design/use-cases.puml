@@ -6,7 +6,8 @@ actor Maintainer
 rectangle "Static portfolio" {
   usecase "Explore radial tree" as Explore
   usecase "Open root-only landing" as Intro
-  usecase "Expand branch" as Expand
+  usecase "Expand direct children on single click" as Expand
+  usecase "Expand entire subtree on double click" as ExpandSubtree
   usecase "Arrange visible subtrees without label collisions" as Layout
   usecase "Show node avatar or solid color fallback" as Avatar
   usecase "Expand entire tree by double-clicking root" as ExpandAll
@@ -34,6 +35,7 @@ rectangle "Development authoring" {
 Visitor --> Explore
 Visitor --> Intro
 Visitor --> Expand
+Visitor --> ExpandSubtree
 Visitor --> Layout
 Visitor --> Avatar
 Visitor --> ExpandAll
@@ -47,6 +49,8 @@ Visitor --> Search
 Visitor --> Language
 Maintainer --> EditMode
 Maintainer --> Expand
+Maintainer --> ExpandSubtree
+Maintainer --> Expand
 Maintainer --> Edit
 Maintainer --> EditLinks
 Maintainer --> EditColor
@@ -58,15 +62,17 @@ Maintainer --> Save
 Maintainer --> Download
 Intro ..> Explore : starts at root
 IntroMotion ..> Intro : cue ends when root expands
-Expand ..> Intro : immediate root single click
+Expand ..> Intro : delayed root single click
 ExpandAll ..> Intro : root double click
-Expand ..> Explore : first branch click in visitor or Edit Mode
+Expand ..> Explore : collapsed node after 220 ms
+ExpandSubtree ..> Explore : any node with children
+ExpandAll ..> ExpandSubtree : root case
 Layout ..> Explore : localized labels and world bounds
 LayoutMotion ..> Expand : rendering only
 OrbitMotion ..> Orbit : top-centered stagger
 DrawerMotion ..> Inspect : accessible transition
 Avatar ..> Explore : avatar loading or absent
-Inspect ..> Explore : expanded or leaf click
+Inspect ..> Explore : expanded single click or immediate leaf click
 Edit ..> EditMode : requires
 EditLinks ..> Edit : uses shared sidebar
 EditColor ..> Edit : uses shared sidebar

@@ -3,10 +3,11 @@ title Edit Portfolio Tree Locally
 start
 :Run the site in development and enable Edit Mode;
 :Show authoring controls without a manual Recalculate Layout button;
-:Use the shared per-node 220 millisecond click guard;
+:Use the shared 220 millisecond click guard for every node including leaves;
 :Single click a collapsed node to show direct children without opening the editor;
 :Double click any node with children to reveal its full subtree without opening the editor;
-:Single click an expanded node or click a leaf to open the shared detail sidebar;
+:Double click a leaf to toggle its root-to-leaf highlight without opening the editor;
+:Single click an expanded node or leaf and wait for the guard to open the shared detail sidebar;
 :Place authoring bubbles on lower diagonals clear of the root's top child;
 repeat
   :Edit bilingual fields, tags, links, avatars, orbit actions, or CSS hex fallback color;

@@ -8,6 +8,7 @@ rectangle "Static portfolio" {
   usecase "Open root-only landing" as Intro
   usecase "Expand direct children on single click" as Expand
   usecase "Expand entire subtree on double click" as ExpandSubtree
+  usecase "Toggle root-to-leaf highlight on leaf double click" as HighlightPath
   usecase "Precompute full-tree coordinates for both languages" as Layout
   usecase "Pan within dynamic tree envelope" as WorldPan
   usecase "Show node avatar or solid color fallback" as Avatar
@@ -36,6 +37,7 @@ Visitor --> Explore
 Visitor --> Intro
 Visitor --> Expand
 Visitor --> ExpandSubtree
+Visitor --> HighlightPath
 Visitor --> Layout
 Visitor --> WorldPan
 Visitor --> Avatar
@@ -51,6 +53,7 @@ Visitor --> Language
 Maintainer --> EditMode
 Maintainer --> Expand
 Maintainer --> ExpandSubtree
+Maintainer --> HighlightPath
 Maintainer --> Edit
 Maintainer --> EditLinks
 Maintainer --> EditColor
@@ -65,6 +68,7 @@ Expand ..> Intro : delayed root single click
 ExpandAll ..> Intro : root double click
 Expand ..> Explore : collapsed node after 220 ms
 ExpandSubtree ..> Explore : any node with children
+HighlightPath ..> Explore : leaf double click; no sidebar
 ExpandAll ..> ExpandSubtree : root case
 Layout ..> Explore : cache on tree change; filter visible nodes on clicks
 WorldPan ..> Layout : envelope plus 480px margin; 2200x1400 minimum
@@ -72,7 +76,7 @@ LayoutMotion ..> Expand : rendering only
 OrbitMotion ..> Orbit : top-centered stagger
 DrawerMotion ..> Inspect : accessible transition
 Avatar ..> Explore : avatar loading or absent
-Inspect ..> Explore : expanded single click or immediate leaf click
+Inspect ..> Explore : expanded or leaf single click after 220 ms
 Edit ..> EditMode : requires
 EditLinks ..> Edit : uses shared sidebar
 EditColor ..> Edit : uses shared sidebar
@@ -81,6 +85,11 @@ Delete ..> EditMode : requires
 Save ..> Link : file write requires
 Save ..> Download : when unlinked or direct write fails
 note right of OrbitMotion
-  All graph edges keep the same subtle slate stroke.
+  Edges remain subtle slate except the selected
+  leaf's ancestor path, which uses an accent stroke.
+end note
+note right of HighlightPath
+  A second double click toggles the path off.
+  Background click or Escape with no drawer clears it.
 end note
 @enduml

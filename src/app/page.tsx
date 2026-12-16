@@ -26,6 +26,7 @@ export default function Home() {
   const [root, setRoot] = useState<PortfolioTreeNode>(initialTree);
   const [language, setLanguage] = useState<Language>("vi");
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [highlightedLeafId, setHighlightedLeafId] = useState<string | null>(null);
   const [activeBranchId, setActiveBranchId] = useState<string | null>(null);
   const [expandedIds, setExpandedIds] = useState<Set<string>>(() => new Set());
   const [focusRequest, setFocusRequest] = useState<{ id: string; sequence: number } | null>(null);
@@ -52,6 +53,9 @@ export default function Home() {
   const selectedPath = selectedId ? getAncestorPath(root, selectedId) : [];
   const editorNode = editorSelectedId ? byId.get(editorSelectedId) ?? null : null;
   const editorPath = editorSelectedId ? getAncestorPath(root, editorSelectedId) : [];
+  const highlightedPath = useMemo(() => highlightedLeafId ? getAncestorPath(root, highlightedLeafId) : [], [root, highlightedLeafId]);
+  const highlightedNodeIds = useMemo(() => new Set(highlightedPath.map((node) => node.id)), [highlightedPath]);
+  const highlightedEdgeKeys = useMemo(() => new Set(highlightedPath.slice(1).map((node, index) => `${highlightedPath[index].id}:${node.id}`)), [highlightedPath]);
   const pendingDeleteNode = pendingDeleteId ? byId.get(pendingDeleteId) ?? null : null;
   const breadcrumbTarget = selectedId ?? (activeBranchId && expandedIds.has(activeBranchId) ? activeBranchId : [...expandedIds].find((id) => id !== "root")) ?? null;
   const breadcrumbPath = breadcrumbTarget ? getAncestorPath(root, breadcrumbTarget) : [];
@@ -64,6 +68,18 @@ export default function Home() {
     if (new URLSearchParams(window.location.search).get("edit") === "1") setEditMode(true);
   }, []);
   useEffect(() => () => clearClickTimers(), [clearClickTimers]);
+  useEffect(() => {
+    const clearHighlightOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && selectedId === null && (!editMode || editorSelectedId === null) && pendingDeleteId === null) {
+        setHighlightedLeafId(null);
+      }
+    };
+    window.addEventListener("keydown", clearHighlightOnEscape);
+    return () => window.removeEventListener("keydown", clearHighlightOnEscape);
+  }, [selectedId, editMode, editorSelectedId, pendingDeleteId]);
+  useEffect(() => {
+    if (highlightedLeafId && (byId.get(highlightedLeafId)?.children?.length || !byId.has(highlightedLeafId))) setHighlightedLeafId(null);
+  }, [byId, highlightedLeafId]);
 
   function changeEditMode(active: boolean) {
     if (process.env.NODE_ENV !== "development") return;
@@ -162,15 +178,16 @@ export default function Home() {
   function handleCanvasNode(id: string) {
     const node = byId.get(id);
     if (!node) return;
-    if (!node.children?.length) {
-      if (editMode) selectForEdit(id);
-      else revealNode(id);
-      return;
-    }
     const pending = clickTimersRef.current.get(id);
     if (pending) {
       clearTimeout(pending);
       clickTimersRef.current.delete(id);
+      if (!node.children?.length) {
+        setSelectedId(null);
+        setEditorSelectedId(null);
+        setHighlightedLeafId((current) => current === id ? null : id);
+        return;
+      }
       if (id === "root") expandAll();
       else expandSubtree(node);
       return;
@@ -178,6 +195,11 @@ export default function Home() {
     const timer = setTimeout(() => {
       clickTimersRef.current.delete(id);
       if (!getAncestorPath(treeRef.current, id).length) return;
+      if (!node.children?.length) {
+        if (editMode) selectForEdit(id);
+        else revealNode(id);
+        return;
+      }
       if (expandedIdsRef.current.has(id)) {
         if (editMode) selectForEdit(id);
         else revealNode(id);
@@ -213,7 +235,7 @@ export default function Home() {
   useEffect(() => { if (hydrated) writeUrlState({ nodeId: selectedId, language }); }, [selectedId, language, hydrated]);
   useEffect(() => { document.documentElement.lang = language; }, [language]);
   return <div className="tree-app is-graph">
-    <GraphCanvas layout={layout} expandedIds={expandedIds} language={language} selectedId={editMode ? editorSelectedId : selectedId} activeBranchId={activeBranchId} focusRequest={focusRequest} editMode={editMode} onNode={handleCanvasNode} onDetails={(id) => editMode ? selectForEdit(id) : revealNode(id)} onAddChild={addChild} onDeleteNode={requestDeleteNode} />
+    <GraphCanvas layout={layout} expandedIds={expandedIds} language={language} selectedId={editMode ? editorSelectedId : selectedId} activeBranchId={activeBranchId} focusRequest={focusRequest} editMode={editMode} highlightedNodeIds={highlightedNodeIds} highlightedEdgeKeys={highlightedEdgeKeys} onNode={handleCanvasNode} onBackgroundClick={() => setHighlightedLeafId(null)} onDetails={(id) => editMode ? selectForEdit(id) : revealNode(id)} onAddChild={addChild} onDeleteNode={requestDeleteNode} />
     {showControls && <div className="top-controls-stack">
       <FloatingControls language={language} query={query} results={searchResults} onQuery={setQuery} onSelect={(id) => editMode ? selectForEdit(id) : revealNode(id)} onLanguage={setLanguage} />
       {breadcrumbPath.length > 1 && <nav className="breadcrumb-hud hud-enter" aria-label={language === "vi" ? "Đường dẫn" : "Breadcrumbs"}>{breadcrumbPath.map((node, index) => <span key={node.id}>{index > 0 && <ChevronRight size={13} />}<button onClick={() => revealNode(node.id)} aria-current={index === breadcrumbPath.length - 1 ? "page" : undefined}>{t(node.label, language)}</button></span>)}</nav>}

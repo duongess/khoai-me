@@ -9,6 +9,7 @@ rectangle "Static Portfolio" {
   usecase "Explore radial tree" as Explore
   usecase "Single click to expand or inspect" as Expand
   usecase "Double click to expand a subtree" as ExpandSubtree
+  usecase "Double click a leaf to toggle its ancestor path" as HighlightPath
   usecase "Search all tree nodes" as Search
   usecase "Inspect tree node" as Inspect
   usecase "Open root-only intro" as Intro
@@ -42,6 +43,7 @@ rectangle "Repository Delivery" {
 Visitor --> Explore
 Visitor --> Expand
 Visitor --> ExpandSubtree
+Visitor --> HighlightPath
 Visitor --> Search
 Visitor --> Inspect
 Visitor --> Intro
@@ -57,10 +59,12 @@ Visitor --> OrbitMotion
 Visitor --> DrawerMotion
 Maintainer --> Expand
 Maintainer --> ExpandSubtree
+Maintainer --> HighlightPath
 Intro ..> Explore : starts at root
 ExpandAll ..> ExpandSubtree : root case
-Expand ..> Explore : 220ms per-node guard
+Expand ..> Explore : 220ms guard on every node
 ExpandSubtree ..> Explore : any node with children
+HighlightPath ..> Explore : leaf double click; no drawer
 Search ..> Inspect : reveals result
 DeepLink ..> Inspect : opens node
 Orbit ..> Explore : extends
@@ -101,7 +105,8 @@ Release ..> Quality : requires success
 Release ..> Bump : requires version change
 Deploy ..> Bump : checks version line
 note right of OrbitMotion
-  All graph edges remain uniform subtle slate.
+  Non-path graph edges remain subtle slate.
+  A selected leaf path uses a luminous accent.
 end note
 note right of PanEnvelope
   Circle and bilingual-max label envelope plus 480px margin.

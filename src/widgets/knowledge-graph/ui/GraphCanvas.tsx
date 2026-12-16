@@ -54,7 +54,10 @@ interface Props {
   activeBranchId: string | null;
   focusRequest: FocusRequest | null;
   editMode: boolean;
+  highlightedNodeIds: ReadonlySet<string>;
+  highlightedEdgeKeys: ReadonlySet<string>;
   onNode: (id: string) => void;
+  onBackgroundClick: () => void;
   onDetails: (id: string) => void;
   onAddChild: (id: string) => void;
   onDeleteNode: (id: string) => void;
@@ -166,7 +169,7 @@ function drawIntroCue(ctx: CanvasRenderingContext2D, rootExpanded: boolean, bob:
   ctx.restore();
 }
 
-export default function GraphCanvas({ layout, expandedIds, language, selectedId, activeBranchId, focusRequest, editMode, onNode, onDetails, onAddChild, onDeleteNode }: Props) {
+export default function GraphCanvas({ layout, expandedIds, language, selectedId, activeBranchId, focusRequest, editMode, highlightedNodeIds, highlightedEdgeKeys, onNode, onBackgroundClick, onDetails, onAddChild, onDeleteNode }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const graphRef = useRef<ForceGraphMethods | undefined>(undefined);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -317,6 +320,14 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
   }, [layout, size.width, size.height, focusRequest, requestMotionFrame]);
 
   useEffect(() => { requestMotionFrame(); }, [language, requestMotionFrame]);
+  useEffect(() => { requestMotionFrame(); }, [highlightedNodeIds, highlightedEdgeKeys, requestMotionFrame]);
+
+  function isHighlightedEdge(link: CanvasLink): boolean {
+    if (link.orbit) return false;
+    const source = typeof link.source === "string" ? link.source : link.source.id;
+    const target = typeof link.target === "string" ? link.target : link.target.id;
+    return highlightedEdgeKeys.has(`${source}:${target}`);
+  }
 
   const graphData = useMemo(() => {
     const previous = renderedNodesRef.current;
@@ -503,6 +514,14 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
       ctx.fillStyle = `${color}19`; ctx.fill();
       ctx.strokeStyle = `${color}80`; ctx.lineWidth = node.kind === "root" ? 1.5 : 1; ctx.stroke();
     }
+    if (highlightedNodeIds.has(node.id)) {
+      ctx.save();
+      ctx.beginPath(); ctx.arc(x, y, r + 8, 0, Math.PI * 2);
+      ctx.strokeStyle = "#10b981"; ctx.lineWidth = 2.2;
+      ctx.shadowColor = "#38bdf8"; ctx.shadowBlur = 12;
+      ctx.stroke();
+      ctx.restore();
+    }
     ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.fillStyle = node.kind === "action" || avatar ? node.kind === "root" ? "#21342C" : "#172831" : fallbackColor;
     ctx.shadowColor = color; ctx.shadowBlur = node.kind === "root" ? 18 + introPulse * 12 : active || node.hoverRing > 1.001 ? 12 * node.hoverRing : 4;
@@ -570,8 +589,8 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
       }}
       nodePointerAreaPaint={(node, paintColor, ctx) => { const item = node as CanvasNode; if (item.renderAlpha < 0.15) return; ctx.fillStyle = paintColor; ctx.beginPath(); ctx.arc(item.x ?? item.fx, item.y ?? item.fy, (radii[item.kind] + 9) * item.renderScale, 0, Math.PI * 2); ctx.fill(); }}
       nodeLabel={() => ""}
-      linkColor={() => "rgba(148, 163, 184, 0.22)"}
-      linkWidth={1.1}
+      linkColor={(link) => isHighlightedEdge(link as CanvasLink) ? "#10b981" : "rgba(148, 163, 184, 0.22)"}
+      linkWidth={(link) => isHighlightedEdge(link as CanvasLink) ? 2.2 : 1.1}
       onZoom={({ k, x, y }) => {
         if (correctingCameraRef.current) return;
         const bounded = clampCamera(x, y, k, size.width, size.height, layout.worldBounds);
@@ -600,6 +619,7 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
           return;
         }
         withinOrbitRef.current = false; setOrbitNodeId(null); setOrbitClosing(false);
+        onBackgroundClick();
       }}
     />}
   </div>;

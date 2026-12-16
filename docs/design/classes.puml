@@ -63,7 +63,8 @@ class GraphCanvas {
   +clampCameraToWorldBounds()
   +animateHoverRingAndOrbitPop()
   +pauseRendererWhenIdle()
-  +renderUniformSlateEdges()
+  +renderPathAccentOrSlateEdges()
+  +renderHighlightedAncestorRings()
   +forwardTreeNodeClick(id)
   +forwardMovingNodeClick(id)
   +openNodeOrbit(id)
@@ -76,6 +77,9 @@ class Home {
   +root: PortfolioTreeNode
   +expandedIds: Set
   +clickTimers: Map<string, 220ms timer>
+  +highlightedLeafId: string?
+  +highlightedNodeIds: Set<string>
+  +highlightedEdgeKeys: Set<string>
   +editMode: boolean
   +editorSelectedId: string?
   +pendingDeleteId: string?
@@ -84,6 +88,7 @@ class Home {
   +expandAll()
   +expandSubtree(id)
   +handleCanvasNode(id)
+  +clearLeafHighlight()
   +confirmDeleteNode()
 }
 class FloatingControls {

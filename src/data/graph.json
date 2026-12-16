@@ -262,7 +262,17 @@
                 "Production",
                 "Fullstack",
                 "Teamwork"
-              ]
+              ],
+              "links": [
+                {
+                  "label": {
+                    "vi": "artbase",
+                    "en": "artbase"
+                  },
+                  "url": "https://artbase.io/"
+                }
+              ],
+              "avatarUrl": "https://artbase.io/favicon.ico?favicon.9166d841.ico"
             }
           ],
           "color": "#775CFF"

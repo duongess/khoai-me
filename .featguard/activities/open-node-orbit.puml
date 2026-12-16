@@ -20,7 +20,7 @@ if (Any actions available?) then (yes)
     :Draw a crisp link icon fallback;
   endif
   :Disable the library cursor tooltip;
-  :Scale the hovered node ring subtly while all edges keep uniform slate styling;
+  :Scale the hovered node ring subtly without changing the current slate or selected-leaf path edge styling;
   :Keep orbit open within its hover-safe radius;
   if (Bubble selected?) then (yes)
     if (Link action?) then (yes)

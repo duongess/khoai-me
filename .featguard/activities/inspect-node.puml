@@ -1,7 +1,7 @@
 @startuml
 title Inspect a Tree Node
 start
-:Visitor clicks a leaf, single clicks an expanded node after 220 milliseconds, or selects an explicitly configured Inspect action;
+:Visitor single clicks a leaf or expanded node and waits 220 milliseconds, or selects an explicitly configured Inspect action;
 :Expand ancestors by filtering cached full-tree coordinates and focus the bounded camera on the target;
 :Write node ID to URL;
 :Slide in the shared detail sidebar or mobile modal with a fading backdrop in read-only visitor mode;

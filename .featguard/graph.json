@@ -4,7 +4,7 @@
     "application-shell": {
       "id": "application-shell",
       "name": "Static portfolio application",
-      "description": "Composes the root-only graph landing, unified per-node 220ms click guard including leaves and a toggleable leaf ancestor highlight, full-tree in-memory coordinate cache derived only from tree data, linear visible-node filtering, bilingual-max layout clearance, dynamic tree-envelope canvas, search and language controls, URL node state, static export, and a development-only local editor with session-restored expanded branches and selection across development reloads. Development and production use separate Next.js build directories.",
+      "description": "Composes the root-only graph landing, unified per-node 220ms click guard including leaves and a toggleable leaf ancestor highlight, full-tree in-memory coordinate cache derived only from tree data, linear visible-node filtering, bilingual-max layout clearance, dynamic tree-envelope canvas, search and language controls, URL node state, static export, and a development-only local editor that keeps expanded branches and selection during active-page edits and saves while a fresh load starts at root unless a valid node deep link is present. Development and production use separate Next.js build directories.",
       "files": [
         "README.md",
         "AGENTS.md",
@@ -45,6 +45,7 @@
         "A valid node deep link reveals ancestors, shows the search and language controls, and opens its detail drawer.",
         "A canvas background click or Escape when no drawer is open clears the selected leaf path highlight; it is derived in memory from ancestor IDs and never stored in graph.json or URL state.",
         "The graph canvas stays within the viewport without page scrollbars, and camera zoom and pan never expose space outside the full-tree worldBounds.",
+        "Changing browser tab or window visibility does not reset expanded IDs or selection; only a page load initializes the root-only view when no valid node deep link is present.",
         "After expansion or deep link, the floating controls and deeper ancestor breadcrumb share a compact top-centered stack without obscuring the root node.",
         "FloatingControls contains only global tree search and the VI/EN language toggle.",
         "The development Edit Mode toolbar has no Recalculate Layout control; changing in-memory tree data automatically recomputes the full-tree coordinate cache, while expansion and language changes never recalculate it.",
@@ -52,7 +53,7 @@
         "Development deletion requests from the canvas or sidebar open the same confirmation dialog before changing the in-memory tree.",
         "Local .env files remain ignored by Git.",
         "Visible circle and widest-bilingual-label boxes fit with top-control clearance when world zoom bounds permit; the current camera stays still when they already fit, and explicit focus keeps the selected branch in view otherwise.",
-        "Development saves and tree field edits preserve expanded IDs and the active visitor or editor selection. A tab-scoped session snapshot restores valid IDs after a development reload, while deletion prunes only IDs absent from the changed tree.",
+        "Development saves and tree field edits preserve expanded IDs and the active visitor or editor selection while the page remains open; deletion prunes IDs absent from the changed tree. A fresh page load without a valid node deep link starts with empty expanded IDs, including in development, and no expanded IDs are persisted in sessionStorage or localStorage.",
         "Development builds use .next-dev while production static builds use .next, so running pnpm build cannot corrupt an active development Webpack module cache.",
         "Floating controls and newly shown breadcrumbs enter with a 260ms downward slide and fade without moving the fixed canvas or changing search and language behavior."
       ]
@@ -82,7 +83,8 @@
         "Camera pan keeps all viewport edges inside the full-tree worldBounds at every zoom level, retaining the envelope's comfort margin around outer nodes.",
         "On visible-layout or viewport changes, the bounded camera target keeps its current view when all bilingual-max label and circle boxes fit with control clearance; otherwise it pans minimally or zooms out to prevent clipping, and rendered camera motion eases toward the target.",
         "The graph library's direct pan is disabled. Empty-canvas pointer drags update a world-bounded target camera; recent screen velocity glides after release with 0.88 friction per frame and stops below 0.15px per frame. The rendered camera interpolates toward the target without exposing space beyond worldBounds.",
-        "Canvas cursor priority is grabbing during active pan, pointer over a tree node or orbit bubble, then grab on empty idle canvas. Pointer up, cancellation, and window blur clear the active pan state.",
+        "Canvas cursor priority is grabbing during active pan, pointer over a tree node or orbit bubble, then grab on empty idle canvas. Pointer up, cancellation, and window blur clear active pan and safely release pointer capture.",
+        "Pointer movement when not panning hit-tests rendered tree nodes and orbit bubbles directly. A changed hover target updates the cursor and wakes the renderer immediately; pointer release repeats hit-testing so hover rings and orbit actions work without a click after panning.",
         "The graph library nodeLabel returns an empty string, so nodes and orbit bubbles have no floating cursor tooltip.",
         "Browsing hover shows only configured orbit actions and standard links; a node without configured actions shows no orbit bubble, and no Inspect action is generated automatically.",
         "Orbit bubbles start above the node and alternate right then left by tier within the upper or side arc, clear of the label below.",
@@ -182,7 +184,7 @@
     "tree-editor": {
       "id": "tree-editor",
       "name": "Local visual tree editor",
-      "description": "Provides development-only local tree authoring inside the shared animated detail sidebar. Maintainers edit bilingual content, links, avatars, orbit actions, and per-node CSS hex colors, add and delete nodes, and save validated graph.json through a remembered development-only file handle. It stores the handle in IndexedDB, checks write permission on reload, and reauthorizes when needed. Every in-memory tree change automatically recomputes a full-tree layout using bilingual-max label bounds and deriving a new comfort-margin world envelope; the authoring toolbar has no manual Recalculate Layout control.",
+      "description": "Provides development-only local tree authoring inside the shared animated detail sidebar. Maintainers edit bilingual content, links, avatars, orbit actions, and per-node CSS hex colors, add and delete nodes, and save validated graph.json through a remembered development-only file handle. It stores the handle in IndexedDB, checks write permission on reload, and reauthorizes when needed; expanded branches and selection remain in memory during an active edit session. Every in-memory tree change automatically recomputes a full-tree layout using bilingual-max label bounds and deriving a new comfort-margin world envelope; the authoring toolbar has no manual Recalculate Layout control.",
       "files": [
         "src/features/tree-editor/lib/treeEdits.ts",
         "src/features/tree-editor/lib/fileHandleStore.ts",
@@ -203,7 +205,7 @@
         "Root and non-root external links are edited through the same bilingual links fields.",
         "Editor changes remain in memory until the maintainer explicitly saves them to a linked graph.json file.",
         "The development-only IndexedDB database khoai-me-dev stores the graph.json FileSystemFileHandle under file-handles/graph-json. On mount, granted permission restores Linked status; prompt permission shows a linked-ready status; denied permission clears the stored handle and allows picker or download fallback.",
-        "Editing and saving keep existing expanded branches and active selection. Development reloads restore valid expanded and selected IDs from a tab-scoped session snapshot; deleting nodes prunes only removed IDs.",
+        "Editing and saving keep existing expanded branches and active selection while the page remains open; deleting nodes prunes only removed IDs. A fresh reload without a valid node deep link resets expansion to root-only, while the linked graph.json file handle remains restorable from IndexedDB.",
         "Saving validates and serializes the full rooted tree as two-space JSON with a trailing newline. A linked graph.json handle with granted write permission is written directly; a remembered prompt-state handle requests permission on Save or Link without reopening the picker; an unlinked, denied, or failed direct write downloads graph.json.",
         "The root ID and kind remain root; saved node IDs are unique slugs and localized fields contain non-empty Vietnamese and English text.",
         "Nodes contain no manual coordinates, and adding or deleting a node recomputes the full in-memory tree layout and its dynamic worldBounds once from the changed tree.",

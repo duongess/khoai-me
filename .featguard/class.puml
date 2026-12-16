@@ -88,8 +88,8 @@ class Home {
   +highlightedNodeIds: Set<string>
   +highlightedEdgeKeys: Set<string>
   +clearLeafHighlight()
-  +persistDevViewInSessionStorage()
-  +restoreExpandedIdsAndSelection()
+  +initializeRootOnlyUnlessDeepLink()
+  +keepExpansionDuringActivePage()
 }
 class CanvasMotionState {
   +renderPosition: Point
@@ -120,6 +120,8 @@ class GraphCanvas {
   +cursor: grab | pointer | grabbing
   +interpolateAndClampCamera()
   +glideAfterPointerRelease()
+  +hitTestPointer(x, y)
+  +releaseCaptureAndRefreshHover()
   +renderFixedNodes()
   +forwardMovingNodeClick(id)
   +drawIntroCueOnlyWhileRootCollapsed()

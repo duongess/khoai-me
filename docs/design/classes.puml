@@ -59,6 +59,8 @@ class GraphCanvas {
   +cursor: grab | pointer | grabbing
   +interpolateAndClampCamera()
   +glideAfterPointerRelease()
+  +hitTestPointer(x, y)
+  +releaseCaptureAndRefreshHover()
   +renderNodeAvatar(id)
   +renderSolidColorFallback(id)
   +renderLinkAvatar(id)
@@ -93,8 +95,8 @@ class Home {
   +pendingDeleteId: string?
   +fullLayout: RadialLayout
   +visibleLayout: RadialLayout
-  +persistDevViewInSessionStorage()
-  +restoreExpandedIdsAndSelection()
+  +initializeRootOnlyUnlessDeepLink()
+  +keepExpansionDuringActivePage()
   +expandAll()
   +expandSubtree(id)
   +handleCanvasNode(id)

@@ -1,17 +1,19 @@
 @startuml
-title Preserve Development Editor View
+title Keep Development Editor View During Active Session
 start
 :Expand branches and select a node in Edit Mode;
-:Store expanded IDs and active selection in tab-scoped session storage;
+:Keep expanded IDs and active selection in page memory;
 :Edit fields or save graph.json without clearing view state;
-if (Development reload occurs?) then (yes)
-  :Read saved expanded IDs and selection;
-  :Discard IDs absent from the current tree;
-  :Restore valid branches and selected editor node;
-endif
 if (Node deleted?) then (yes)
   :Prune deleted node and descendant IDs only;
   :Select the surviving parent;
 endif
+if (Fresh page load without a valid node deep link?) then (yes)
+  :Discard previous in-memory expansion and selection;
+  :Show only root and its click cue;
+else (no)
+  :Reveal the deep-linked node's ancestors when a valid node ID exists;
+endif
+:Keep the linked file handle independently in development IndexedDB;
 stop
 @enduml

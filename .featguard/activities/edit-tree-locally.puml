@@ -13,7 +13,7 @@ else (no)
     :Clear denied handle and allow picker or download fallback;
   endif
 endif
-:Restore valid expanded IDs and editor selection from tab-scoped session state;
+:Start a fresh page with root only unless a valid node deep link reveals ancestors;
 :Use the shared 220 millisecond click guard for every node including leaves;
 :Single click a collapsed node to show direct children without opening the editor;
 :Double click any node with children to reveal its full subtree without opening the editor;
@@ -44,7 +44,7 @@ if (Save requested?) then (yes)
   else (no)
     :Download graph.json fallback;
   endif
-  :Keep expanded IDs and active selection through save or reload;
+  :Keep expanded IDs and active selection through edits and saves while the page is open;
 endif
 if (Copy requested?) then (yes)
   :Copy JSON with Clipboard API or textarea fallback;

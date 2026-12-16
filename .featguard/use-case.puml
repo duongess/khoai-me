@@ -13,6 +13,7 @@ rectangle "Static Portfolio" {
   usecase "Search all tree nodes" as Search
   usecase "Inspect tree node" as Inspect
   usecase "Open root-only intro" as Intro
+  usecase "Reload to root-only intro without a deep link" as FreshLoad
   usecase "Expand entire tree from root" as ExpandAll
   usecase "Switch language" as Language
   usecase "Open a deep link" as DeepLink
@@ -35,7 +36,7 @@ rectangle "Repository Delivery" {
   usecase "Save graph.json" as SaveTree
   usecase "Link graph.json" as LinkTree
   usecase "Restore linked graph.json after reload" as RestoreLink
-  usecase "Preserve expanded editor view on save" as PreserveView
+  usecase "Keep expanded editor view during edits and saves" as PreserveView
   usecase "Download graph.json fallback" as DownloadTree
   usecase "Bump package version" as Bump
   usecase "Validate portfolio data" as Validate
@@ -50,6 +51,7 @@ Visitor --> HighlightPath
 Visitor --> Search
 Visitor --> Inspect
 Visitor --> Intro
+Visitor --> FreshLoad
 Visitor --> ExpandAll
 Visitor --> Language
 Visitor --> DeepLink
@@ -65,6 +67,7 @@ Maintainer --> Expand
 Maintainer --> ExpandSubtree
 Maintainer --> HighlightPath
 Intro ..> Explore : starts at root
+FreshLoad ..> Intro : resets only on page load
 ExpandAll ..> ExpandSubtree : root case
 Expand ..> Explore : 220ms guard on every node
 ExpandSubtree ..> Explore : any node with children
@@ -103,7 +106,7 @@ SaveTree ..> Validate : validates first
 SaveTree ..> LinkTree : optional direct write
 RestoreLink ..> LinkTree : IndexedDB handle and permission
 SaveTree ..> RestoreLink : reauthorize if prompted
-PreserveView ..> SaveTree : session snapshot survives reload
+PreserveView ..> SaveTree : in-memory view survives save
 SaveTree ..> DownloadTree : unlinked or write failed
 Maintainer --> Bump
 Maintainer --> Quality
@@ -126,5 +129,13 @@ end note
 note right of PanEnvelope
   Release velocity decays by 0.88 per frame.
   Rendered camera settles inside full-tree worldBounds.
+end note
+note right of FreshLoad
+  Tab visibility changes do not reset expanded nodes.
+  A valid node deep link reveals its ancestors.
+end note
+note right of Cursor
+  Hit-test on pointer movement and after pan release.
+  Release capture on up, cancel, or window blur.
 end note
 @enduml

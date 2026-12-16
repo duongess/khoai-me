@@ -1,7 +1,8 @@
 @startuml
 title Open Node Hover Crown
 start
-:Visitor hovers over a visible tree node;
+:Visitor moves the pointer onto a visible tree node;
+:Hit-test the rendered node immediately, including after a pan release;
 :Collect standard links and configured orbit actions for this node;
 if (Development edit mode?) then (yes)
   :Place authoring actions on a separate lower diagonal arc clear of the root's top child;

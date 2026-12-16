@@ -2,7 +2,8 @@
 title Explore Root First Radial Tree
 start
 :Load rooted bilingual portfolio tree;
-:Start with empty expanded IDs and show only root with breathing glow and bobbing click cue;
+:On a fresh page load without a valid node deep link, start with empty expanded IDs and show only root with breathing glow and bobbing click cue;
+:Do not restore expanded IDs from browser storage or reset them on tab visibility changes;
 :Hide floating controls and breadcrumb;
 repeat
   :Filter visible nodes and edges from cached full-tree coordinates;
@@ -14,7 +15,11 @@ repeat
   :Render one final settled frame before pausing;
   :Draw clipped node avatars or solid hex colors with white default and no initials;
   :Use grab on empty canvas, pointer over nodes or orbit bubbles, and grabbing during pan;
+  :Hit-test rendered nodes and orbit bubbles on every pointer movement outside pan;
+  :Wake the renderer immediately when the hover target changes;
   :Visitor drags empty canvas to update a bounded target camera;
+  :On pointer up, cancel, or blur, release pointer capture and clear panning;
+  :Hit-test again immediately after pointer up;
   :Track recent pointer velocity and glide after release with 0.88 friction;
   :Ease rendered camera toward target and stop within 0.05px;
   :Visitor zooms, hovers, or selects without a cursor tooltip;

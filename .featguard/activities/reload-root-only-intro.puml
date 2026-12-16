@@ -1,0 +1,15 @@
+@startuml
+title Reload the Root-Only Intro
+start
+:Load or reload the graph page;
+:Read the node ID from the URL;
+if (Valid node deep link?) then (yes)
+  :Expand its ancestors and open its detail drawer;
+else (no)
+  :Initialize expanded IDs to an empty set;
+  :Render only the centered root and click click me cue;
+endif
+:Keep expanded IDs only in current page memory;
+:Switching tabs or windows leaves that memory unchanged;
+stop
+@enduml

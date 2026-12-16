@@ -204,6 +204,8 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
   const [orbitClosing, setOrbitClosing] = useState(false);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [hoveredBubble, setHoveredBubble] = useState(false);
+  const hoveredIdRef = useRef<string | null>(null);
+  const hoveredBubbleRef = useRef(false);
   const [isPanning, setIsPanning] = useState(false);
   const avatarCacheRef = useRef(new Map<string, HTMLImageElement>());
   const attemptedAvatarUrlsRef = useRef(new Set<string>());
@@ -349,10 +351,19 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
   }, [requestMotionFrame]);
   useEffect(() => {
     const cancelPan = () => {
+      const pointer = panPointerRef.current;
+      const container = containerRef.current;
+      if (pointer && container?.hasPointerCapture(pointer.id)) {
+        try { container.releasePointerCapture(pointer.id); } catch { /* Capture may already be gone. */ }
+      }
       panPointerRef.current = null;
       panVelocityRef.current = { x: 0, y: 0 };
       isPanningRef.current = false;
       setIsPanning(false);
+      hoveredIdRef.current = null;
+      hoveredBubbleRef.current = false;
+      setHoveredId(null);
+      setHoveredBubble(false);
     };
     window.addEventListener("blur", cancelPan);
     return () => window.removeEventListener("blur", cancelPan);
@@ -508,22 +519,47 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
       closeTimerRef.current = null;
     }, 200);
   }
-  function pointerHitsNode(clientX: number, clientY: number): boolean {
+  function hitTestPointer(clientX: number, clientY: number): CanvasNode | null {
     const graph = graphRef.current;
     const container = containerRef.current;
-    if (!graph || !container) return false;
+    if (!graph || !container) return null;
     const rect = container.getBoundingClientRect();
     const zoom = graph.zoom() ?? 1;
+    let closest: CanvasNode | null = null;
+    let closestDistance = Infinity;
     for (const node of renderedNodesRef.current.values()) {
       if (node.renderAlpha < 0.15) continue;
       const point = graph.graph2ScreenCoords(node.x, node.y);
-      if (Math.hypot(point.x - (clientX - rect.left), point.y - (clientY - rect.top)) <= (radii[node.kind] + 9) * node.renderScale * zoom) return true;
+      const distance = Math.hypot(point.x - (clientX - rect.left), point.y - (clientY - rect.top));
+      const radius = (radii[node.kind] + 9) * node.renderScale * zoom;
+      if (distance <= radius && distance < closestDistance) {
+        closest = node;
+        closestDistance = distance;
+      }
     }
-    return false;
+    return closest;
+  }
+  function updatePointerHover(clientX: number, clientY: number) {
+    const node = hitTestPointer(clientX, clientY);
+    const bubble = node?.kind === "action";
+    const id = bubble ? node.action?.parentId ?? null : node?.id ?? null;
+    if (id !== hoveredIdRef.current || bubble !== hoveredBubbleRef.current) {
+      hoveredIdRef.current = id;
+      hoveredBubbleRef.current = bubble;
+      setHoveredId(id);
+      setHoveredBubble(bubble);
+      requestMotionFrame();
+    }
+    if (bubble) { withinOrbitRef.current = true; cancelClose(); }
+    else if (node?.item) {
+      withinOrbitRef.current = true;
+      cancelClose();
+      setOrbitNodeId(actionsForNode(node.item, editMode).length ? node.id : null);
+    } else scheduleClose();
   }
   function startPan(event: React.PointerEvent<HTMLDivElement>) {
     wakeGraph();
-    if (event.button !== 0 || pointerHitsNode(event.clientX, event.clientY)) return;
+    if (event.button !== 0 || hitTestPointer(event.clientX, event.clientY)) return;
     const center = graphRef.current?.centerAt();
     const zoom = graphRef.current?.zoom();
     if (!center || !zoom) return;
@@ -536,6 +572,7 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
     event.currentTarget.setPointerCapture(event.pointerId);
   }
   function movePan(event: React.PointerEvent<HTMLDivElement>) {
+    if (!isPanningRef.current) { updatePointerHover(event.clientX, event.clientY); return; }
     const pointer = panPointerRef.current;
     const camera = targetCameraRef.current;
     if (!pointer || pointer.id !== event.pointerId || !camera) return;
@@ -555,12 +592,19 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
   }
   function endPan(event: React.PointerEvent<HTMLDivElement>, cancelled = false) {
     const pointer = panPointerRef.current;
-    if (!pointer || pointer.id !== event.pointerId) return;
+    const container = event.currentTarget;
+    const capturedId = pointer?.id ?? event.pointerId;
+    if (container.hasPointerCapture(capturedId)) {
+      try { container.releasePointerCapture(capturedId); } catch { /* Capture may already be gone. */ }
+    }
     panPointerRef.current = null;
     isPanningRef.current = false;
     setIsPanning(false);
-    if (cancelled || !pointer.moved || reducedMotionRef.current) panVelocityRef.current = { x: 0, y: 0 };
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+    if (cancelled || !pointer?.moved || reducedMotionRef.current) panVelocityRef.current = { x: 0, y: 0 };
+    if (cancelled) {
+      hoveredIdRef.current = null; hoveredBubbleRef.current = false;
+      setHoveredId(null); setHoveredBubble(false);
+    } else updatePointerHover(event.clientX, event.clientY);
     requestMotionFrame();
   }
   function handlePointerMove(event: React.MouseEvent<HTMLDivElement>) {
@@ -686,7 +730,7 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
     ctx.restore();
   }
 
-  return <div ref={containerRef} tabIndex={-1} className="radial-canvas w-screen h-screen overflow-hidden" style={{ cursor }} onMouseMove={handlePointerMove} onPointerDown={startPan} onPointerMove={movePan} onPointerUp={(event) => endPan(event)} onPointerCancel={(event) => endPan(event, true)} onWheel={() => { panVelocityRef.current = { x: 0, y: 0 }; wakeGraph(); scheduleIdlePause(140); }} onMouseLeave={() => { withinOrbitRef.current = false; setHoveredId(null); setHoveredBubble(false); scheduleClose(); }}>
+  return <div ref={containerRef} tabIndex={-1} className="radial-canvas w-screen h-screen overflow-hidden" style={{ cursor }} onMouseMove={handlePointerMove} onPointerDown={startPan} onPointerMove={movePan} onPointerUp={(event) => endPan(event)} onPointerCancel={(event) => endPan(event, true)} onWheel={() => { panVelocityRef.current = { x: 0, y: 0 }; wakeGraph(); scheduleIdlePause(140); }} onMouseLeave={() => { withinOrbitRef.current = false; hoveredIdRef.current = null; hoveredBubbleRef.current = false; setHoveredId(null); setHoveredBubble(false); scheduleClose(); requestMotionFrame(); }}>
     {size.width > 0 && <ForceGraph2D
       ref={graphRef}
       graphData={graphData}
@@ -702,7 +746,7 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
       nodeCanvasObjectMode={() => "replace"}
       nodeCanvasObject={(node, ctx) => drawNode(node as CanvasNode, ctx)}
       onRenderFramePost={(ctx) => {
-        if (!selectedId && !editMode) drawIntroCue(ctx, expandedIds.has("root"), reducedMotionRef.current ? 0 : 3 * Math.sin(animationTimeRef.current / 450));
+        if (!selectedId) drawIntroCue(ctx, expandedIds.has("root"), reducedMotionRef.current ? 0 : 3 * Math.sin(animationTimeRef.current / 450));
       }}
       nodePointerAreaPaint={(node, paintColor, ctx) => { const item = node as CanvasNode; if (item.renderAlpha < 0.15) return; ctx.fillStyle = paintColor; ctx.beginPath(); ctx.arc(item.x ?? item.fx, item.y ?? item.fy, (radii[item.kind] + 9) * item.renderScale, 0, Math.PI * 2); ctx.fill(); }}
       nodeLabel={() => ""}
@@ -717,7 +761,6 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
         panVelocityRef.current = { x: 0, y: 0 };
         requestMotionFrame();
       }}
-      onNodeHover={(raw) => { const node = raw as CanvasNode | null; setHoveredBubble(Boolean(node?.kind === "action")); setHoveredId(node?.kind === "action" ? node.action?.parentId ?? null : node?.id ?? null); if (node?.kind === "action") { withinOrbitRef.current = true; cancelClose(); } else if (node) { withinOrbitRef.current = true; cancelClose(); setOrbitNodeId(node.item && actionsForNode(node.item, editMode).length ? node.id : null); } else scheduleClose(); }}
       onNodeClick={(raw) => { const node = raw as CanvasNode; if (node.kind === "action") { if (node.action) activateAction(node.action); return; } onNode(node.id); }}
       onNodeRightClick={(raw, event) => { event.preventDefault(); const node = raw as CanvasNode; if (node.kind !== "action") onDetails(node.id); }}
       onBackgroundClick={(event) => {

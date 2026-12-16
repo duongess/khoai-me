@@ -17,21 +17,6 @@ import { TreeInspector } from "@/widgets/tree-inspector/ui/TreeInspector";
 
 const GraphCanvas = dynamic(() => import("@/widgets/knowledge-graph/ui/GraphCanvas"), { ssr: false });
 const initialTree = treeJson as PortfolioTreeNode;
-const DEV_VIEW_KEY = "khoai-me-dev-view";
-
-interface DevViewSnapshot { expandedIds: string[]; selectedId: string | null; editorSelectedId: string | null }
-
-function readDevView(): DevViewSnapshot | null {
-  try {
-    const value = JSON.parse(sessionStorage.getItem(DEV_VIEW_KEY) ?? "null") as Partial<DevViewSnapshot> | null;
-    if (!value || !Array.isArray(value.expandedIds)) return null;
-    return {
-      expandedIds: value.expandedIds.filter((id): id is string => typeof id === "string"),
-      selectedId: typeof value.selectedId === "string" ? value.selectedId : null,
-      editorSelectedId: typeof value.editorSelectedId === "string" ? value.editorSelectedId : null,
-    };
-  } catch { return null; }
-}
 
 function descendantsOf(node: PortfolioTreeNode): string[] {
   return (node.children ?? []).flatMap((child) => [child.id, ...descendantsOf(child)]);
@@ -103,12 +88,6 @@ export default function Home() {
     setSelectedId((current) => current && !byId.has(current) ? null : current);
     setEditorSelectedId((current) => current && !byId.has(current) ? null : current);
   }, [byId]);
-  useEffect(() => {
-    if (process.env.NODE_ENV !== "development" || !hydrated) return;
-    try { sessionStorage.setItem(DEV_VIEW_KEY, JSON.stringify({ expandedIds: [...expandedIds], selectedId, editorSelectedId })); }
-    catch { /* The editor still works when session storage is unavailable. */ }
-  }, [expandedIds, selectedId, editorSelectedId, hydrated]);
-
   function changeEditMode(active: boolean) {
     if (process.env.NODE_ENV !== "development") return;
     clearClickTimers();
@@ -248,16 +227,14 @@ export default function Home() {
       const state = readUrlState();
       const currentTree = treeRef.current;
       const ids = new Set(flattenTree(currentTree).map((node) => node.id));
-      const saved = initial && process.env.NODE_ENV === "development" ? readDevView() : null;
-      const id = state.nodeId && ids.has(state.nodeId) ? state.nodeId : saved?.selectedId && ids.has(saved.selectedId) ? saved.selectedId : null;
-      const editorId = initial && new URLSearchParams(window.location.search).get("edit") === "1" && saved?.editorSelectedId && ids.has(saved.editorSelectedId) ? saved.editorSelectedId : null;
-      const ancestorIds = [...(id ? getAncestorPath(currentTree, id).slice(0, -1) : []), ...(editorId ? getAncestorPath(currentTree, editorId).slice(0, -1) : [])].map((node) => node.id);
+      const id = state.nodeId && ids.has(state.nodeId) ? state.nodeId : null;
+      const ancestorIds = id ? getAncestorPath(currentTree, id).slice(0, -1).map((node) => node.id) : [];
       setLanguage(state.language);
       setSelectedId(id);
-      setEditorSelectedId(editorId);
-      setExpandedIds(new Set([...(saved?.expandedIds.filter((nodeId) => ids.has(nodeId)) ?? []), ...ancestorIds]));
+      setEditorSelectedId(null);
+      setExpandedIds((current) => initial ? new Set(ancestorIds) : new Set([...current, ...ancestorIds]));
       setActiveBranchId(null);
-      if (id || editorId) requestFocus(id ?? editorId!);
+      if (id) requestFocus(id);
     };
     syncFromUrl(true);
     setHydrated(true);

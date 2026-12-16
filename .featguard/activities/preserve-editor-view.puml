@@ -1,0 +1,17 @@
+@startuml
+title Preserve Development Editor View
+start
+:Expand branches and select a node in Edit Mode;
+:Store expanded IDs and active selection in tab-scoped session storage;
+:Edit fields or save graph.json without clearing view state;
+if (Development reload occurs?) then (yes)
+  :Read saved expanded IDs and selection;
+  :Discard IDs absent from the current tree;
+  :Restore valid branches and selected editor node;
+endif
+if (Node deleted?) then (yes)
+  :Prune deleted node and descendant IDs only;
+  :Select the surviving parent;
+endif
+stop
+@enduml

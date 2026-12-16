@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { PortfolioOrbitAction, PortfolioTreeLink, PortfolioTreeNode, PortfolioTreeNodeKind } from "@/entities/graph/model/types";
 import type { Language } from "@/entities/profile/model/types";
 import { TreeInspector } from "@/widgets/tree-inspector/ui/TreeInspector";
 import { validateTreeForSave, type TreeValidationIssue } from "../lib/treeEdits";
+import { clearStoredGraphHandle, readStoredGraphHandle, storeGraphHandle } from "../lib/fileHandleStore";
 import "./tree-editor.css";
 
 export interface TreeEditorProps {
@@ -28,10 +29,14 @@ export interface TreeEditorProps {
 type PickerWindow = Window & {
   showOpenFilePicker?: (options: { types: { description: string; accept: Record<string, string[]> }[] }) => Promise<FileSystemFileHandle[]>;
 };
+type WritableHandle = FileSystemFileHandle & {
+  queryPermission?: (options: { mode: "readwrite" }) => Promise<PermissionState>;
+  requestPermission?: (options: { mode: "readwrite" }) => Promise<PermissionState>;
+};
 
 const labels = {
-  vi: { toggle: "Chế độ sửa (E)", link: "Liên kết graph.json", save: "Lưu (Ctrl+S)", download: "Tải graph.json", copy: "Sao chép JSON", linked: "Đã liên kết", select: "Chọn một nút trên đồ thị để sửa.", id: "Mã nút", kind: "Loại", label: "Nhãn", close: "Đóng trình sửa", vi: "Tiếng Việt", en: "Tiếng Anh", summary: "Tóm tắt", content: "Nội dung", tags: "Thẻ (ngăn bằng dấu phẩy)", links: "Liên kết", url: "URL", addLink: "+ Thêm liên kết", removeLink: "Xóa liên kết", avatar: "Ảnh đại diện (URL)", actions: "Bong bóng thao tác", actionId: "Mã thao tác", actionIcon: "Biểu tượng", actionType: "Kiểu thao tác", actionInspect: "Chi tiết", actionLink: "Liên kết", addAction: "+ Thêm thao tác", removeAction: "Xóa thao tác", add: "+ Thêm nút con", delete: "Xóa nút", confirm: "Xóa nút này và tất cả nút con?", copied: "Đã sao chép JSON.", copyFailed: "Không thể sao chép JSON trong trình duyệt này.", saved: "Đã lưu graph.json.", downloaded: "Đã tải graph.json. Chép tệp vào src/data/graph.json để áp dụng thay đổi.", writeFailed: "Không thể ghi trực tiếp; đã tải tệp thay thế.", pickerMissing: "Bộ chọn tệp cần http://localhost:3000 hoặc HTTPS và trình duyệt hỗ trợ. Lưu (Ctrl+S) sẽ tải graph.json thay thế.", invalidId: "Mã nút chỉ gồm chữ thường, số và dấu gạch ngang.", invalidFile: "Hãy chọn tệp có tên graph.json.", duplicateId: "Mã nút đã tồn tại" },
-  en: { toggle: "Edit Mode (E)", link: "Link graph.json", save: "Save (Ctrl+S)", download: "Download graph.json", copy: "Copy JSON", linked: "Linked", select: "Select a graph node to edit it.", id: "Node ID", kind: "Kind", label: "Label", close: "Close editor", vi: "Vietnamese", en: "English", summary: "Summary", content: "Content", tags: "Tags (comma-separated)", links: "Links", url: "URL", addLink: "+ Add Link", removeLink: "Remove Link", avatar: "Avatar URL", actions: "Orbit actions", actionId: "Action ID", actionIcon: "Icon", actionType: "Action type", actionInspect: "Inspect", actionLink: "Link", addAction: "+ Add action", removeAction: "Remove action", add: "+ Add Child Node", delete: "Delete Node", confirm: "Delete this node and all its children?", copied: "JSON copied.", copyFailed: "This browser could not copy the JSON.", saved: "graph.json saved.", downloaded: "graph.json downloaded. Move it to src/data/graph.json to apply your changes.", writeFailed: "Direct write failed; downloaded the file instead.", pickerMissing: "File picking requires http://localhost:3000 or HTTPS and a supported browser. Save (Ctrl+S) downloads graph.json instead.", invalidId: "Use lowercase letters, numbers, and hyphens for IDs.", invalidFile: "Choose a file named graph.json.", duplicateId: "Node ID already exists" },
+  vi: { toggle: "Chế độ sửa (E)", link: "Liên kết graph.json", save: "Lưu (Ctrl+S)", download: "Tải graph.json", copy: "Sao chép JSON", linked: "Đã liên kết", linkedReady: "Đã nhớ graph.json — cấp quyền khi lưu", permissionDenied: "Quyền ghi đã bị từ chối. Liên kết lại graph.json để ghi trực tiếp.", handleNotStored: "Không thể nhớ liên kết sau khi tải lại trang.", select: "Chọn một nút trên đồ thị để sửa.", id: "Mã nút", kind: "Loại", label: "Nhãn", close: "Đóng trình sửa", vi: "Tiếng Việt", en: "Tiếng Anh", summary: "Tóm tắt", content: "Nội dung", tags: "Thẻ (ngăn bằng dấu phẩy)", links: "Liên kết", url: "URL", addLink: "+ Thêm liên kết", removeLink: "Xóa liên kết", avatar: "Ảnh đại diện (URL)", actions: "Bong bóng thao tác", actionId: "Mã thao tác", actionIcon: "Biểu tượng", actionType: "Kiểu thao tác", actionInspect: "Chi tiết", actionLink: "Liên kết", addAction: "+ Thêm thao tác", removeAction: "Xóa thao tác", add: "+ Thêm nút con", delete: "Xóa nút", confirm: "Xóa nút này và tất cả nút con?", copied: "Đã sao chép JSON.", copyFailed: "Không thể sao chép JSON trong trình duyệt này.", saved: "Đã lưu graph.json.", downloaded: "Đã tải graph.json. Chép tệp vào src/data/graph.json để áp dụng thay đổi.", writeFailed: "Không thể ghi trực tiếp; đã tải tệp thay thế.", pickerMissing: "Bộ chọn tệp cần http://localhost:3000 hoặc HTTPS và trình duyệt hỗ trợ. Lưu (Ctrl+S) sẽ tải graph.json thay thế.", invalidId: "Mã nút chỉ gồm chữ thường, số và dấu gạch ngang.", invalidFile: "Hãy chọn tệp có tên graph.json.", duplicateId: "Mã nút đã tồn tại" },
+  en: { toggle: "Edit Mode (E)", link: "Link graph.json", save: "Save (Ctrl+S)", download: "Download graph.json", copy: "Copy JSON", linked: "Linked", linkedReady: "graph.json remembered — grant access on Save", permissionDenied: "Write permission was denied. Link graph.json again to save directly.", handleNotStored: "The link could not be remembered across reloads.", select: "Select a graph node to edit it.", id: "Node ID", kind: "Kind", label: "Label", close: "Close editor", vi: "Vietnamese", en: "English", summary: "Summary", content: "Content", tags: "Tags (comma-separated)", links: "Links", url: "URL", addLink: "+ Add Link", removeLink: "Remove Link", avatar: "Avatar URL", actions: "Orbit actions", actionId: "Action ID", actionIcon: "Icon", actionType: "Action type", actionInspect: "Inspect", actionLink: "Link", addAction: "+ Add action", removeAction: "Remove action", add: "+ Add Child Node", delete: "Delete Node", confirm: "Delete this node and all its children?", copied: "JSON copied.", copyFailed: "This browser could not copy the JSON.", saved: "graph.json saved.", downloaded: "graph.json downloaded. Move it to src/data/graph.json to apply your changes.", writeFailed: "Direct write failed; downloaded the file instead.", pickerMissing: "File picking requires http://localhost:3000 or HTTPS and a supported browser. Save (Ctrl+S) downloads graph.json instead.", invalidId: "Use lowercase letters, numbers, and hyphens for IDs.", invalidFile: "Choose a file named graph.json.", duplicateId: "Node ID already exists" },
 };
 
 const authoringLabels = {
@@ -91,12 +96,34 @@ function TagField({ node, label, onChange }: { node: PortfolioTreeNode; label: s
 
 export default function TreeEditor({ tree, node, path, pendingDeleteNode, language, editMode, onMode, onClose, onSelect, onPatch, onRename, onAddChild, onRequestDelete, onConfirmDelete, onCancelDelete }: TreeEditorProps) {
   const [handle, setHandle] = useState<FileSystemFileHandle | null>(null);
+  const [permission, setPermission] = useState<PermissionState | null>(null);
   const [status, setStatus] = useState("");
   const [draftId, setDraftId] = useState(node?.id ?? "");
+  const restorePromiseRef = useRef<Promise<FileSystemFileHandle | null>>(Promise.resolve(null));
+  const languageRef = useRef(language);
+  languageRef.current = language;
   const c = labels[language];
   const a = authoringLabels[language];
 
   useEffect(() => setDraftId(node?.id ?? ""), [node?.id]);
+  useEffect(() => {
+    let mounted = true;
+    restorePromiseRef.current = (async () => {
+      try {
+        const stored = await readStoredGraphHandle();
+        if (!stored) return null;
+        const state = await (stored as WritableHandle).queryPermission?.({ mode: "readwrite" }) ?? "prompt";
+        if (state === "denied") {
+          if (mounted) setStatus(labels[languageRef.current].permissionDenied);
+          await clearStoredGraphHandle();
+          return null;
+        }
+        if (mounted) { setHandle(stored); setPermission(state); }
+        return stored;
+      } catch { return null; }
+    })();
+    return () => { mounted = false; };
+  }, []);
 
   function validJson(): string | null {
     const validation = validateTreeForSave(tree);
@@ -105,12 +132,31 @@ export default function TreeEditor({ tree, node, path, pendingDeleteNode, langua
   }
 
   async function linkFile() {
+    if (handle && permission === "prompt") {
+      try {
+        const state = await (handle as WritableHandle).requestPermission?.({ mode: "readwrite" }) ?? "denied";
+        setPermission(state);
+        if (state === "granted") setStatus(`${c.linked}: ${handle.name}`);
+        else {
+          setHandle(null);
+          setStatus(c.permissionDenied);
+          try { await clearStoredGraphHandle(); } catch { /* The explicit picker remains available. */ }
+        }
+      } catch (error) { setStatus(errorText(error)); }
+      return;
+    }
     const picker = (window as PickerWindow).showOpenFilePicker;
     if (!picker) { setStatus(c.pickerMissing); return; }
     try {
       const [chosen] = await picker.call(window, { types: [{ description: "JSON", accept: { "application/json": [".json"] } }] });
       if (chosen?.name !== "graph.json") { setStatus(c.invalidFile); return; }
-      setHandle(chosen); setStatus(`${c.linked}: ${chosen.name}`);
+      setHandle(chosen);
+      const state = await (chosen as WritableHandle).queryPermission?.({ mode: "readwrite" }) ?? "granted";
+      if (state === "denied") { setHandle(null); setStatus(c.permissionDenied); return; }
+      setPermission(state);
+      setStatus(`${c.linked}: ${chosen.name}`);
+      try { await storeGraphHandle(chosen); }
+      catch { setStatus(`${c.linked}: ${chosen.name}. ${c.handleNotStored}`); }
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") return;
       setStatus(`${c.pickerMissing} ${errorText(error)}`);
@@ -120,9 +166,21 @@ export default function TreeEditor({ tree, node, path, pendingDeleteNode, langua
   async function save() {
     const json = validJson();
     if (json === null) return;
-    if (!handle) { download(json); return; }
+    const linked = handle ?? await restorePromiseRef.current;
+    if (!linked) { download(json); return; }
     try {
-      const writable = await handle.createWritable();
+      const writableHandle = linked as WritableHandle;
+      let state = handle === linked && permission === "prompt" ? "prompt" : (await writableHandle.queryPermission?.({ mode: "readwrite" }) ?? "granted");
+      if (state === "prompt") state = await writableHandle.requestPermission?.({ mode: "readwrite" }) ?? "denied";
+      setPermission(state);
+      if (state === "denied") {
+        setHandle(null);
+        try { await clearStoredGraphHandle(); } catch { /* Saving can still download. */ }
+        downloadJson(json);
+        setStatus(`${c.permissionDenied} ${c.downloaded}`);
+        return;
+      }
+      const writable = await linked.createWritable();
       await writable.write(json);
       await writable.close();
       setStatus(c.saved);
@@ -159,8 +217,15 @@ export default function TreeEditor({ tree, node, path, pendingDeleteNode, langua
         event.preventDefault();
         const focused = document.activeElement;
         if (focused instanceof HTMLElement && focused.closest(".tree-editor-fields")) {
-          focused.blur();
-          window.setTimeout(() => document.querySelector<HTMLButtonElement>("[data-tree-editor-save]")?.click(), 0);
+          const reauthorize = handle && permission === "prompt" ? (handle as WritableHandle).requestPermission?.({ mode: "readwrite" }) : null;
+          if (reauthorize) void reauthorize.then(setPermission).catch(() => setPermission("denied")).finally(() => {
+            focused.blur();
+            window.setTimeout(() => document.querySelector<HTMLButtonElement>("[data-tree-editor-save]")?.click(), 0);
+          });
+          else {
+            focused.blur();
+            window.setTimeout(() => document.querySelector<HTMLButtonElement>("[data-tree-editor-save]")?.click(), 0);
+          }
         } else void save();
         return;
       }
@@ -211,7 +276,7 @@ export default function TreeEditor({ tree, node, path, pendingDeleteNode, langua
       <button onClick={() => download()}>{c.download}</button>
       <button onClick={() => void copyJson()}>{c.copy}</button>
       <button onClick={() => onMode(false)}>{a.exit}</button>
-      {handle && <small className="tree-editor-handle">{c.linked}: {handle.name}</small>}
+      {handle && <small className="tree-editor-handle">{permission === "prompt" ? c.linkedReady : `${c.linked}: ${handle.name}`}</small>}
       {status && <span className="tree-editor-status" role="status">{status}</span>}
     </div>}
     {editMode && node && <TreeInspector node={node} path={path} language={language} onClose={onClose} onSelect={onSelect} onColorChange={(color) => onPatch(node.id, { color })} editContent={<div className="tree-editor-fields" key={node.id}>

@@ -3,6 +3,17 @@ title Edit Portfolio Tree Locally
 start
 :Run the site in development and enable Edit Mode;
 :Show authoring controls without a manual Recalculate Layout button;
+:Restore the graph.json handle from development-only IndexedDB;
+if (Stored handle permission granted?) then (yes)
+  :Show linked file status without a picker;
+else (no)
+  if (Permission prompt?) then (yes)
+    :Show linked-ready status and defer reauthorization until Save or Link;
+  else (no)
+    :Clear denied handle and allow picker or download fallback;
+  endif
+endif
+:Restore valid expanded IDs and editor selection from tab-scoped session state;
 :Use the shared 220 millisecond click guard for every node including leaves;
 :Single click a collapsed node to show direct children without opening the editor;
 :Double click any node with children to reveal its full subtree without opening the editor;
@@ -13,6 +24,7 @@ repeat
   :Edit bilingual fields, tags, links, avatars, orbit actions, or CSS hex fallback color;
   :Use synchronized native color picker and hex text field or reset to white;
   :Update the in-memory tree and recompute full-tree coordinates from bilingual-max label boxes;
+  :Keep expanded branches and active selection, pruning only deleted IDs;
   if (Add child or confirm deletion?) then (yes)
     :Change the in-memory tree, recompute the full layout once, and filter visible nodes;
   endif
@@ -22,13 +34,17 @@ repeat while (Continue editing?) is (yes)
 :Serialize two-space JSON with a trailing newline;
 if (Save requested?) then (yes)
   if (Linked graph.json handle available?) then (yes)
+    if (Write permission is prompt?) then (yes)
+      :Request permission without reopening the picker;
+    endif
     :Attempt direct write through File System Access API;
-    if (Write fails?) then (yes)
+    if (Permission denied or write fails?) then (yes)
       :Download graph.json fallback;
     endif
   else (no)
     :Download graph.json fallback;
   endif
+  :Keep expanded IDs and active selection through save or reload;
 endif
 if (Copy requested?) then (yes)
   :Copy JSON with Clipboard API or textarea fallback;

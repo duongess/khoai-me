@@ -10,7 +10,8 @@ rectangle "Static portfolio" {
   usecase "Expand entire subtree on double click" as ExpandSubtree
   usecase "Toggle root-to-leaf highlight on leaf double click" as HighlightPath
   usecase "Precompute full-tree coordinates for both languages" as Layout
-  usecase "Pan within dynamic tree envelope" as WorldPan
+  usecase "Pan with bounded inertial glide" as WorldPan
+  usecase "Use grab, pointer, and grabbing cursors" as Cursor
   usecase "Show node avatar or solid color fallback" as Avatar
   usecase "Expand entire tree by double-clicking root" as ExpandAll
   usecase "Inspect node in detail sidebar" as Inspect
@@ -30,6 +31,8 @@ rectangle "Development authoring" {
   usecase "Add child from sidebar or orbit" as Add
   usecase "Confirm subtree deletion" as Delete
   usecase "Link graph.json" as Link
+  usecase "Restore linked graph.json after reload" as RestoreLink
+  usecase "Preserve expanded editor view on save" as PreserveView
   usecase "Save or copy JSON" as Save
   usecase "Download graph.json fallback" as Download
 }
@@ -40,6 +43,7 @@ Visitor --> ExpandSubtree
 Visitor --> HighlightPath
 Visitor --> Layout
 Visitor --> WorldPan
+Visitor --> Cursor
 Visitor --> Avatar
 Visitor --> ExpandAll
 Visitor --> Inspect
@@ -60,6 +64,8 @@ Maintainer --> EditColor
 Maintainer --> Add
 Maintainer --> Delete
 Maintainer --> Link
+Maintainer --> RestoreLink
+Maintainer --> PreserveView
 Maintainer --> Save
 Maintainer --> Download
 Intro ..> Explore : starts at root
@@ -72,6 +78,8 @@ HighlightPath ..> Explore : leaf double click; no sidebar
 ExpandAll ..> ExpandSubtree : root case
 Layout ..> Explore : cache on tree change; filter visible nodes on clicks
 WorldPan ..> Layout : envelope plus 480px margin; 2200x1400 minimum
+Cursor ..> WorldPan : grabbing during drag
+Cursor ..> Orbit : pointer over nodes and actions
 LayoutMotion ..> Expand : rendering only
 OrbitMotion ..> Orbit : top-centered stagger
 DrawerMotion ..> Inspect : accessible transition
@@ -83,6 +91,9 @@ EditColor ..> Edit : uses shared sidebar
 Add ..> EditMode : requires
 Delete ..> EditMode : requires
 Save ..> Link : file write requires
+RestoreLink ..> Link : IndexedDB handle and permission
+Save ..> RestoreLink : direct write after reauthorization
+PreserveView ..> Save : session snapshot survives reload
 Save ..> Download : when unlinked or direct write fails
 note right of OrbitMotion
   Edges remain subtle slate except the selected
@@ -91,5 +102,10 @@ end note
 note right of HighlightPath
   A second double click toggles the path off.
   Background click or Escape with no drawer clears it.
+end note
+note right of WorldPan
+  The camera eases toward a bounded target.
+  Drag velocity decays by 0.88 per frame after release.
+  The loop stops when motion settles.
 end note
 @enduml

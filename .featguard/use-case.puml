@@ -18,7 +18,8 @@ rectangle "Static Portfolio" {
   usecase "Open a deep link" as DeepLink
   usecase "Open link or action in hover crown" as Orbit
   usecase "Fit widest bilingual label boxes" as FitBoxes
-  usecase "Pan within dynamic tree envelope" as PanEnvelope
+  usecase "Pan with bounded inertial glide" as PanEnvelope
+  usecase "Use grab, pointer, and grabbing cursors" as Cursor
   usecase "Cache full-tree coordinates" as Precompute
   usecase "Show solid node color fallback" as ColorFallback
   usecase "Watch intro and branch motion" as GraphMotion
@@ -33,6 +34,8 @@ rectangle "Repository Delivery" {
   usecase "Confirm subtree deletion" as ConfirmDelete
   usecase "Save graph.json" as SaveTree
   usecase "Link graph.json" as LinkTree
+  usecase "Restore linked graph.json after reload" as RestoreLink
+  usecase "Preserve expanded editor view on save" as PreserveView
   usecase "Download graph.json fallback" as DownloadTree
   usecase "Bump package version" as Bump
   usecase "Validate portfolio data" as Validate
@@ -53,6 +56,7 @@ Visitor --> DeepLink
 Visitor --> Orbit
 Visitor --> FitBoxes
 Visitor --> PanEnvelope
+Visitor --> Cursor
 Visitor --> ColorFallback
 Visitor --> GraphMotion
 Visitor --> OrbitMotion
@@ -75,12 +79,16 @@ Maintainer --> EditColor
 Maintainer --> ConfirmDelete
 Maintainer --> SaveTree
 Maintainer --> LinkTree
+Maintainer --> RestoreLink
+Maintainer --> PreserveView
 Maintainer --> DownloadTree
 EditTree ..> TreeData : updates in memory
 LinkAvatars ..> EditTree : uses shared editor
 EditColor ..> EditTree : uses shared sidebar
 FitBoxes ..> Explore : bilingual max clearance
-PanEnvelope ..> Explore : full-tree bounds plus comfort margin
+PanEnvelope ..> Explore : bounded target and damped momentum
+Cursor ..> PanEnvelope : grabbing during drag
+Cursor ..> Orbit : pointer over targets
 PanEnvelope ..> Precompute : uses cached worldBounds
 Precompute ..> Explore : cache on tree change
 EditTree ..> Precompute : edits refresh cache
@@ -93,6 +101,9 @@ ConfirmDelete ..> EditTree : removes non-root subtree
 SaveTree ..> EditTree : follows
 SaveTree ..> Validate : validates first
 SaveTree ..> LinkTree : optional direct write
+RestoreLink ..> LinkTree : IndexedDB handle and permission
+SaveTree ..> RestoreLink : reauthorize if prompted
+PreserveView ..> SaveTree : session snapshot survives reload
 SaveTree ..> DownloadTree : unlinked or write failed
 Maintainer --> Bump
 Maintainer --> Quality
@@ -111,5 +122,9 @@ end note
 note right of PanEnvelope
   Circle and bilingual-max label envelope plus 480px margin.
   Minimum span is 2200 by 1400 centered on the root.
+end note
+note right of PanEnvelope
+  Release velocity decays by 0.88 per frame.
+  Rendered camera settles inside full-tree worldBounds.
 end note
 @enduml

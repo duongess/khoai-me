@@ -17,6 +17,21 @@ import { TreeInspector } from "@/widgets/tree-inspector/ui/TreeInspector";
 
 const GraphCanvas = dynamic(() => import("@/widgets/knowledge-graph/ui/GraphCanvas"), { ssr: false });
 const initialTree = treeJson as PortfolioTreeNode;
+const DEV_VIEW_KEY = "khoai-me-dev-view";
+
+interface DevViewSnapshot { expandedIds: string[]; selectedId: string | null; editorSelectedId: string | null }
+
+function readDevView(): DevViewSnapshot | null {
+  try {
+    const value = JSON.parse(sessionStorage.getItem(DEV_VIEW_KEY) ?? "null") as Partial<DevViewSnapshot> | null;
+    if (!value || !Array.isArray(value.expandedIds)) return null;
+    return {
+      expandedIds: value.expandedIds.filter((id): id is string => typeof id === "string"),
+      selectedId: typeof value.selectedId === "string" ? value.selectedId : null,
+      editorSelectedId: typeof value.editorSelectedId === "string" ? value.editorSelectedId : null,
+    };
+  } catch { return null; }
+}
 
 function descendantsOf(node: PortfolioTreeNode): string[] {
   return (node.children ?? []).flatMap((child) => [child.id, ...descendantsOf(child)]);
@@ -80,6 +95,19 @@ export default function Home() {
   useEffect(() => {
     if (highlightedLeafId && (byId.get(highlightedLeafId)?.children?.length || !byId.has(highlightedLeafId))) setHighlightedLeafId(null);
   }, [byId, highlightedLeafId]);
+  useEffect(() => {
+    setExpandedIds((current) => {
+      const valid = [...current].filter((id) => byId.has(id));
+      return valid.length === current.size ? current : new Set(valid);
+    });
+    setSelectedId((current) => current && !byId.has(current) ? null : current);
+    setEditorSelectedId((current) => current && !byId.has(current) ? null : current);
+  }, [byId]);
+  useEffect(() => {
+    if (process.env.NODE_ENV !== "development" || !hydrated) return;
+    try { sessionStorage.setItem(DEV_VIEW_KEY, JSON.stringify({ expandedIds: [...expandedIds], selectedId, editorSelectedId })); }
+    catch { /* The editor still works when session storage is unavailable. */ }
+  }, [expandedIds, selectedId, editorSelectedId, hydrated]);
 
   function changeEditMode(active: boolean) {
     if (process.env.NODE_ENV !== "development") return;
@@ -215,21 +243,27 @@ export default function Home() {
   }
 
   useEffect(() => {
-    const syncFromUrl = () => {
+    const syncFromUrl = (initial: boolean) => {
       clearClickTimers();
       const state = readUrlState();
       const currentTree = treeRef.current;
-      const id = state.nodeId && flattenTree(currentTree).some((node) => node.id === state.nodeId) ? state.nodeId : null;
+      const ids = new Set(flattenTree(currentTree).map((node) => node.id));
+      const saved = initial && process.env.NODE_ENV === "development" ? readDevView() : null;
+      const id = state.nodeId && ids.has(state.nodeId) ? state.nodeId : saved?.selectedId && ids.has(saved.selectedId) ? saved.selectedId : null;
+      const editorId = initial && new URLSearchParams(window.location.search).get("edit") === "1" && saved?.editorSelectedId && ids.has(saved.editorSelectedId) ? saved.editorSelectedId : null;
+      const ancestorIds = [...(id ? getAncestorPath(currentTree, id).slice(0, -1) : []), ...(editorId ? getAncestorPath(currentTree, editorId).slice(0, -1) : [])].map((node) => node.id);
       setLanguage(state.language);
       setSelectedId(id);
-      setExpandedIds(new Set(id ? getAncestorPath(currentTree, id).slice(0, -1).map((node) => node.id) : []));
+      setEditorSelectedId(editorId);
+      setExpandedIds(new Set([...(saved?.expandedIds.filter((nodeId) => ids.has(nodeId)) ?? []), ...ancestorIds]));
       setActiveBranchId(null);
-      if (id) requestFocus(id);
+      if (id || editorId) requestFocus(id ?? editorId!);
     };
-    syncFromUrl();
+    syncFromUrl(true);
     setHydrated(true);
-    window.addEventListener("popstate", syncFromUrl);
-    return () => window.removeEventListener("popstate", syncFromUrl);
+    const onPopState = () => syncFromUrl(false);
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
   }, [clearClickTimers]);
 
   useEffect(() => { if (hydrated) writeUrlState({ nodeId: selectedId, language }); }, [selectedId, language, hydrated]);

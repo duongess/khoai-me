@@ -45,6 +45,8 @@ interface NodeMotion {
   start: number; duration: number;
 }
 interface RingMotion { node: CanvasNode; from: number; to: number; start: number }
+interface Camera { x: number; y: number; zoom: number }
+interface PanPointer { id: number; x: number; y: number; time: number; moved: boolean }
 
 interface Props {
   layout: RadialLayout;
@@ -174,9 +176,17 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
   const graphRef = useRef<ForceGraphMethods | undefined>(undefined);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const orbitExitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const cameraClampFrameRef = useRef<number | null>(null);
   const correctingCameraRef = useRef(false);
   const motionFrameRef = useRef<number | null>(null);
+  const targetCameraRef = useRef<Camera | null>(null);
+  const renderCameraRef = useRef<Camera | null>(null);
+  const lastAppliedCameraRef = useRef<Camera | null>(null);
+  const panPointerRef = useRef<PanPointer | null>(null);
+  const panVelocityRef = useRef({ x: 0, y: 0 });
+  const lastFrameTimeRef = useRef<number | null>(null);
+  const worldBoundsRef = useRef(layout.worldBounds);
+  const viewportSizeRef = useRef({ width: 0, height: 0 });
+  const isPanningRef = useRef(false);
   const movingPointerTargetRef = useRef<{ id: string; x: number; y: number; time: number } | null>(null);
   const idlePauseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const libraryRunningRef = useRef(true);
@@ -193,8 +203,13 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
   const [orbitNodeId, setOrbitNodeId] = useState<string | null>(null);
   const [orbitClosing, setOrbitClosing] = useState(false);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [hoveredBubble, setHoveredBubble] = useState(false);
+  const [isPanning, setIsPanning] = useState(false);
   const avatarCacheRef = useRef(new Map<string, HTMLImageElement>());
   const attemptedAvatarUrlsRef = useRef(new Set<string>());
+  worldBoundsRef.current = layout.worldBounds;
+  viewportSizeRef.current = size;
+  const cursor = isPanning ? "grabbing" : hoveredId !== null || hoveredBubble ? "pointer" : "grab";
 
   const wakeGraph = useCallback(() => {
     if (idlePauseTimerRef.current) clearTimeout(idlePauseTimerRef.current);
@@ -209,7 +224,7 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
     if (idlePauseTimerRef.current) clearTimeout(idlePauseTimerRef.current);
     idlePauseTimerRef.current = setTimeout(() => {
       idlePauseTimerRef.current = null;
-      if (motionFrameRef.current !== null || (!introExpandedRef.current && !reducedMotionRef.current)) return;
+      if (motionFrameRef.current !== null || isPanningRef.current || (!introExpandedRef.current && !reducedMotionRef.current)) return;
       graphRef.current?.pauseAnimation();
       libraryRunningRef.current = false;
     }, delay);
@@ -218,6 +233,48 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
   const animateFrame = useCallback((now: number) => {
     motionFrameRef.current = null;
     animationTimeRef.current = now;
+    const frameSteps = Math.min(2, Math.max(0.5, (now - (lastFrameTimeRef.current ?? now - 16.67)) / 16.67));
+    lastFrameTimeRef.current = now;
+    let cameraActive = false;
+    const targetCamera = targetCameraRef.current;
+    const renderCamera = renderCameraRef.current;
+    if (targetCamera && renderCamera) {
+      const velocity = panVelocityRef.current;
+      if (!isPanningRef.current && Math.hypot(velocity.x, velocity.y) >= 0.15) {
+        const { width, height } = viewportSizeRef.current;
+        const next = clampCamera(targetCamera.x - velocity.x * frameSteps / targetCamera.zoom,
+          targetCamera.y - velocity.y * frameSteps / targetCamera.zoom, targetCamera.zoom, width, height, worldBoundsRef.current);
+        if (Math.abs(next.x - targetCamera.x) < 0.001) velocity.x = 0;
+        if (Math.abs(next.y - targetCamera.y) < 0.001) velocity.y = 0;
+        targetCamera.x = next.x; targetCamera.y = next.y;
+        const friction = Math.pow(0.88, frameSteps);
+        velocity.x *= friction; velocity.y *= friction;
+        if (Math.hypot(velocity.x, velocity.y) < 0.15) velocity.x = velocity.y = 0;
+      }
+      const easing = reducedMotionRef.current ? 1 : 1 - Math.pow(0.72, frameSteps);
+      renderCamera.x = interpolate(renderCamera.x, targetCamera.x, easing);
+      renderCamera.y = interpolate(renderCamera.y, targetCamera.y, easing);
+      renderCamera.zoom = interpolate(renderCamera.zoom, targetCamera.zoom, easing);
+      const viewport = viewportSizeRef.current;
+      const minimumZoom = minimumWorldZoom(viewport.width, viewport.height, worldBoundsRef.current);
+      renderCamera.zoom = Math.max(minimumZoom, Math.min(Math.max(2.5, minimumZoom), renderCamera.zoom));
+      const boundedRender = clampCamera(renderCamera.x, renderCamera.y, renderCamera.zoom,
+        viewport.width, viewport.height, worldBoundsRef.current);
+      renderCamera.x = boundedRender.x; renderCamera.y = boundedRender.y;
+      const distance = Math.hypot(renderCamera.x - targetCamera.x, renderCamera.y - targetCamera.y);
+      const zoomDistance = Math.abs(renderCamera.zoom - targetCamera.zoom);
+      if (distance < 0.05 && zoomDistance < 0.0001) Object.assign(renderCamera, targetCamera);
+      cameraActive = distance >= 0.05 || zoomDistance >= 0.0001 || Math.hypot(velocity.x, velocity.y) >= 0.15;
+      const graph = graphRef.current;
+      const applied = lastAppliedCameraRef.current;
+      if (graph && (!applied || Math.abs(applied.x - renderCamera.x) > 0.001 || Math.abs(applied.y - renderCamera.y) > 0.001 || Math.abs(applied.zoom - renderCamera.zoom) > 0.00001)) {
+        correctingCameraRef.current = true;
+        try { graph.zoom(renderCamera.zoom, 0); graph.centerAt(renderCamera.x, renderCamera.y, 0); }
+        finally { correctingCameraRef.current = false; }
+        lastAppliedCameraRef.current = { ...renderCamera };
+      }
+      if (cameraActive) cameraMotionEndRef.current = now + 70;
+    }
     let completedNode = false;
     for (const [id, motion] of nodeMotionsRef.current) {
       const progress = Math.max(0, Math.min(1, (now - motion.start) / motion.duration));
@@ -243,7 +300,7 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
     }
     ringMotionsRef.current = activeRings;
     const introActive = !introExpandedRef.current && !reducedMotionRef.current;
-    if (introActive || completedNode || nodeMotionsRef.current.size || activeRings.length || now < cameraMotionEndRef.current) {
+    if (introActive || completedNode || nodeMotionsRef.current.size || activeRings.length || cameraActive || now < cameraMotionEndRef.current) {
       motionFrameRef.current = requestAnimationFrame(animateFrame);
     } else scheduleIdlePause();
   }, [scheduleIdlePause]);
@@ -260,6 +317,9 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
     observer.observe(container);
     return () => observer.disconnect();
   }, []);
+  useEffect(() => {
+    containerRef.current?.querySelector("canvas")?.style.setProperty("cursor", cursor, "important");
+  }, [cursor, size.width]);
 
   useEffect(() => {
     for (const { data } of layout.nodes) {
@@ -287,11 +347,15 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
       }
     };
   }, [requestMotionFrame]);
-  useEffect(() => () => {
-    if (cameraClampFrameRef.current !== null) {
-      cancelAnimationFrame(cameraClampFrameRef.current);
-      cameraClampFrameRef.current = null;
-    }
+  useEffect(() => {
+    const cancelPan = () => {
+      panPointerRef.current = null;
+      panVelocityRef.current = { x: 0, y: 0 };
+      isPanningRef.current = false;
+      setIsPanning(false);
+    };
+    window.addEventListener("blur", cancelPan);
+    return () => window.removeEventListener("blur", cancelPan);
   }, []);
 
   useEffect(() => {
@@ -304,15 +368,12 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
   useEffect(() => {
     if (!size.width || !size.height || !layout.nodes.length) return;
     const frame = requestAnimationFrame(() => {
-      const currentCenter = graphRef.current?.centerAt();
-      const currentZoom = graphRef.current?.zoom();
-      const current = initializedRef.current && !focusRequest && currentCenter && currentZoom
-        ? { ...currentCenter, zoom: currentZoom } : undefined;
+      const current = initializedRef.current && !focusRequest ? targetCameraRef.current ?? undefined : undefined;
       const fit = viewportFit(layout, size.width, size.height, focusRequest?.id ?? null, current);
-      const duration = initializedRef.current ? 360 : 0;
-      graphRef.current?.zoom(fit.zoom, duration);
-      graphRef.current?.centerAt(fit.x, fit.y, duration);
-      cameraMotionEndRef.current = performance.now() + duration + 20;
+      panVelocityRef.current = { x: 0, y: 0 };
+      targetCameraRef.current = fit;
+      if (!initializedRef.current || reducedMotionRef.current) renderCameraRef.current = { ...fit };
+      cameraMotionEndRef.current = performance.now() + (initializedRef.current ? 360 : 20);
       requestMotionFrame();
       initializedRef.current = true;
     });
@@ -447,6 +508,61 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
       closeTimerRef.current = null;
     }, 200);
   }
+  function pointerHitsNode(clientX: number, clientY: number): boolean {
+    const graph = graphRef.current;
+    const container = containerRef.current;
+    if (!graph || !container) return false;
+    const rect = container.getBoundingClientRect();
+    const zoom = graph.zoom() ?? 1;
+    for (const node of renderedNodesRef.current.values()) {
+      if (node.renderAlpha < 0.15) continue;
+      const point = graph.graph2ScreenCoords(node.x, node.y);
+      if (Math.hypot(point.x - (clientX - rect.left), point.y - (clientY - rect.top)) <= (radii[node.kind] + 9) * node.renderScale * zoom) return true;
+    }
+    return false;
+  }
+  function startPan(event: React.PointerEvent<HTMLDivElement>) {
+    wakeGraph();
+    if (event.button !== 0 || pointerHitsNode(event.clientX, event.clientY)) return;
+    const center = graphRef.current?.centerAt();
+    const zoom = graphRef.current?.zoom();
+    if (!center || !zoom) return;
+    if (!targetCameraRef.current) targetCameraRef.current = { ...center, zoom };
+    if (!renderCameraRef.current) renderCameraRef.current = { ...center, zoom };
+    panVelocityRef.current = { x: 0, y: 0 };
+    panPointerRef.current = { id: event.pointerId, x: event.clientX, y: event.clientY, time: performance.now(), moved: false };
+    isPanningRef.current = true;
+    setIsPanning(true);
+    event.currentTarget.setPointerCapture(event.pointerId);
+  }
+  function movePan(event: React.PointerEvent<HTMLDivElement>) {
+    const pointer = panPointerRef.current;
+    const camera = targetCameraRef.current;
+    if (!pointer || pointer.id !== event.pointerId || !camera) return;
+    const now = performance.now();
+    const dx = event.clientX - pointer.x, dy = event.clientY - pointer.y;
+    const elapsed = Math.max(8, now - pointer.time);
+    pointer.x = event.clientX; pointer.y = event.clientY; pointer.time = now;
+    if (!dx && !dy) return;
+    pointer.moved = true;
+    const bounded = clampCamera(camera.x - dx / camera.zoom, camera.y - dy / camera.zoom,
+      camera.zoom, viewportSizeRef.current.width, viewportSizeRef.current.height, worldBoundsRef.current);
+    camera.x = bounded.x; camera.y = bounded.y;
+    const velocity = panVelocityRef.current;
+    velocity.x = interpolate(velocity.x, dx * 16.67 / elapsed, 0.55);
+    velocity.y = interpolate(velocity.y, dy * 16.67 / elapsed, 0.55);
+    requestMotionFrame();
+  }
+  function endPan(event: React.PointerEvent<HTMLDivElement>, cancelled = false) {
+    const pointer = panPointerRef.current;
+    if (!pointer || pointer.id !== event.pointerId) return;
+    panPointerRef.current = null;
+    isPanningRef.current = false;
+    setIsPanning(false);
+    if (cancelled || !pointer.moved || reducedMotionRef.current) panVelocityRef.current = { x: 0, y: 0 };
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+    requestMotionFrame();
+  }
   function handlePointerMove(event: React.MouseEvent<HTMLDivElement>) {
     wakeGraph();
     scheduleIdlePause(140);
@@ -570,7 +686,7 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
     ctx.restore();
   }
 
-  return <div ref={containerRef} tabIndex={-1} className="radial-canvas w-screen h-screen overflow-hidden" onMouseMove={handlePointerMove} onPointerDown={wakeGraph} onWheel={() => { wakeGraph(); scheduleIdlePause(140); }} onMouseLeave={() => { withinOrbitRef.current = false; setHoveredId(null); scheduleClose(); }}>
+  return <div ref={containerRef} tabIndex={-1} className="radial-canvas w-screen h-screen overflow-hidden" style={{ cursor }} onMouseMove={handlePointerMove} onPointerDown={startPan} onPointerMove={movePan} onPointerUp={(event) => endPan(event)} onPointerCancel={(event) => endPan(event, true)} onWheel={() => { panVelocityRef.current = { x: 0, y: 0 }; wakeGraph(); scheduleIdlePause(140); }} onMouseLeave={() => { withinOrbitRef.current = false; setHoveredId(null); setHoveredBubble(false); scheduleClose(); }}>
     {size.width > 0 && <ForceGraph2D
       ref={graphRef}
       graphData={graphData}
@@ -580,6 +696,7 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
       cooldownTicks={0}
       autoPauseRedraw={false}
       enableNodeDrag={false}
+      enablePanInteraction={false}
       minZoom={minimumWorldZoom(size.width, size.height, layout.worldBounds)}
       maxZoom={Math.max(2.5, minimumWorldZoom(size.width, size.height, layout.worldBounds))}
       nodeCanvasObjectMode={() => "replace"}
@@ -594,22 +711,13 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
       onZoom={({ k, x, y }) => {
         if (correctingCameraRef.current) return;
         const bounded = clampCamera(x, y, k, size.width, size.height, layout.worldBounds);
-        if (Math.abs(x - bounded.x) <= 0.1 && Math.abs(y - bounded.y) <= 0.1) return;
-        if (cameraClampFrameRef.current !== null) return;
-        cameraClampFrameRef.current = requestAnimationFrame(() => {
-          cameraClampFrameRef.current = null;
-          const graph = graphRef.current;
-          const center = graph?.centerAt();
-          const zoom = graph?.zoom();
-          if (!graph || !center || !zoom) return;
-          const next = clampCamera(center.x, center.y, zoom, size.width, size.height, layout.worldBounds);
-          if (Math.abs(center.x - next.x) <= 0.1 && Math.abs(center.y - next.y) <= 0.1) return;
-          correctingCameraRef.current = true;
-          try { graph.centerAt(next.x, next.y, 0); }
-          finally { correctingCameraRef.current = false; }
-        });
+        renderCameraRef.current = { x, y, zoom: k };
+        lastAppliedCameraRef.current = { x, y, zoom: k };
+        targetCameraRef.current = { ...bounded, zoom: k };
+        panVelocityRef.current = { x: 0, y: 0 };
+        requestMotionFrame();
       }}
-      onNodeHover={(raw) => { const node = raw as CanvasNode | null; setHoveredId(node?.kind === "action" ? node.action?.parentId ?? null : node?.id ?? null); if (node?.kind === "action") { withinOrbitRef.current = true; cancelClose(); } else if (node) { withinOrbitRef.current = true; cancelClose(); setOrbitNodeId(node.item && actionsForNode(node.item, editMode).length ? node.id : null); } else scheduleClose(); }}
+      onNodeHover={(raw) => { const node = raw as CanvasNode | null; setHoveredBubble(Boolean(node?.kind === "action")); setHoveredId(node?.kind === "action" ? node.action?.parentId ?? null : node?.id ?? null); if (node?.kind === "action") { withinOrbitRef.current = true; cancelClose(); } else if (node) { withinOrbitRef.current = true; cancelClose(); setOrbitNodeId(node.item && actionsForNode(node.item, editMode).length ? node.id : null); } else scheduleClose(); }}
       onNodeClick={(raw) => { const node = raw as CanvasNode; if (node.kind === "action") { if (node.action) activateAction(node.action); return; } onNode(node.id); }}
       onNodeRightClick={(raw, event) => { event.preventDefault(); const node = raw as CanvasNode; if (node.kind !== "action") onDetails(node.id); }}
       onBackgroundClick={(event) => {

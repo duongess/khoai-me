@@ -4,7 +4,7 @@
     "application-shell": {
       "id": "application-shell",
       "name": "Static portfolio application",
-      "description": "Composes the root-only graph landing, unified per-node 220ms click guard including leaves and a toggleable leaf ancestor highlight, full-tree in-memory coordinate cache derived only from tree data, linear visible-node filtering, bilingual-max layout clearance, dynamic tree-envelope canvas, search and language controls, URL node state, static export, and a development-only local editor. Development and production use separate Next.js build directories.",
+      "description": "Composes the root-only graph landing, unified per-node 220ms click guard including leaves and a toggleable leaf ancestor highlight, full-tree in-memory coordinate cache derived only from tree data, linear visible-node filtering, bilingual-max layout clearance, dynamic tree-envelope canvas, search and language controls, URL node state, static export, and a development-only local editor with session-restored expanded branches and selection across development reloads. Development and production use separate Next.js build directories.",
       "files": [
         "README.md",
         "AGENTS.md",
@@ -52,6 +52,7 @@
         "Development deletion requests from the canvas or sidebar open the same confirmation dialog before changing the in-memory tree.",
         "Local .env files remain ignored by Git.",
         "Visible circle and widest-bilingual-label boxes fit with top-control clearance when world zoom bounds permit; the current camera stays still when they already fit, and explicit focus keeps the selected branch in view otherwise.",
+        "Development saves and tree field edits preserve expanded IDs and the active visitor or editor selection. A tab-scoped session snapshot restores valid IDs after a development reload, while deletion prunes only IDs absent from the changed tree.",
         "Development builds use .next-dev while production static builds use .next, so running pnpm build cannot corrupt an active development Webpack module cache.",
         "Floating controls and newly shown breadcrumbs enter with a 260ms downward slide and fade without moving the fixed canvas or changing search and language behavior."
       ]
@@ -59,7 +60,7 @@
     "graph-exploration": {
       "id": "graph-exploration",
       "name": "Interactive radial tree exploration",
-      "description": "Renders a visibility-filtered rooted tree on a viewport-sized canvas over dynamic full-tree world bounds. Newly revealed nodes sprout from their parent's precomputed coordinate over about 380ms; already-visible nodes keep fixed world coordinates on expansion and language changes. The camera keeps its current view when visible bilingual-max boxes fit and moves minimally only to prevent clipping. Intro and orbit effects use transient render state, while non-path edges remain subtle slate and a double-clicked leaf can accent its root-to-leaf chain.",
+      "description": "Renders a visibility-filtered rooted tree on a viewport-sized canvas over dynamic full-tree world bounds. Newly revealed nodes sprout from their parent's precomputed coordinate over about 380ms; already-visible nodes keep fixed world coordinates on expansion and language changes. The camera eases toward a bounded target with damped drag and momentum. It keeps its current view when visible bilingual-max boxes fit and moves minimally only to prevent clipping. Intro and orbit effects use transient render state, while non-path edges remain subtle slate and a double-clicked leaf can accent its root-to-leaf chain.",
       "files": [
         "src/widgets/knowledge-graph/ui/GraphCanvas.tsx",
         "src/features/graph-filter/lib/filterGraph.ts"
@@ -79,7 +80,9 @@
         "Background clicks clear the leaf path highlight, and Escape clears it when no detail or editor drawer is open.",
         "The viewport minimum zoom is the greater of viewport width divided by worldBounds.width and viewport height divided by worldBounds.height; maximum zoom is at least 2.5.",
         "Camera pan keeps all viewport edges inside the full-tree worldBounds at every zoom level, retaining the envelope's comfort margin around outer nodes.",
-        "On visible-layout or viewport changes, the bounded camera keeps its current view when all bilingual-max label and circle boxes fit with control clearance; otherwise it pans minimally or zooms out to prevent clipping, and explicit focus requests may center the target.",
+        "On visible-layout or viewport changes, the bounded camera target keeps its current view when all bilingual-max label and circle boxes fit with control clearance; otherwise it pans minimally or zooms out to prevent clipping, and rendered camera motion eases toward the target.",
+        "The graph library's direct pan is disabled. Empty-canvas pointer drags update a world-bounded target camera; recent screen velocity glides after release with 0.88 friction per frame and stops below 0.15px per frame. The rendered camera interpolates toward the target without exposing space beyond worldBounds.",
+        "Canvas cursor priority is grabbing during active pan, pointer over a tree node or orbit bubble, then grab on empty idle canvas. Pointer up, cancellation, and window blur clear the active pan state.",
         "The graph library nodeLabel returns an empty string, so nodes and orbit bubbles have no floating cursor tooltip.",
         "Browsing hover shows only configured orbit actions and standard links; a node without configured actions shows no orbit bubble, and no Inspect action is generated automatically.",
         "Orbit bubbles start above the node and alternate right then left by tier within the upper or side arc, clear of the label below.",
@@ -91,13 +94,13 @@
         "Node labels use fixed world-space font sizes and scale with canvas zoom; no fallback initials are drawn inside tree nodes.",
         "Loaded node avatars display as clipped circles. An absent, loading, or broken avatar shows a solid node color with a matching subtle border and glow; the default is #FFFFFF.",
         "The camera fit measures each visible node's widest Vietnamese or English label and circle box plus control clearance; switching language repaints labels without changing node coordinates or refitting the camera.",
-        "Out-of-bounds zoom and pan corrections are deferred and guarded against reentrant zoom callbacks.",
+        "Programmatic camera writes guard against reentrant zoom callbacks; wheel zoom adopts the observed camera and eases any out-of-bounds correction toward a clamped target.",
         "The root-only intro uses a gentle breathing glow and bobbing world-space pointer; the cue draws only while root is unexpanded, and root expansion wakes the graph renderer for an immediate clear frame.",
         "New children start at their parent's fixed precomputed coordinate, or the origin for root, with scale 0.25 and opacity 0.15. They sprout with ease-out interpolation over about 380ms and 30ms sibling stagger, while connecting edges stretch with rendered positions.",
         "Existing visible nodes keep their fixed world coordinates across expansion and language changes. They morph only when changed in-memory tree data produces new deterministic targets; completed nodes snap to exact target position, scale 1, and opacity 1.",
         "Hovered node outer rings grow subtly to 1.08 over about 160ms; this hover motion does not change edge colors.",
         "Configured orbit bubbles pop outward in source order with 25ms stagger and retract on hover exit without changing orbit link contracts.",
-        "The canvas animation loop runs during intro motion, active render transitions, camera motion, or pointer activity; each completed node snaps to its exact target and receives a settled render frame before the renderer pauses with zero continuous physics ticks. Cancelled animation-frame refs are cleared so development effect replay cannot stall motion.",
+        "The canvas animation loop runs during intro motion, active render transitions, bounded camera interpolation or momentum, or pointer activity; it snaps within 0.05px of the target and pauses after a settled frame with zero continuous physics ticks. Cancelled animation-frame refs are cleared so development effect replay cannot stall motion.",
         "Reduced-motion preferences skip JavaScript interpolation and continuous intro motion."
       ]
     },
@@ -179,9 +182,10 @@
     "tree-editor": {
       "id": "tree-editor",
       "name": "Local visual tree editor",
-      "description": "Provides development-only local tree authoring inside the shared animated detail sidebar. Maintainers edit bilingual content, links, avatars, orbit actions, and per-node CSS hex colors, add and delete nodes, and save validated graph.json. Every in-memory tree change automatically recomputes a full-tree layout using bilingual-max label bounds and deriving a new comfort-margin world envelope; the authoring toolbar has no manual Recalculate Layout control.",
+      "description": "Provides development-only local tree authoring inside the shared animated detail sidebar. Maintainers edit bilingual content, links, avatars, orbit actions, and per-node CSS hex colors, add and delete nodes, and save validated graph.json through a remembered development-only file handle. It stores the handle in IndexedDB, checks write permission on reload, and reauthorizes when needed. Every in-memory tree change automatically recomputes a full-tree layout using bilingual-max label bounds and deriving a new comfort-margin world envelope; the authoring toolbar has no manual Recalculate Layout control.",
       "files": [
         "src/features/tree-editor/lib/treeEdits.ts",
+        "src/features/tree-editor/lib/fileHandleStore.ts",
         "src/features/tree-editor/ui/TreeEditor.tsx",
         "src/features/tree-editor/ui/TreeEditor.production.tsx",
         "src/features/tree-editor/ui/tree-editor.css"
@@ -198,7 +202,9 @@
         "Edit Mode canvas clicks use the shared 220ms guard for all nodes: a collapsed branch single click expands direct children, an expanded branch or leaf single click opens the shared editor sidebar after the guard, a branch double click expands its full subtree, and a leaf double click toggles the ancestor highlight without opening the editor.",
         "Root and non-root external links are edited through the same bilingual links fields.",
         "Editor changes remain in memory until the maintainer explicitly saves them to a linked graph.json file.",
-        "Saving validates and serializes the full rooted tree as two-space JSON with a trailing newline. A linked graph.json handle is written directly; an unlinked or failed direct write downloads graph.json.",
+        "The development-only IndexedDB database khoai-me-dev stores the graph.json FileSystemFileHandle under file-handles/graph-json. On mount, granted permission restores Linked status; prompt permission shows a linked-ready status; denied permission clears the stored handle and allows picker or download fallback.",
+        "Editing and saving keep existing expanded branches and active selection. Development reloads restore valid expanded and selected IDs from a tab-scoped session snapshot; deleting nodes prunes only removed IDs.",
+        "Saving validates and serializes the full rooted tree as two-space JSON with a trailing newline. A linked graph.json handle with granted write permission is written directly; a remembered prompt-state handle requests permission on Save or Link without reopening the picker; an unlinked, denied, or failed direct write downloads graph.json.",
         "The root ID and kind remain root; saved node IDs are unique slugs and localized fields contain non-empty Vietnamese and English text.",
         "Nodes contain no manual coordinates, and adding or deleting a node recomputes the full in-memory tree layout and its dynamic worldBounds once from the changed tree.",
         "Deleting a non-root node or subtree requires explicit confirmation in a bilingual modal.",

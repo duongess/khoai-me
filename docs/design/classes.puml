@@ -41,6 +41,8 @@ class TreeInspector {
 }
 class TreeEditor {
   +linkFile()
+  +restoreStoredHandle()
+  +requestWritePermission()
   +save()
   +downloadJson()
   +copyJson()
@@ -51,6 +53,12 @@ class TreeEditor {
   +requestDelete(id)
 }
 class GraphCanvas {
+  +targetCamera: Camera
+  +renderCamera: Camera
+  +panVelocity: Point
+  +cursor: grab | pointer | grabbing
+  +interpolateAndClampCamera()
+  +glideAfterPointerRelease()
   +renderNodeAvatar(id)
   +renderSolidColorFallback(id)
   +renderLinkAvatar(id)
@@ -85,6 +93,8 @@ class Home {
   +pendingDeleteId: string?
   +fullLayout: RadialLayout
   +visibleLayout: RadialLayout
+  +persistDevViewInSessionStorage()
+  +restoreExpandedIdsAndSelection()
   +expandAll()
   +expandSubtree(id)
   +handleCanvasNode(id)
@@ -105,6 +115,19 @@ class CanvasMotionState {
   +duration: milliseconds
   +easeOutCubic(progress)
 }
+class Camera {
+  +x: number
+  +y: number
+  +zoom: number
+}
+class FileHandleStore {
+  +database: khoai-me-dev
+  +store: file-handles
+  +key: graph-json
+  +readStoredGraphHandle()
+  +storeGraphHandle(handle)
+  +clearStoredGraphHandle()
+}
 class UrlState {
   +nodeId: string?
   +language: vi | en
@@ -120,6 +143,8 @@ class RadialLayoutEngine {
   +deriveWorldBoundsFromEnvelope()
 }
 class FileSystemFileHandle {
+  +queryPermission(readwrite)
+  +requestPermission(readwrite)
   +createWritable()
 }
 PortfolioTreeNode *-- PortfolioTreeNode : children
@@ -132,11 +157,13 @@ Home --> TreeEditor : development only
 Home --> TreeInspector : visitor details
 TreeEditor --> TreeInspector : editContent slot
 TreeEditor --> FileSystemFileHandle : explicit save
+TreeEditor --> FileHandleStore : restore and remember dev link
 TreeEditor --> Blob : download fallback
 Home --> RadialLayoutEngine
 GraphCanvas --> Home : add / delete requests
 GraphCanvas --> PortfolioTreeLink : hover orbit links
 GraphCanvas --> CanvasMotionState : transient rendering only
+GraphCanvas --> Camera : eased bounded pan
 GraphCanvas --> WorldBounds : zoom and pan limits
 TreeInspector --> PortfolioTreeLink : view
 TreeEditor --> PortfolioTreeLink : edit

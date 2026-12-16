@@ -88,6 +88,8 @@ class Home {
   +highlightedNodeIds: Set<string>
   +highlightedEdgeKeys: Set<string>
   +clearLeafHighlight()
+  +persistDevViewInSessionStorage()
+  +restoreExpandedIdsAndSelection()
 }
 class CanvasMotionState {
   +renderPosition: Point
@@ -98,7 +100,26 @@ class CanvasMotionState {
   +duration: milliseconds
   +easeOutCubic(progress)
 }
+class Camera {
+  +x: number
+  +y: number
+  +zoom: number
+}
+class FileHandleStore {
+  +database: khoai-me-dev
+  +store: file-handles
+  +key: graph-json
+  +readStoredGraphHandle()
+  +storeGraphHandle(handle)
+  +clearStoredGraphHandle()
+}
 class GraphCanvas {
+  +targetCamera: Camera
+  +renderCamera: Camera
+  +panVelocity: Point
+  +cursor: grab | pointer | grabbing
+  +interpolateAndClampCamera()
+  +glideAfterPointerRelease()
   +renderFixedNodes()
   +forwardMovingNodeClick(id)
   +drawIntroCueOnlyWhileRootCollapsed()
@@ -125,6 +146,8 @@ class GraphCanvas {
   +activateOrbitAction(id)
 }
 class TreeEditor {
+  +restoreStoredHandle()
+  +requestWritePermission()
   +linkFile()
   +save()
   +downloadJson()
@@ -144,6 +167,8 @@ class TreeEdits {
   +validateTreeForSave(root)
 }
 class FileSystemFileHandle {
+  +queryPermission(readwrite)
+  +requestPermission(readwrite)
   +createWritable()
 }
 class FloatingControls {
@@ -191,11 +216,13 @@ TreeEditor ..> TreeInspector : inline edit content
 GraphCanvas ..> Home : add/delete requests
 TreeEditor ..> TreeEdits
 TreeEditor ..> FileSystemFileHandle : writes JSON
+TreeEditor ..> FileHandleStore : remembers dev link
 TreeEditor ..> Blob : downloads JSON fallback
 TreeEdits ..> PortfolioTreeNode : updates
 Home ..> FloatingControls
 Home ..> TreeInspector
 GraphCanvas ..> CanvasMotionState : transient rendering only
+GraphCanvas ..> Camera : bounded eased pan
 GraphCanvas ..> RadialLayout : renders
 GraphCanvas ..> PortfolioTreeLink : hover orbit
 TreeInspector ..> PortfolioTreeNode : details

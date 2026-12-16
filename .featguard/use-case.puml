@@ -16,8 +16,8 @@ rectangle "Static Portfolio" {
   usecase "Switch language" as Language
   usecase "Open a deep link" as DeepLink
   usecase "Open link or action in hover crown" as Orbit
-  usecase "Recalculate radial layout" as Recalculate
-  usecase "Fit localized node boxes" as FitBoxes
+  usecase "Fit widest bilingual label boxes" as FitBoxes
+  usecase "Cache full-tree coordinates" as Precompute
   usecase "Show solid node color fallback" as ColorFallback
   usecase "Watch intro and branch motion" as GraphMotion
   usecase "Watch sequential hover crown pop" as OrbitMotion
@@ -55,7 +55,6 @@ Visitor --> OrbitMotion
 Visitor --> DrawerMotion
 Maintainer --> Expand
 Maintainer --> ExpandSubtree
-Maintainer --> Recalculate
 Intro ..> Explore : starts at root
 ExpandAll ..> ExpandSubtree : root case
 Expand ..> Explore : 220ms per-node guard
@@ -63,7 +62,6 @@ ExpandSubtree ..> Explore : any node with children
 Search ..> Inspect : reveals result
 DeepLink ..> Inspect : opens node
 Orbit ..> Explore : extends
-Recalculate ..> EditTree : development only
 Maintainer --> TreeData
 Maintainer --> EditTree
 Maintainer --> LinkAvatars
@@ -75,7 +73,10 @@ Maintainer --> DownloadTree
 EditTree ..> TreeData : updates in memory
 LinkAvatars ..> EditTree : uses shared editor
 EditColor ..> EditTree : uses shared sidebar
-FitBoxes ..> Explore : localized layout
+FitBoxes ..> Explore : bilingual max clearance
+Precompute ..> Explore : cache on tree change
+EditTree ..> Precompute : edits refresh cache
+Language ..> Explore : redraw labels without layout
 ColorFallback ..> Explore : missing avatar
 GraphMotion ..> Explore : transient render positions
 OrbitMotion ..> Orbit : ordered pop and retract

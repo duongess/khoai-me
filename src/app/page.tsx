@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType } from "react";
 import { ChevronRight } from "lucide-react";
 import treeJson from "@/data/graph.json";
-import { getAncestorPath, recalculateLayout } from "@/entities/graph/lib/computeRadialLayout";
+import { computeRadialLayout, filterVisibleLayout, getAncestorPath } from "@/entities/graph/lib/computeRadialLayout";
 import type { PortfolioTreeNode } from "@/entities/graph/model/types";
 import type { Language } from "@/entities/profile/model/types";
 import { flattenTree, searchTree } from "@/features/node-search/lib/searchTree";
@@ -28,7 +28,6 @@ export default function Home() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [activeBranchId, setActiveBranchId] = useState<string | null>(null);
   const [expandedIds, setExpandedIds] = useState<Set<string>>(() => new Set());
-  const [layoutRevision, setLayoutRevision] = useState(0);
   const [focusRequest, setFocusRequest] = useState<{ id: string; sequence: number } | null>(null);
   const [query, setQuery] = useState("");
   const [hydrated, setHydrated] = useState(false);
@@ -47,7 +46,8 @@ export default function Home() {
   }, []);
   const byId = useMemo(() => new Map(flattenTree(root).map((node) => [node.id, node])), [root]);
 
-  const layout = useMemo(() => recalculateLayout(root, expandedIds, language, layoutRevision), [root, expandedIds, language, layoutRevision]);
+  const fullLayout = useMemo(() => computeRadialLayout(root), [root]);
+  const layout = useMemo(() => filterVisibleLayout(fullLayout, expandedIds), [fullLayout, expandedIds]);
   const selectedNode = selectedId ? byId.get(selectedId) ?? null : null;
   const selectedPath = selectedId ? getAncestorPath(root, selectedId) : [];
   const editorNode = editorSelectedId ? byId.get(editorSelectedId) ?? null : null;
@@ -134,11 +134,6 @@ export default function Home() {
     setPendingDeleteId(null);
   }
 
-  function recalculateGraph() {
-    setLayoutRevision((current) => current + 1);
-    requestFocus("root");
-  }
-
   function requestFocus(id: string) {
     setFocusRequest((current) => ({ id, sequence: (current?.sequence ?? 0) + 1 }));
   }
@@ -157,7 +152,7 @@ export default function Home() {
     setSelectedId(null);
     setEditorSelectedId(null);
     setActiveBranchId(node.id);
-    requestFocus(node.id);
+    setFocusRequest(null);
   }
 
   function expandAll() {
@@ -191,7 +186,7 @@ export default function Home() {
         setSelectedId(null);
         setEditorSelectedId(null);
         setActiveBranchId(id);
-        requestFocus(id);
+        setFocusRequest(null);
       }
     }, 220);
     clickTimersRef.current.set(id, timer);
@@ -224,7 +219,7 @@ export default function Home() {
       {breadcrumbPath.length > 1 && <nav className="breadcrumb-hud hud-enter" aria-label={language === "vi" ? "Đường dẫn" : "Breadcrumbs"}>{breadcrumbPath.map((node, index) => <span key={node.id}>{index > 0 && <ChevronRight size={13} />}<button onClick={() => revealNode(node.id)} aria-current={index === breadcrumbPath.length - 1 ? "page" : undefined}>{t(node.label, language)}</button></span>)}</nav>}
     </div>}
     {!editMode && selectedNode && <TreeInspector node={selectedNode} path={selectedPath} language={language} onClose={() => setSelectedId(null)} onSelect={(id) => revealNode(id)} />}
-    {Editor && <Editor tree={root} node={editorNode} path={editorPath} pendingDeleteNode={pendingDeleteNode} language={language} editMode={editMode} onMode={changeEditMode} onClose={() => setEditorSelectedId(null)} onSelect={selectForEdit} onPatch={patchNode} onRename={renameNode} onAddChild={addChild} onRequestDelete={requestDeleteNode} onConfirmDelete={confirmDeleteNode} onCancelDelete={() => setPendingDeleteId(null)} onRecalculate={recalculateGraph} />}
+    {Editor && <Editor tree={root} node={editorNode} path={editorPath} pendingDeleteNode={pendingDeleteNode} language={language} editMode={editMode} onMode={changeEditMode} onClose={() => setEditorSelectedId(null)} onSelect={selectForEdit} onPatch={patchNode} onRename={renameNode} onAddChild={addChild} onRequestDelete={requestDeleteNode} onConfirmDelete={confirmDeleteNode} onCancelDelete={() => setPendingDeleteId(null)} />}
     <span className="sr-only" aria-live="polite">{selectedNode ? t(selectedNode.label, language) : ""}</span>
   </div>;
 }

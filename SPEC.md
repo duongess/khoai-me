@@ -1,7 +1,7 @@
 # Project Specification: `khoai-me` (Interactive Knowledge Graph Portfolio)
 
 ## 1. Overview & Constraints
-Build a high-performance, zero-backend personal portfolio and engineering notes web application (`duongess.id.vn`) designed as an **Interactive Knowledge Graph** (Node-based visualization) with a fallback **Classic List / CV View** for mobile devices and quick reading.
+Build a high-performance, zero-backend personal portfolio and engineering notes web application (`duongess.id.vn`) designed as an **Interactive Knowledge Graph** (node-based visualization).
 
 - **Framework:** Next.js (App Router) with TypeScript & Tailwind CSS.
 - **Deployment Target:** 100% Static Site Generation (`output: 'export'`, `images: { unoptimized: true }`). Zero runtime backend or external database.
@@ -11,13 +11,12 @@ Build a high-performance, zero-backend personal portfolio and engineering notes 
 ## 2. Core Functional Requirements
 1. **Interactive Knowledge Graph (Default View):**
    - Renders a rooted tree of `root`, `category`, `branch`, and `leaf` nodes with parent-child edges.
-   - Uses a deterministic angular-sector layout with fixed concentric rings. Node positions do not drift or store manual coordinates.
-   - Supports pan, zoom, per-node avatars, hover action bubbles, and smooth camera focus. A collapsed branch expands on first click; a second click opens details.
+   - Precomputes deterministic angular-sector coordinates for the full in-memory tree using the wider of each node's Vietnamese and English labels. Expansion filters visibility without moving existing nodes or storing manual coordinates.
+   - Supports pan, zoom, per-node avatars, hover action bubbles, and smooth camera focus. A single click on a collapsed branch expands direct children after 220 ms; a double click expands its full subtree.
 2. **Node Inspector Drawer (Side Panel):**
    - Clicking a leaf or an already expanded node opens a right-hand drawer showing bilingual details, tags, and links without leaving the canvas.
 3. **Graph Controls & Filtering:**
-   - Search every node in the rooted tree, including collapsed descendants, and recalculate the deterministic layout on demand.
-   - Toggle button to switch seamlessly between **Graph View** and **Classic List/CV View**.
+   - Search every node in the rooted tree, including collapsed descendants.
    - Language switcher (`VI` / `EN`) persisted in URL query param or `localStorage`.
 4. **URL State Synchronization:**
    - Sync active node and language with URL query params (e.g., `?node=khoai-llm&lang=en`) so deep links open directly focused on that node.
@@ -37,17 +36,17 @@ src/
 │   ├── knowledge-graph/        # Main fixed-position 2D Canvas tree widget (client-only dynamic import)
 │   ├── tree-inspector/         # Detail drawer for the active tree node
 │   ├── tree-list-view/         # Hierarchical list fallback
-│   └── floating-controls/      # Centered search, recalculate, view, and language controls
+│   └── floating-controls/      # Centered search and language controls
 │
 ├── features/                   # User interactions & state mutations
 │   ├── node-search/            # Quick command/search input to locate & focus a node
 │   ├── tree-editor/            # Development-only local tree authoring
-│   └── url-state-sync/         # Sync selected node & view mode with URL query parameters
+│   └── url-state-sync/         # Sync selected node and language with URL query parameters
 │
 ├── entities/                   # Core domain models, JSON loaders, and graph builders
 │   ├── graph/
 │   │   ├── model/types.ts      # PortfolioTreeNode and orbit action types
-│   │   └── lib/computeRadialLayout.ts # Pure angular-sector layout
+│   │   └── lib/computeRadialLayout.ts # Full-tree layout and visibility filter
 │   └── profile/
 │       └── model/types.ts      # BilingualText, ProjectItem, ProfileInfo types
 │

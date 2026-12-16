@@ -23,7 +23,6 @@ export interface TreeEditorProps {
   onRequestDelete: (id: string) => void;
   onConfirmDelete: () => void;
   onCancelDelete: () => void;
-  onRecalculate: () => void;
 }
 
 type PickerWindow = Window & {
@@ -36,8 +35,8 @@ const labels = {
 };
 
 const authoringLabels = {
-  vi: { recalculate: "Tính lại vị trí", exit: "Thoát sửa", cancel: "Hủy", confirmDelete: "Xác nhận xóa", deleteWarning: "Nút này và tất cả nút con sẽ bị xóa khỏi cây đang chỉnh sửa. Chỉ lưu graph.json sau khi bạn muốn giữ thay đổi này.", deleteTitle: "Xóa nút và nhánh con?" },
-  en: { recalculate: "Recalculate Layout", exit: "Exit Edit", cancel: "Cancel", confirmDelete: "Confirm Delete", deleteWarning: "This node and all its descendants will be removed from the in-memory tree. Save graph.json only when you want to keep this change.", deleteTitle: "Delete node and descendants?" },
+  vi: { exit: "Thoát sửa", cancel: "Hủy", confirmDelete: "Xác nhận xóa", deleteWarning: "Nút này và tất cả nút con sẽ bị xóa khỏi cây đang chỉnh sửa. Chỉ lưu graph.json sau khi bạn muốn giữ thay đổi này.", deleteTitle: "Xóa nút và nhánh con?" },
+  en: { exit: "Exit Edit", cancel: "Cancel", confirmDelete: "Confirm Delete", deleteWarning: "This node and all its descendants will be removed from the in-memory tree. Save graph.json only when you want to keep this change.", deleteTitle: "Delete node and descendants?" },
 };
 
 const validationMessages: Record<Language, Record<TreeValidationIssue["code"], string>> = {
@@ -90,7 +89,7 @@ function TagField({ node, label, onChange }: { node: PortfolioTreeNode; label: s
   }} /></label>;
 }
 
-export default function TreeEditor({ tree, node, path, pendingDeleteNode, language, editMode, onMode, onClose, onSelect, onPatch, onRename, onAddChild, onRequestDelete, onConfirmDelete, onCancelDelete, onRecalculate }: TreeEditorProps) {
+export default function TreeEditor({ tree, node, path, pendingDeleteNode, language, editMode, onMode, onClose, onSelect, onPatch, onRename, onAddChild, onRequestDelete, onConfirmDelete, onCancelDelete }: TreeEditorProps) {
   const [handle, setHandle] = useState<FileSystemFileHandle | null>(null);
   const [status, setStatus] = useState("");
   const [draftId, setDraftId] = useState(node?.id ?? "");
@@ -208,7 +207,6 @@ export default function TreeEditor({ tree, node, path, pendingDeleteNode, langua
     <button className={`tree-edit-toggle ${editMode ? "active" : ""}`} onClick={() => onMode(!editMode)} aria-pressed={editMode}>{c.toggle}</button>
     {editMode && <div className="tree-editor-toolbar" role="toolbar" aria-label={c.toggle}>
       <button onClick={() => void linkFile()}>{c.link}</button>
-      <button onClick={onRecalculate}>{a.recalculate}</button>
       <button data-tree-editor-save onClick={() => void save()}>{c.save}</button>
       <button onClick={() => download()}>{c.download}</button>
       <button onClick={() => void copyJson()}>{c.copy}</button>

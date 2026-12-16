@@ -14,7 +14,8 @@ else (no)
   :Keep the root-only intro state until root is clicked;
 endif
 :Visitor changes language when controls are visible;
-:Preserve selected node while updating localized text;
+:Preserve selected node and fixed coordinates while redrawing localized text;
+:Keep the bounded camera still when all visible bilingual-max boxes fit;
 :Update URL query and save language locally;
 :Remove obsolete view parameter;
 stop

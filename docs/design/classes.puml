@@ -46,6 +46,7 @@ class GraphCanvas {
   +animateNodeSproutAndLayoutMorph()
   +startNewChildAtParentPosition()
   +renderFinalSettledFrame()
+  +keepCameraWhenVisibleBoxesFit()
   +animateHoverRingAndOrbitPop()
   +pauseRendererWhenIdle()
   +renderUniformSlateEdges()
@@ -64,7 +65,8 @@ class Home {
   +editMode: boolean
   +editorSelectedId: string?
   +pendingDeleteId: string?
-  +recalculateGraph()
+  +fullLayout: RadialLayout
+  +visibleLayout: RadialLayout
   +expandAll()
   +expandSubtree(id)
   +handleCanvasNode(id)
@@ -89,8 +91,10 @@ class UrlState {
   +language: vi | en
 }
 class RadialLayoutEngine {
-  +recalculateLayout(root, expandedIds, language, revision)
-  +weightVisibleSubtrees()
+  +computeRadialLayout(root): RadialLayout
+  +filterVisibleLayout(fullLayout, expandedIds): RadialLayout
+  +nodeVisualBounds(node): Bounds
+  +weightFullSubtrees()
   +allocateAngularSectors()
   +varyChildDistance()
   +separateLabelBoxes()
@@ -116,5 +120,5 @@ GraphCanvas --> CanvasMotionState : transient rendering only
 TreeInspector --> PortfolioTreeLink : view
 TreeEditor --> PortfolioTreeLink : edit
 TreeEditor --> PortfolioTreeNode : edit fallback color
-RadialLayoutEngine --> PortfolioTreeNode : measure localized label and circle
+RadialLayoutEngine --> PortfolioTreeNode : measure widest VI/EN label and circle
 @enduml

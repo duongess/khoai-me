@@ -1,22 +1,23 @@
 @startuml
-title Compute Localized Subtree Weighted Radial Layout
+title Precompute and Filter Fixed Full-Tree Radial Layout
 start
-:Receive rooted tree, expanded IDs, and active language;
-:Visit only root and children of expanded nodes;
-:Measure each visible circle and localized label box;
-:Recursively weight descendant subtrees from own box width and visible descendants;
-:Lock root at (0, 0) and put first child upward;
+:Receive the rooted in-memory tree after a data change;
+:Measure each circle and the wider of its Vietnamese and English label boxes;
+:Recursively weight every complete subtree;
+:Lock root at (0, 0) and put the first child upward;
 :Allocate evenly spaced root category slots across 360 degrees;
 repeat
-  :Allocate child wedges within the parent's outward sector;
-  :Choose each child step from 165px up to 420px using sibling clearance;
-  :Place children and clamp their boxes inside the padded 2200 by 1400 world;
-repeat while (More visible descendants?) is (yes)
+  :Allocate descendant wedges within each parent's outward sector;
+  :Choose child steps from 165px up to 420px using sibling clearance;
+  :Place all descendants and clamp boxes inside the padded 2200 by 1400 world;
+repeat while (More descendants?) is (yes)
 repeat
-  :Find intersecting padded circle and label boxes in stable order;
-  :Push overlaps apart, favoring descendants and radial direction;
+  :Separate intersecting padded circle and bilingual-max label boxes in stable order;
   :Clamp moved boxes to the world;
 repeat while (Overlap remains and iteration limit not reached?) is (yes)
-:Return deterministic nodes and links without changing source data;
+:Cache deterministic full-tree nodes and links in memory;
+:Never write coordinates into graph.json;
+:On expansion or collapse, filter cached preorder nodes and edges by expanded IDs in linear time;
+:On language change, reuse the same coordinates and redraw labels;
 stop
 @enduml

@@ -8,7 +8,7 @@ rectangle "Static portfolio" {
   usecase "Open root-only landing" as Intro
   usecase "Expand direct children on single click" as Expand
   usecase "Expand entire subtree on double click" as ExpandSubtree
-  usecase "Arrange visible subtrees without label collisions" as Layout
+  usecase "Precompute full-tree coordinates for both languages" as Layout
   usecase "Show node avatar or solid color fallback" as Avatar
   usecase "Expand entire tree by double-clicking root" as ExpandAll
   usecase "Inspect node in detail sidebar" as Inspect
@@ -27,7 +27,6 @@ rectangle "Development authoring" {
   usecase "Choose node fallback color" as EditColor
   usecase "Add child from sidebar or orbit" as Add
   usecase "Confirm subtree deletion" as Delete
-  usecase "Recalculate radial layout" as Recalculate
   usecase "Link graph.json" as Link
   usecase "Save or copy JSON" as Save
   usecase "Download graph.json fallback" as Download
@@ -50,13 +49,11 @@ Visitor --> Language
 Maintainer --> EditMode
 Maintainer --> Expand
 Maintainer --> ExpandSubtree
-Maintainer --> Expand
 Maintainer --> Edit
 Maintainer --> EditLinks
 Maintainer --> EditColor
 Maintainer --> Add
 Maintainer --> Delete
-Maintainer --> Recalculate
 Maintainer --> Link
 Maintainer --> Save
 Maintainer --> Download
@@ -67,7 +64,7 @@ ExpandAll ..> Intro : root double click
 Expand ..> Explore : collapsed node after 220 ms
 ExpandSubtree ..> Explore : any node with children
 ExpandAll ..> ExpandSubtree : root case
-Layout ..> Explore : localized labels and world bounds
+Layout ..> Explore : cache on tree change; filter visible nodes on clicks
 LayoutMotion ..> Expand : rendering only
 OrbitMotion ..> Orbit : top-centered stagger
 DrawerMotion ..> Inspect : accessible transition

@@ -53,13 +53,13 @@ class WorldFrame {
   +nodePadding: 100
 }
 class RadialLayoutEngine {
-  +computeRadialLayout(root, expandedIds, language): RadialLayout
-  +nodeVisualBounds(node, language): Bounds
-  -weightVisibleSubtrees(): void
+  +computeRadialLayout(root): RadialLayout
+  +nodeVisualBounds(node): Bounds
+  -weightFullSubtrees(): void
   -allocateEvenRootSlots(): void
   -allocateWeightedDescendantSectors(): void
   -separateLabelBoxes(): void
-  +recalculateLayout(root, expandedIds, language, revision): RadialLayout
+  +filterVisibleLayout(fullLayout, expandedIds): RadialLayout
   +getAncestorPath(root, targetId): PortfolioTreeNode[]
 }
 class TreeSearch {
@@ -72,13 +72,13 @@ class Home {
   +editMode: boolean
   +editorSelectedId: string?
   +pendingDeleteId: string?
-  +layoutRevision: number
+  +fullLayout: RadialLayout
+  +visibleLayout: RadialLayout
   +revealNode(id)
   +handleCanvasNode(id)
   +expandAll()
   +expandSubtree(id)
   +clickTimers: Map<string, 220ms timer>
-  +recalculateGraph()
 }
 class CanvasMotionState {
   +renderPosition: Point
@@ -102,6 +102,7 @@ class GraphCanvas {
   +pauseRendererWhenIdle()
   +renderUniformEdges()
   +fitVisibleNodes()
+  +keepCameraWhenVisibleBoxesFit()
   +clampCameraToWorld()
   +scheduleGuardedCameraCorrection()
   +focusNode(id)
@@ -126,7 +127,6 @@ class TreeEditor {
   +editOrbitActions()
   +requestDelete(id)
   +confirmDelete()
-  +recalculateLayout()
 }
 class TreeEdits {
   +updateTreeNode(root, id, change)

@@ -102,27 +102,33 @@ function clampCamera(x: number, y: number, zoom: number, width: number, height: 
   return { x: Math.max(-xLimit, Math.min(xLimit, x)), y: Math.max(-yLimit, Math.min(yLimit, y)) };
 }
 
-function viewportFit(layout: RadialLayout, width: number, height: number, focusId: string | null, language: Language) {
+function viewportFit(layout: RadialLayout, width: number, height: number, focusId: string | null,
+  current?: { x: number; y: number; zoom: number }) {
   if (layout.nodes.length === 1) {
     const minZoom = minimumWorldZoom(width, height);
     const zoom = Math.max(minZoom, Math.min(1.15, Math.max(2.5, minZoom)));
     return { zoom, x: 0, y: 0 };
   }
   const side = 90, top = 110, bottom = 90;
-  const minX = Math.min(...layout.nodes.map((node) => node.x + nodeVisualBounds(node.data, language).left));
-  const maxX = Math.max(...layout.nodes.map((node) => node.x + nodeVisualBounds(node.data, language).right));
-  const minY = Math.min(...layout.nodes.map((node) => node.y + nodeVisualBounds(node.data, language).top));
-  const maxY = Math.max(...layout.nodes.map((node) => node.y + nodeVisualBounds(node.data, language).bottom));
+  const minX = Math.min(...layout.nodes.map((node) => node.x + nodeVisualBounds(node.data).left));
+  const maxX = Math.max(...layout.nodes.map((node) => node.x + nodeVisualBounds(node.data).right));
+  const minY = Math.min(...layout.nodes.map((node) => node.y + nodeVisualBounds(node.data).top));
+  const maxY = Math.max(...layout.nodes.map((node) => node.y + nodeVisualBounds(node.data).bottom));
   const minZoom = minimumWorldZoom(width, height);
   const maxZoom = Math.max(2.5, minZoom);
   const availableWidth = Math.max(1, width - side * 2);
   const availableHeight = Math.max(1, height - top - bottom);
+  const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+  if (current && (maxX - minX) * current.zoom <= availableWidth && (maxY - minY) * current.zoom <= availableHeight) {
+    const x = clamp(current.x, maxX - (width / 2 - side) / current.zoom, minX + (width / 2 - side) / current.zoom);
+    const y = clamp(current.y, maxY - (height / 2 - bottom) / current.zoom, minY + (height / 2 - top) / current.zoom);
+    return { zoom: current.zoom, ...clampCamera(x, y, current.zoom, width, height) };
+  }
   const zoom = Math.max(minZoom, Math.min(maxZoom, 1.15,
     availableWidth / Math.max(1, maxX - minX), availableHeight / Math.max(1, maxY - minY)));
   const focus = layout.nodes.find((node) => node.id === focusId);
   let centerX = focus?.x ?? (minX + maxX) / 2;
   let centerY = focus?.y ?? ((minY + maxY) / 2 - (top - bottom) / (2 * zoom));
-  const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
   if ((maxX - minX) * zoom <= availableWidth && (maxY - minY) * zoom <= availableHeight) {
     centerX = clamp(centerX, maxX - (width / 2 - side) / zoom, minX + (width / 2 - side) / zoom);
     centerY = clamp(centerY, maxY - (height / 2 - bottom) / zoom, minY + (height / 2 - top) / zoom);
@@ -291,7 +297,11 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
   useEffect(() => {
     if (!size.width || !size.height || !layout.nodes.length) return;
     const frame = requestAnimationFrame(() => {
-      const fit = viewportFit(layout, size.width, size.height, focusRequest?.id ?? null, language);
+      const currentCenter = graphRef.current?.centerAt();
+      const currentZoom = graphRef.current?.zoom();
+      const current = initializedRef.current && !focusRequest && currentCenter && currentZoom
+        ? { ...currentCenter, zoom: currentZoom } : undefined;
+      const fit = viewportFit(layout, size.width, size.height, focusRequest?.id ?? null, current);
       const duration = initializedRef.current ? 360 : 0;
       graphRef.current?.zoom(fit.zoom, duration);
       graphRef.current?.centerAt(fit.x, fit.y, duration);
@@ -300,7 +310,9 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
       initializedRef.current = true;
     });
     return () => cancelAnimationFrame(frame);
-  }, [layout, size.width, size.height, focusRequest, language, requestMotionFrame]);
+  }, [layout, size.width, size.height, focusRequest, requestMotionFrame]);
+
+  useEffect(() => { requestMotionFrame(); }, [language, requestMotionFrame]);
 
   const graphData = useMemo(() => {
     const previous = renderedNodesRef.current;
@@ -313,10 +325,10 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
     }
     const nodes: CanvasNode[] = layout.nodes.map((node) => {
       const prior = previous.get(node.id);
-      const parent = node.parentId ? previous.get(node.parentId) ?? nextById.get(node.parentId) : null;
+      const parent = node.parentId ? nextById.get(node.parentId) : null;
       const isNew = !prior && Boolean(node.parentId);
-      const x = prior?.x ?? (isNew ? parent?.x ?? 0 : node.x);
-      const y = prior?.y ?? (isNew ? parent?.y ?? 0 : node.y);
+      const x = prior?.x ?? (isNew ? parent?.targetX ?? 0 : node.x);
+      const y = prior?.y ?? (isNew ? parent?.targetY ?? 0 : node.y);
       const canvasNode: CanvasNode = {
         id: node.id, kind: node.data.kind, item: node.data,
         hiddenChildren: Boolean(node.data.children?.length && !expandedIds.has(node.id)),
@@ -374,8 +386,8 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
       const motion: NodeMotion = sameTarget ? { ...existing, node } : {
         node, x: node.x, y: node.y, scale: node.renderScale, alpha: node.renderAlpha,
         targetX: node.targetX, targetY: node.targetY, targetScale: node.targetScale, targetAlpha: node.targetAlpha,
-        start: now + (node.isNew && !orbitClosing ? node.sproutOrder * (node.kind === "action" ? 25 : 35) : 0),
-        duration: node.kind === "action" ? 180 : node.isNew ? 450 : 320,
+        start: now + (node.isNew && !orbitClosing ? node.sproutOrder * (node.kind === "action" ? 25 : 30) : 0),
+        duration: node.kind === "action" ? 180 : node.isNew ? 380 : 320,
       };
       const complete = reducedMotionRef.current || now >= motion.start + motion.duration;
       const stationary = !existing && Math.abs(node.x - node.targetX) < 0.01 && Math.abs(node.y - node.targetY) < 0.01 &&

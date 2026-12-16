@@ -1,5 +1,4 @@
 import type { PortfolioTreeNode, RadialLayout, RadialLayoutNode } from "@/entities/graph/model/types";
-import type { Language } from "@/entities/profile/model/types";
 
 const FULL_CIRCLE = 2 * Math.PI;
 const BOX_GAP = 10;
@@ -14,18 +13,19 @@ interface Bounds { left: number; right: number; top: number; bottom: number }
 interface Branch { node: PortfolioTreeNode; children: Branch[]; weight: number; bounds: Bounds }
 const radii: Record<PortfolioTreeNode["kind"], number> = { root: 43, category: 21, branch: 17, leaf: 12 };
 
-/** Matches the circle and the canvas label's 150px world-space width cap. */
-export function nodeVisualBounds(node: PortfolioTreeNode, language: Language): Bounds {
+/** Uses the widest localized label so one layout clears both languages. */
+export function nodeVisualBounds(node: PortfolioTreeNode): Bounds {
   const radius = radii[node.kind];
   const fontSize = node.kind === "root" ? 14 : 12;
-  const labelWidth = Math.min(150, Array.from(node.label[language] ?? "").length * fontSize * 0.6);
+  const estimateWidth = (label: string) => Math.min(150, Array.from(label).length * fontSize * 0.6);
+  const labelWidth = Math.max(estimateWidth(node.label.vi), estimateWidth(node.label.en));
   const halfWidth = Math.max(radius + 3, labelWidth / 2 + 9);
   return { left: -halfWidth, right: halfWidth, top: -radius - (node.kind === "root" ? 14 : 10), bottom: radius + 10 + fontSize + 6 };
 }
 
-function visibleBranch(node: PortfolioTreeNode, expandedIds: ReadonlySet<string>, language: Language): Branch {
-  const bounds = nodeVisualBounds(node, language);
-  const children = expandedIds.has(node.id) ? (node.children ?? []).map((child) => visibleBranch(child, expandedIds, language)) : [];
+function fullBranch(node: PortfolioTreeNode): Branch {
+  const bounds = nodeVisualBounds(node);
+  const children = (node.children ?? []).map(fullBranch);
   return { node, children, bounds, weight: bounds.right - bounds.left + BOX_GAP + children.reduce((sum, child) => sum + child.weight, 0) };
 }
 
@@ -45,8 +45,8 @@ function pushFromCollision(node: RadialLayoutNode, dx: number, dy: number, bound
   clampToWorld(node, bounds);
 }
 
-/** Allocates weighted subtree sectors and separates padded circle and label boxes. */
-export function computeRadialLayout(root: PortfolioTreeNode, expandedIds: ReadonlySet<string>, language: Language = "vi"): RadialLayout {
+/** Computes fixed coordinates for the entire in-memory tree. */
+export function computeRadialLayout(root: PortfolioTreeNode): RadialLayout {
   const nodes: RadialLayoutNode[] = [];
   const links: RadialLayout["links"] = [];
   const bounds = new Map<string, Bounds>();
@@ -85,9 +85,9 @@ export function computeRadialLayout(root: PortfolioTreeNode, expandedIds: Readon
     });
   }
 
-  place(visibleBranch(root, expandedIds, language), null, 0, FULL_CIRCLE, 0);
+  place(fullBranch(root), null, 0, FULL_CIRCLE, 0);
 
-  // Fixed ordering and iteration limit make edit-mode recalculation deterministic.
+  // Fixed ordering and iteration limit keep full-tree placement deterministic.
   for (let iteration = 0; iteration < 80; iteration++) {
     let moved = false;
     for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) {
@@ -116,10 +116,16 @@ export function computeRadialLayout(root: PortfolioTreeNode, expandedIds: Readon
   return { nodes, links };
 }
 
-/** Revision invalidates memoized callers while coordinates remain deterministic. */
-export function recalculateLayout(root: PortfolioTreeNode, expandedIds: ReadonlySet<string>, language: Language = "vi", revision = 0): RadialLayout {
-  void revision;
-  return computeRadialLayout(root, expandedIds, language);
+/** Filters a precomputed preorder layout without changing any node coordinates. */
+export function filterVisibleLayout(fullLayout: RadialLayout, expandedIds: ReadonlySet<string>): RadialLayout {
+  const visibleIds = new Set<string>();
+  const nodes = fullLayout.nodes.filter((node) => {
+    if (node.parentId !== null && (!visibleIds.has(node.parentId) || !expandedIds.has(node.parentId))) return false;
+    visibleIds.add(node.id);
+    return true;
+  });
+  const links = fullLayout.links.filter((link) => visibleIds.has(link.source) && visibleIds.has(link.target));
+  return { nodes, links };
 }
 
 /** Returns root-to-target breadcrumbs, or an empty path when the ID is unknown. */

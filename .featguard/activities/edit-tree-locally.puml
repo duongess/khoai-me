@@ -2,7 +2,7 @@
 title Edit Portfolio Tree Locally
 start
 :Run the site in development and enable Edit Mode;
-:Show authoring controls only in Edit Mode;
+:Show authoring controls without a manual Recalculate Layout button;
 :Use the shared per-node 220 millisecond click guard;
 :Single click a collapsed node to show direct children without opening the editor;
 :Double click any node with children to reveal its full subtree without opening the editor;
@@ -11,9 +11,9 @@ start
 repeat
   :Edit bilingual fields, tags, links, avatars, orbit actions, or CSS hex fallback color;
   :Use synchronized native color picker and hex text field or reset to white;
-  :Update the in-memory tree and localized bounded layout;
+  :Update the in-memory tree and recompute full-tree coordinates from bilingual-max label boxes;
   if (Add child or confirm deletion?) then (yes)
-    :Change the in-memory tree and recalculate visible subtree positions;
+    :Change the in-memory tree, recompute the full layout once, and filter visible nodes;
   endif
 repeat while (Continue editing?) is (yes)
 :Validate IDs, bilingual fields, links, avatars, actions, and CSS hex node colors;

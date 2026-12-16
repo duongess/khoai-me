@@ -103,8 +103,12 @@ note right of OrbitMotion
   leaf's ancestor path, which uses an accent stroke.
 end note
 note right of HighlightPath
-  A second double click toggles the path off.
-  Background click or Escape with no drawer clears it.
+  Double clicking another leaf switches the path;
+  a second double click on the same leaf toggles it off.
+  A clean empty canvas click under 5 px movement
+  clears the path and closes detail selection.
+  Dragging preserves the path. Escape clears it
+  when no drawer is open. Every change wakes the canvas.
 end note
 note right of WorldPan
   The camera eases toward a bounded target.

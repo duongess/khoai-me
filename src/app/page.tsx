@@ -221,6 +221,13 @@ export default function Home() {
     clickTimersRef.current.set(id, timer);
   }
 
+  function dismissCanvasBackground() {
+    clearClickTimers();
+    setHighlightedLeafId(null);
+    setSelectedId(null);
+    setEditorSelectedId(null);
+  }
+
   useEffect(() => {
     const syncFromUrl = (initial: boolean) => {
       clearClickTimers();
@@ -246,7 +253,7 @@ export default function Home() {
   useEffect(() => { if (hydrated) writeUrlState({ nodeId: selectedId, language }); }, [selectedId, language, hydrated]);
   useEffect(() => { document.documentElement.lang = language; }, [language]);
   return <div className="tree-app is-graph">
-    <GraphCanvas layout={layout} expandedIds={expandedIds} language={language} selectedId={editMode ? editorSelectedId : selectedId} activeBranchId={activeBranchId} focusRequest={focusRequest} editMode={editMode} highlightedNodeIds={highlightedNodeIds} highlightedEdgeKeys={highlightedEdgeKeys} onNode={handleCanvasNode} onBackgroundClick={() => setHighlightedLeafId(null)} onDetails={(id) => editMode ? selectForEdit(id) : revealNode(id)} onAddChild={addChild} onDeleteNode={requestDeleteNode} />
+    <GraphCanvas layout={layout} expandedIds={expandedIds} language={language} selectedId={editMode ? editorSelectedId : selectedId} activeBranchId={activeBranchId} focusRequest={focusRequest} editMode={editMode} highlightedNodeIds={highlightedNodeIds} highlightedEdgeKeys={highlightedEdgeKeys} onNode={handleCanvasNode} onBackgroundClick={dismissCanvasBackground} onDetails={(id) => editMode ? selectForEdit(id) : revealNode(id)} onAddChild={addChild} onDeleteNode={requestDeleteNode} />
     {showControls && <div className="top-controls-stack">
       <FloatingControls language={language} query={query} results={searchResults} onQuery={setQuery} onSelect={(id) => editMode ? selectForEdit(id) : revealNode(id)} onLanguage={setLanguage} />
       {breadcrumbPath.length > 1 && <nav className="breadcrumb-hud hud-enter" aria-label={language === "vi" ? "Đường dẫn" : "Breadcrumbs"}>{breadcrumbPath.map((node, index) => <span key={node.id}>{index > 0 && <ChevronRight size={13} />}<button onClick={() => revealNode(node.id)} aria-current={index === breadcrumbPath.length - 1 ? "page" : undefined}>{t(node.label, language)}</button></span>)}</nav>}

@@ -72,6 +72,7 @@ ExpandAll ..> ExpandSubtree : root case
 Expand ..> Explore : 220ms guard on every node
 ExpandSubtree ..> Explore : any node with children
 HighlightPath ..> Explore : leaf double click; no drawer
+HighlightPath ..> Inspect : clean background click closes details
 Search ..> Inspect : reveals result
 DeepLink ..> Inspect : opens node
 Orbit ..> Explore : extends
@@ -118,6 +119,14 @@ Quality ..> Validate : includes
 Release ..> Quality : requires success
 Release ..> Bump : requires version change
 Deploy ..> Bump : checks version line
+note right of HighlightPath
+  Double clicking another leaf switches the path;
+  double clicking the same leaf again clears it.
+  A clean empty-canvas click under 5px travel
+  clears the highlight and detail selection.
+  Dragging preserves them. Highlight changes wake
+  the idle canvas for a next-frame repaint.
+end note
 note right of OrbitMotion
   Non-path graph edges remain subtle slate.
   A selected leaf path uses a luminous accent.

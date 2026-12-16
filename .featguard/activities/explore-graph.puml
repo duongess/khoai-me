@@ -45,7 +45,9 @@ repeat
       :Reveal controls and stop drawing the intro cue if root expanded;
     endif
   endif
-  :Clear the leaf highlight on a background click or Escape with no drawer open;
+  :On a clean empty-canvas click under 5px total travel, cancel pending clicks, clear the leaf highlight, and close detail selection;
+  :Preserve both on a drag; Escape clears the path when no drawer is open;
+  :Wake the idle renderer whenever the highlighted path changes;
   :Draw highlighted ancestor edges and rings with accent; keep all other edges slate;
 repeat while (Continue exploring?) is (yes)
 stop

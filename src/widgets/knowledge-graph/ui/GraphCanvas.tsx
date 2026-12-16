@@ -46,7 +46,7 @@ interface NodeMotion {
 }
 interface RingMotion { node: CanvasNode; from: number; to: number; start: number }
 interface Camera { x: number; y: number; zoom: number }
-interface PanPointer { id: number; x: number; y: number; time: number; moved: boolean }
+interface PanPointer { id: number; x: number; y: number; time: number; distance: number; moved: boolean }
 
 interface Props {
   layout: RadialLayout;
@@ -188,6 +188,7 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
   const viewportSizeRef = useRef({ width: 0, height: 0 });
   const isPanningRef = useRef(false);
   const movingPointerTargetRef = useRef<{ id: string; x: number; y: number; time: number } | null>(null);
+  const backgroundHandledRef = useRef(false);
   const idlePauseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const libraryRunningRef = useRef(true);
   const renderedNodesRef = useRef(new Map<string, CanvasNode>());
@@ -392,7 +393,11 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
   }, [layout, size.width, size.height, focusRequest, requestMotionFrame]);
 
   useEffect(() => { requestMotionFrame(); }, [language, requestMotionFrame]);
-  useEffect(() => { requestMotionFrame(); }, [highlightedNodeIds, highlightedEdgeKeys, requestMotionFrame]);
+  useEffect(() => {
+    graphRef.current?.resumeAnimation();
+    libraryRunningRef.current = true;
+    requestMotionFrame();
+  }, [highlightedNodeIds, highlightedEdgeKeys, requestMotionFrame]);
 
   function isHighlightedEdge(link: CanvasLink): boolean {
     if (link.orbit) return false;
@@ -558,6 +563,7 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
     } else scheduleClose();
   }
   function startPan(event: React.PointerEvent<HTMLDivElement>) {
+    backgroundHandledRef.current = false;
     wakeGraph();
     if (event.button !== 0 || hitTestPointer(event.clientX, event.clientY)) return;
     const center = graphRef.current?.centerAt();
@@ -566,7 +572,7 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
     if (!targetCameraRef.current) targetCameraRef.current = { ...center, zoom };
     if (!renderCameraRef.current) renderCameraRef.current = { ...center, zoom };
     panVelocityRef.current = { x: 0, y: 0 };
-    panPointerRef.current = { id: event.pointerId, x: event.clientX, y: event.clientY, time: performance.now(), moved: false };
+    panPointerRef.current = { id: event.pointerId, x: event.clientX, y: event.clientY, time: performance.now(), distance: 0, moved: false };
     isPanningRef.current = true;
     setIsPanning(true);
     event.currentTarget.setPointerCapture(event.pointerId);
@@ -581,6 +587,8 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
     const elapsed = Math.max(8, now - pointer.time);
     pointer.x = event.clientX; pointer.y = event.clientY; pointer.time = now;
     if (!dx && !dy) return;
+    pointer.distance += Math.hypot(dx, dy);
+    if (pointer.distance < 5) return;
     pointer.moved = true;
     const bounded = clampCamera(camera.x - dx / camera.zoom, camera.y - dy / camera.zoom,
       camera.zoom, viewportSizeRef.current.width, viewportSizeRef.current.height, worldBoundsRef.current);
@@ -592,6 +600,10 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
   }
   function endPan(event: React.PointerEvent<HTMLDivElement>, cancelled = false) {
     const pointer = panPointerRef.current;
+    if (pointer) {
+      pointer.distance += Math.hypot(event.clientX - pointer.x, event.clientY - pointer.y);
+      if (pointer.distance >= 5) pointer.moved = true;
+    }
     const container = event.currentTarget;
     const capturedId = pointer?.id ?? event.pointerId;
     if (container.hasPointerCapture(capturedId)) {
@@ -605,6 +617,17 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
       hoveredIdRef.current = null; hoveredBubbleRef.current = false;
       setHoveredId(null); setHoveredBubble(false);
     } else updatePointerHover(event.clientX, event.clientY);
+    if (!cancelled && pointer && pointer.distance < 5 && !hitTestPointer(event.clientX, event.clientY)) {
+      backgroundHandledRef.current = true;
+      const target = movingPointerTargetRef.current;
+      if (target && performance.now() - target.time <= 220 && Math.hypot(event.clientX - target.x, event.clientY - target.y) <= 8) onNode(target.id);
+      else {
+        withinOrbitRef.current = false;
+        setOrbitNodeId(null);
+        setOrbitClosing(false);
+        onBackgroundClick();
+      }
+    }
     requestMotionFrame();
   }
   function handlePointerMove(event: React.MouseEvent<HTMLDivElement>) {
@@ -764,13 +787,11 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
       onNodeClick={(raw) => { const node = raw as CanvasNode; if (node.kind === "action") { if (node.action) activateAction(node.action); return; } onNode(node.id); }}
       onNodeRightClick={(raw, event) => { event.preventDefault(); const node = raw as CanvasNode; if (node.kind !== "action") onDetails(node.id); }}
       onBackgroundClick={(event) => {
+        if (backgroundHandledRef.current) return;
         const target = movingPointerTargetRef.current;
         if (target && performance.now() - target.time <= 220 && Math.hypot(event.clientX - target.x, event.clientY - target.y) <= 8) {
           onNode(target.id);
-          return;
         }
-        withinOrbitRef.current = false; setOrbitNodeId(null); setOrbitClosing(false);
-        onBackgroundClick();
       }}
     />}
   </div>;

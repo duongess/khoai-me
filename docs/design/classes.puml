@@ -61,6 +61,8 @@ class GraphCanvas {
   +glideAfterPointerRelease()
   +hitTestPointer(x, y)
   +releaseCaptureAndRefreshHover()
+  +dismissOnCleanBackgroundClick()
+  +wakeRendererOnHighlightChange()
   +renderNodeAvatar(id)
   +renderSolidColorFallback(id)
   +renderLinkAvatar(id)
@@ -101,6 +103,7 @@ class Home {
   +expandSubtree(id)
   +handleCanvasNode(id)
   +clearLeafHighlight()
+  +dismissCanvasBackground()
   +confirmDeleteNode()
 }
 class FloatingControls {

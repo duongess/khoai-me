@@ -192,7 +192,7 @@ export default function Home() {
       <GraphCanvas layout={layout} expandedIds={expandedIds} language={language} selectedId={editMode ? editorSelectedId : selectedId} activeBranchId={activeBranchId} activePath={breadcrumbPath} focusRequest={focusRequest} editMode={editMode} onNode={handleCanvasNode} onDetails={(id) => editMode ? selectForEdit(id) : revealNode(id)} onAddChild={addChild} onDeleteNode={requestDeleteNode} />
     </> : <TreeListView root={root} language={language} onDetails={(id) => revealNode(id)} onGraph={(id) => revealNode(id, true)} />}
     <div className="top-controls-stack">
-      <FloatingControls language={language} view={view} query={query} results={searchResults} onQuery={setQuery} onSelect={(id) => editMode ? selectForEdit(id) : revealNode(id, true)} onView={changeView} onLanguage={setLanguage} onRecalculate={recalculateGraph} />
+      <FloatingControls language={language} view={view} query={query} results={searchResults} onQuery={setQuery} onSelect={(id) => editMode ? selectForEdit(id) : revealNode(id, true)} onView={changeView} onLanguage={setLanguage} />
       {view === "graph" && breadcrumbPath.length > 1 && <nav className="breadcrumb-hud" aria-label={language === "vi" ? "Đường dẫn" : "Breadcrumbs"}>{breadcrumbPath.map((node, index) => <span key={node.id}>{index > 0 && <ChevronRight size={13} />}<button onClick={() => revealNode(node.id)} aria-current={index === breadcrumbPath.length - 1 ? "page" : undefined}>{t(node.label, language)}</button></span>)}</nav>}
     </div>
     {!editMode && selectedNode && <TreeInspector node={selectedNode} path={selectedPath} language={language} onClose={() => setSelectedId(null)} onSelect={(id) => revealNode(id)} />}

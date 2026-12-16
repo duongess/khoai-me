@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { List, Network, RotateCcw, Search, X } from "lucide-react";
+import { List, Network, Search, X } from "lucide-react";
 import type { PortfolioTreeNode } from "@/entities/graph/model/types";
 import type { Language } from "@/entities/profile/model/types";
 import type { ViewMode } from "@/features/url-state-sync/lib/urlState";
@@ -21,10 +21,9 @@ interface Props {
   onSelect: (id: string) => void;
   onView: (view: ViewMode) => void;
   onLanguage: (language: Language) => void;
-  onRecalculate: () => void;
 }
 
-export function FloatingControls({ language, view, query, results, onQuery, onSelect, onView, onLanguage, onRecalculate }: Props) {
+export function FloatingControls({ language, view, query, results, onQuery, onSelect, onView, onLanguage }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [focused, setFocused] = useState(false);
   const c = copy[language];
@@ -58,7 +57,6 @@ export function FloatingControls({ language, view, query, results, onQuery, onSe
         {results.length ? results.map(({ node, path }) => <button key={node.id} role="option" aria-selected="false" onClick={() => choose(node.id)}><span className={`result-glyph kind-${node.kind}`} /><span className="result-copy"><strong>{t(node.label, language)}</strong><small>{path.slice(0, -1).map((item) => t(item.label, language)).join(" / ")}</small></span><span className="result-arrow">↗</span></button>) : <p>{c.noResults}</p>}
       </div>}
     </div>
-    <button className="recalculate-control" onClick={onRecalculate} disabled={view !== "graph"} title={language === "vi" ? "Sắp xếp lại" : "Recalculate Layout"} aria-label={language === "vi" ? "Sắp xếp lại" : "Recalculate Layout"}><RotateCcw size={15} /><span>{language === "vi" ? "Sắp xếp lại" : "Recalculate Layout"}</span></button>
     <div className="control-divider" />
     <div className="control-toggle" role="group" aria-label={language === "vi" ? "Chế độ xem" : "View mode"}>
       <button aria-label={c.graph} title={c.graph} className={view === "graph" ? "is-active" : ""} aria-pressed={view === "graph"} onClick={() => onView("graph")}><Network size={17} /><span>{c.graph}</span></button>

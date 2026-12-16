@@ -8,7 +8,7 @@ if (Results found?) then (yes)
   :Visitor selects a result;
   :Add all ancestors to expanded IDs;
   :Switch to graph view and recompute layout;
-  :Center camera on the selected node;
+  :Fit visible nodes and keep the selected node in view;
   :Open detail drawer and write node ID to URL;
 else (no)
   :Show no results message;

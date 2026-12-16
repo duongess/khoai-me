@@ -66,9 +66,11 @@ class Home {
   +layoutRevision: number
   +revealNode(id)
   +handleCanvasNode(id)
+  +recalculateGraph()
 }
 class GraphCanvas {
   +renderFixedNodes()
+  +fitVisibleNodes()
   +focusNode(id)
   +openNodeOrbit(id)
   +renderNodeAvatar(id)
@@ -85,6 +87,7 @@ class TreeEditor {
   +editOrbitActions()
   +requestDelete(id)
   +confirmDelete()
+  +recalculateLayout()
 }
 class TreeEdits {
   +updateTreeNode(root, id, change)
@@ -98,7 +101,6 @@ class FloatingControls {
   +search()
   +switchView()
   +switchLanguage()
-  +recalculateLayout()
 }
 class TreeInspector {
   +showNode()

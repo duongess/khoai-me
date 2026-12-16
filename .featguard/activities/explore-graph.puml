@@ -3,16 +3,15 @@ title Explore Radial Tree
 start
 :Load rooted bilingual portfolio tree;
 :Expand root only;
-:Compute deterministic sector layout;
-:Render fixed nodes on a clean full-screen canvas;
+:Compute compact parent-centric radial layout;
+:Fit visible node bounds within the fixed viewport;
+:Render fixed nodes on the full-screen canvas;
 repeat
   :Visitor pans, zooms, hovers, or selects a node;
-  if (Recalculate Layout selected?) then (yes)
-    :Recompute deterministic layout and center the root;
-  endif
   if (Collapsed node with children clicked?) then (yes)
     :Expand its direct children without collapsing existing branches;
-    :Recompute visible layout and update breadcrumb;
+    :Recompute layout and fit all visible nodes;
+    :Update breadcrumb;
   else (no)
     if (Expanded node or leaf clicked?) then (yes)
       :Open detail drawer and write node ID to URL;

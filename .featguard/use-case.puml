@@ -37,12 +37,12 @@ Visitor --> List
 Visitor --> Language
 Visitor --> DeepLink
 Visitor --> Orbit
-Visitor --> Recalculate
+Maintainer --> Recalculate
 Expand ..> Explore : extends
 Search ..> Inspect : reveals result
 DeepLink ..> Inspect : opens node
 Orbit ..> Explore : extends
-Recalculate ..> Explore : recomputes
+Recalculate ..> EditTree : development only
 Maintainer --> TreeData
 Maintainer --> EditTree
 Maintainer --> ConfirmDelete

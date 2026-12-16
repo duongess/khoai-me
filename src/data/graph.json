@@ -59,17 +59,7 @@
                 "vi": "khoai-fish",
                 "en": "khoai-fish"
               },
-              "orbitActions": [
-                {
-                  "id": "inspect",
-                  "label": {
-                    "vi": "Chi tiết",
-                    "en": "Inspect"
-                  },
-                  "icon": "info",
-                  "actionType": "inspect"
-                }
-              ]
+              "orbitActions": []
             },
             {
               "id": "khoai-fingerprint-core",

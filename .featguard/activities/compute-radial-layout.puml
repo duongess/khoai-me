@@ -1,15 +1,17 @@
 @startuml
-title Compute Deterministic Radial Tree Layout
+title Compute Compact Radial Tree Layout
 start
 :Receive rooted tree and expanded node IDs;
 :Visit only the root and children of expanded nodes;
-:Count visible subtree leaf weights;
-:Allocate proportional angular sectors in child order;
-:Center the first root branch straight up;
-:Place each depth on one concentric ring;
-:Increase ring radius until adjacent node labels have minimum separation;
-:Convert angles and ring radii to Cartesian coordinates;
 :Lock the root at coordinate (0, 0);
+:Place first-level children evenly on a 145px ring;
+:Point the first visible branch straight up;
+repeat
+  :Read visible children of a deeper parent;
+  :Find the parent's outward angle from the root;
+  :Choose a sibling spread from count and clamp it to the parent's sector;
+  :Place children with short steps from the parent;
+repeat while (More expanded descendants?) is (yes)
 :Return visible nodes and parent links without mutating source data;
 stop
 @enduml

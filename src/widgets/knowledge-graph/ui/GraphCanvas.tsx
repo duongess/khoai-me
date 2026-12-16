@@ -71,11 +71,26 @@ function actionsForNode(node: PortfolioTreeNode, editMode: boolean): { id: strin
     id: `social:${social.id}`,
     action: { parentId: node.id, label: { vi: social.label, en: social.label }, icon: social.icon, url: social.url, type: "link" as const },
   })) : [];
-  const inspect = configured.some(({ action }) => action.type === "inspect") ? [] : [{
-    id: "inspect",
-    action: { parentId: node.id, label: { vi: "Chi tiết", en: "Inspect" }, icon: "info", type: "inspect" as const },
-  }];
-  return [...socials, ...configured, ...links, ...inspect];
+  return [...socials, ...configured, ...links];
+}
+
+function viewportFit(layout: RadialLayout, width: number, height: number, focusId: string | null) {
+  const side = 90, top = 110, bottom = 90;
+  const minX = Math.min(...layout.nodes.map((node) => node.x));
+  const maxX = Math.max(...layout.nodes.map((node) => node.x));
+  const minY = Math.min(...layout.nodes.map((node) => node.y));
+  const maxY = Math.max(...layout.nodes.map((node) => node.y));
+  const zoom = Math.min(1.2, Math.max(1, width - side * 2) / Math.max(1, maxX - minX),
+    Math.max(1, height - top - bottom) / Math.max(1, maxY - minY));
+  const focus = layout.nodes.find((node) => node.id === focusId);
+  const centerX = focus?.x ?? (minX + maxX) / 2;
+  const centerY = focus?.y ?? ((minY + maxY) / 2 - (top - bottom) / (2 * zoom));
+  const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+  return {
+    zoom,
+    x: clamp(centerX, maxX - (width / 2 - side) / zoom, minX + (width / 2 - side) / zoom),
+    y: clamp(centerY, maxY - (height / 2 - bottom) / zoom, minY + (height / 2 - top) / zoom),
+  };
 }
 
 export default function GraphCanvas({ layout, expandedIds, language, selectedId, activeBranchId, activePath, focusRequest, editMode, onNode, onDetails, onAddChild, onDeleteNode }: Props) {
@@ -83,7 +98,6 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
   const graphRef = useRef<ForceGraphMethods | undefined>(undefined);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const withinOrbitRef = useRef(false);
-  const initializedRef = useRef(false);
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [orbitNodeId, setOrbitNodeId] = useState<string | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
@@ -113,23 +127,14 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
   useEffect(() => () => { if (closeTimerRef.current) clearTimeout(closeTimerRef.current); }, []);
 
   useEffect(() => {
-    if (!size.width || initializedRef.current) return;
-    const timer = window.setTimeout(() => {
-      if (!graphRef.current) return;
-      graphRef.current.zoom(size.width < 700 ? 0.66 : 0.95, 0);
-      if (!focusRequest) graphRef.current.centerAt(0, 0, 0);
-      initializedRef.current = true;
-    }, 180);
-    return () => window.clearTimeout(timer);
-  }, [size.width, focusRequest]);
-
-  useEffect(() => {
-    if (!focusRequest) return;
-    const target = layout.nodes.find((node) => node.id === focusRequest.id);
-    if (!target) return;
-    const frame = requestAnimationFrame(() => graphRef.current?.centerAt(target.x, target.y, 540));
+    if (!size.width || !size.height || !layout.nodes.length) return;
+    const frame = requestAnimationFrame(() => {
+      const fit = viewportFit(layout, size.width, size.height, focusRequest?.id ?? null);
+      graphRef.current?.zoom(fit.zoom, 0);
+      graphRef.current?.centerAt(fit.x, fit.y, 0);
+    });
     return () => cancelAnimationFrame(frame);
-  }, [focusRequest, layout]);
+  }, [layout, size.width, size.height, focusRequest]);
 
   const graphData = useMemo(() => {
     const nodes: CanvasNode[] = layout.nodes.map((node) => ({
@@ -246,7 +251,7 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
     ctx.restore();
   }
 
-  return <div ref={containerRef} className="radial-canvas" onMouseMove={handlePointerMove} onMouseLeave={() => { withinOrbitRef.current = false; scheduleClose(); }}>
+  return <div ref={containerRef} className="radial-canvas w-screen h-screen overflow-hidden" onMouseMove={handlePointerMove} onMouseLeave={() => { withinOrbitRef.current = false; scheduleClose(); }}>
     {size.width > 0 && <ForceGraph2D
       ref={graphRef}
       graphData={graphData}
@@ -256,7 +261,7 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
       cooldownTicks={0}
       autoPauseRedraw={false}
       enableNodeDrag={false}
-      minZoom={0.42}
+      minZoom={0.1}
       maxZoom={2.4}
       nodeCanvasObjectMode={() => "replace"}
       nodeCanvasObject={(node, ctx, scale) => drawNode(node as CanvasNode, ctx, scale)}
@@ -265,8 +270,8 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
       linkColor={(link) => { const item = link as CanvasLink; return item.orbit ? "#BEF26455" : highlightedLinks.has(`${endpointId(item.source)}->${endpointId(item.target)}`) ? "#BEF264" : "#52727A66"; }}
       linkWidth={(link) => { const item = link as CanvasLink; return highlightedLinks.has(`${endpointId(item.source)}->${endpointId(item.target)}`) ? 2.2 : 1.1; }}
       linkLineDash={(link) => (link as CanvasLink).orbit ? [2, 5] : null}
-      onNodeHover={(raw) => { const node = raw as CanvasNode | null; setHoveredId(node?.kind === "action" ? node.action?.parentId ?? null : node?.id ?? null); if (node?.kind === "action") { withinOrbitRef.current = true; cancelClose(); } else if (node) { withinOrbitRef.current = true; cancelClose(); setOrbitNodeId(node.id); } else scheduleClose(); }}
-      onNodeClick={(raw) => { const node = raw as CanvasNode; if (node.kind === "action") { if (node.action) activateAction(node.action); return; } setOrbitNodeId(node.id); onNode(node.id); }}
+      onNodeHover={(raw) => { const node = raw as CanvasNode | null; setHoveredId(node?.kind === "action" ? node.action?.parentId ?? null : node?.id ?? null); if (node?.kind === "action") { withinOrbitRef.current = true; cancelClose(); } else if (node) { withinOrbitRef.current = true; cancelClose(); setOrbitNodeId(node.item && actionsForNode(node.item, editMode).length ? node.id : null); } else scheduleClose(); }}
+      onNodeClick={(raw) => { const node = raw as CanvasNode; if (node.kind === "action") { if (node.action) activateAction(node.action); return; } setOrbitNodeId(node.item && actionsForNode(node.item, editMode).length ? node.id : null); onNode(node.id); }}
       onNodeRightClick={(raw, event) => { event.preventDefault(); const node = raw as CanvasNode; if (node.kind !== "action") onDetails(node.id); }}
       onBackgroundClick={() => { withinOrbitRef.current = false; setOrbitNodeId(null); }}
     />}

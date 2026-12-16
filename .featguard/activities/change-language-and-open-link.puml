@@ -7,7 +7,7 @@ if (Language missing?) then (yes)
 endif
 if (Valid node ID present?) then (yes)
   :Expand its ancestors and select the node;
-  :Switch to graph and focus the node;
+  :Switch to graph, fit visible nodes, and keep the node in view;
   :Open its drawer;
 endif
 :Visitor changes language or view;

@@ -55,7 +55,6 @@ export function TreeInspector({ node, path, language, onClose, onSelect, editCon
         {node.content && <div className="drawer-section"><span className="drawer-section-label">{c.about}</span><div className="drawer-content">{t(node.content, language)}</div></div>}
         {node.tags?.length ? <div className="drawer-section"><span className="drawer-section-label">TAGS / {c.tech.toUpperCase()}</span><div className="drawer-tags">{node.tags.map((tag) => <span key={tag}>{tag}</span>)}</div></div> : null}
         {node.links?.length ? <div className="drawer-section"><span className="drawer-section-label">LINKS</span><div className="drawer-links">{node.links.map((link) => <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer"><span>{t(link.label, language)}</span><ExternalLink size={16} /></a>)}</div></div> : null}
-        {node.socials?.length ? <div className="drawer-section"><span className="drawer-section-label">SOCIALS</span><div className="drawer-links">{node.socials.map((social) => <a key={social.id} href={social.url} target="_blank" rel="noopener noreferrer"><span>{social.label}</span><ExternalLink size={16} /></a>)}</div></div> : null}
         <div className="drawer-share"><span className="drawer-section-label">SHAREABLE ENDPOINT</span><div><code>{endpoint.host}{endpoint.pathname}{endpoint.search}</code><button onClick={copyEndpoint} aria-label={copied ? c.copied : c.copyLink} title={copied ? c.copied : c.copyLink}>{copied ? <Check size={17} /> : <Copy size={17} />}</button></div></div>
         </>}
       </div>

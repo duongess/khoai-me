@@ -4,7 +4,7 @@
     "application-shell": {
       "id": "application-shell",
       "name": "Static portfolio application",
-      "description": "Composes the viewport-sized radial canvas over a bounded world, top-centered bilingual visitor controls, ancestor breadcrumb, global tree search, list fallback, URL state, pnpm tooling, static export, Vercel release instructions, and a development-only local editor with direct file writes or a graph.json download fallback.",
+      "description": "Composes the viewport-sized radial canvas over a bounded world, top-centered bilingual visitor controls, ancestor breadcrumb, global tree search, list fallback, URL state, pnpm tooling, static export, Vercel release instructions, and a development-only local editor. Design documents describe unified external links and alternating top hover actions without cursor tooltips.",
       "files": [
         "README.md",
         "AGENTS.md",
@@ -52,7 +52,7 @@
     "graph-exploration": {
       "id": "graph-exploration",
       "name": "Interactive radial tree exploration",
-      "description": "Renders the rooted tree on a viewport-sized canvas over a fixed 2200 by 1400 world. Node labels and fallback initials use world-space typography. The camera fits visible nodes when possible and otherwise keeps the focused branch in view while bounding zoom and pan to the world. It preserves avatars, progressive expansion, second-click details, highlighted ancestor edges, and configured hover orbit actions.",
+      "description": "Renders the rooted tree on a viewport-sized canvas over a fixed 2200 by 1400 world. Node labels and fallback initials use world-space typography, and the library cursor tooltip is disabled. The camera fits visible nodes when possible and otherwise keeps the focused branch in view while bounding zoom and pan to the world. Standard links and configured actions appear in an alternating top-centered hover fan; link bubbles show clipped link avatars when loaded and a crisp icon fallback otherwise. Development authoring actions occupy a separate outer arc.",
       "files": [
         "src/widgets/knowledge-graph/ui/GraphCanvas.tsx",
         "src/features/graph-filter/lib/filterGraph.ts"
@@ -69,18 +69,21 @@
         "The viewport minimum zoom is the greater of viewport width divided by world width and viewport height divided by world height; maximum zoom is at least 2.5.",
         "Camera pan keeps all viewport edges inside the 2200 by 1400 world at every zoom level.",
         "On layout or viewport changes, the camera fits visible nodes with label and control clearance where world zoom bounds permit; otherwise it keeps the focused branch in view.",
-        "Browsing hover shows only configured orbit actions, links, and root socials; a node without configured actions shows no orbit bubble, and no Inspect action is generated automatically.",
+        "The graph library nodeLabel returns an empty string, so nodes and orbit bubbles have no floating cursor tooltip.",
+        "Browsing hover shows only configured orbit actions and standard links; a node without configured actions shows no orbit bubble, and no Inspect action is generated automatically.",
+        "Orbit bubbles start above the node and alternate right then left by tier within the upper or side arc, clear of the label below.",
         "Configured orbit actions retain a safe pointer radius and a 200 millisecond close delay.",
-        "Root socials remain link actions; edit mode shows Add Child on every node and Delete Node only on non-root nodes.",
+        "Root links use the same orbit logic as other node links; edit mode also shows Add Child on every node and Delete Node only on non-root nodes on a separate outer arc.",
         "Delete orbit actions request confirmation and never remove a node immediately.",
         "Node avatars display as clipped circles when loaded and fall back to a monogram when absent or unavailable.",
-        "Collapsed tree nodes show a visual expansion indicator, and node dragging is disabled."
+        "Collapsed tree nodes show a visual expansion indicator, and node dragging is disabled.",
+        "Link orbit bubbles clip loaded link avatar images to their circles and show a readable link icon while an avatar is absent, loading, or unavailable."
       ]
     },
     "graph-model": {
       "id": "graph-model",
       "name": "Knowledge graph and rooted portfolio tree model",
-      "description": "Defines the bilingual rooted portfolio tree with optional per-node avatars and orbit actions. A pure TypeScript engine places visible siblings in outward radial sectors with adaptive arc and chord clearance, then bounds their coordinates within a fixed 2200 by 1400 world. The legacy pure flat graph builder remains for compatibility.",
+      "description": "Defines the bilingual rooted portfolio tree with standard bilingual links on every node, including root. Links may have optional per-link avatar URLs; nodes may have optional avatars and orbit actions. A pure TypeScript engine places visible siblings in outward radial sectors with adaptive arc and chord clearance, then bounds their coordinates within a fixed 2200 by 1400 world. The legacy pure flat graph builder remains for compatibility.",
       "files": [
         "src/entities/graph/model/types.ts",
         "src/entities/graph/lib/buildGraph.ts",
@@ -100,8 +103,10 @@
         "Deeper child sectors fan outward from the parent's radial direction and widen with sibling count up to 210 degrees.",
         "Every computed node coordinate stays within the 2200 by 1400 world frame with 100px inset padding.",
         "Portfolio tree nodes do not store manual fx or fy coordinates.",
+        "Every node, including root, stores external links only in the standard bilingual links array; the rooted tree has no socials field.",
         "Per-node avatar URLs and orbit action labels are optional; orbit action labels contain both Vietnamese and English text.",
-        "The legacy flat graph builder remains pure and shares technology nodes by tag."
+        "The legacy flat graph builder remains pure and shares technology nodes by tag.",
+        "Standard links may carry an optional non-empty avatarUrl without changing their bilingual label and URL contract."
       ]
     },
     "portfolio-content": {
@@ -124,7 +129,7 @@
     "portfolio-views": {
       "id": "portfolio-views",
       "name": "Portfolio detail and list views",
-      "description": "Shows localized rooted tree details in a shareable slide-over drawer and an accessible nested list view. The shared TreeInspector shell accepts development-only inline editing content without changing the visitor detail view; legacy portfolio view components remain in the repository.",
+      "description": "Shows localized rooted tree details in a shareable slide-over drawer and an accessible nested list view. The detail drawer reads all node links, including root links, from the standard bilingual links array. The shared TreeInspector shell accepts development-only inline editing content without changing the visitor detail view; legacy portfolio view components remain in the repository.",
       "files": [
         "src/widgets/node-inspector/ui/NodeInspector.tsx",
         "src/widgets/classic-cv-view/ui/ClassicCvView.tsx",
@@ -139,6 +144,7 @@
         "The active tree node opens in a page-local drawer or mobile modal with its ancestor path.",
         "Development editing uses the same detail sidebar shell with editable content; visitor details remain read-only.",
         "The new list and graph views use the same rooted tree data.",
+        "Every node, including root, displays its external links from the same localized links array.",
         "External links open safely in a new tab.",
         "A share control copies a production deep link for the active node."
       ]
@@ -146,7 +152,7 @@
     "tree-editor": {
       "id": "tree-editor",
       "name": "Local visual tree editor",
-      "description": "Provides development-only authoring inside the shared detail sidebar and toolbar. Maintainers edit bilingual fields, tags, links, per-node avatar URLs and orbit actions, add children, confirm subtree deletion, recalculate the adaptive layout within the bounded world, and save through a linked File System Access API handle or download graph.json when direct writing is unavailable. Copy JSON uses Clipboard API or a textarea fallback. Production resolves the editor UI to an empty module.",
+      "description": "Provides development-only authoring inside the shared detail sidebar and toolbar. Maintainers edit bilingual fields, standard links and optional per-link avatar URLs for every node including root, per-node avatar URLs and orbit actions, add children, confirm subtree deletion, recalculate the adaptive layout within the bounded world, and save through a linked File System Access API handle or download graph.json when direct writing is unavailable. Copy JSON uses Clipboard API or a textarea fallback. Production resolves the editor UI to an empty module.",
       "files": [
         "src/features/tree-editor/lib/treeEdits.ts",
         "src/features/tree-editor/ui/TreeEditor.tsx",
@@ -163,12 +169,14 @@
         "The default visitor view has no authoring controls, and the old standalone editor panel is absent.",
         "Recalculate Layout is available only in the development Edit Mode toolbar.",
         "Editing a selected node uses the same detail sidebar shell as visitor inspection and updates the in-memory tree.",
+        "Root and non-root external links are edited through the same bilingual links fields.",
         "Editor changes remain in memory until the maintainer explicitly saves them to a linked graph.json file.",
         "Saving validates and serializes the full rooted tree as two-space JSON with a trailing newline. A linked graph.json handle is written directly; an unlinked or failed direct write downloads graph.json.",
         "The root ID and kind remain root; saved node IDs are unique slugs and localized fields contain non-empty Vietnamese and English text.",
         "Nodes contain no manual coordinates, and adding or deleting a node recomputes its position from the rooted tree within the bounded world.",
         "Deleting a non-root node or subtree requires explicit confirmation in a bilingual modal.",
-        "Copy JSON uses the Clipboard API when available and falls back to a temporary textarea and document copy command when it is unavailable or denied."
+        "Copy JSON uses the Clipboard API when available and falls back to a temporary textarea and document copy command when it is unavailable or denied.",
+        "The shared link editor accepts an optional avatar URL for root and non-root links and validates it before saving."
       ]
     },
     "tree-search": {
@@ -207,7 +215,7 @@
     "versioned-release-pipeline": {
       "id": "versioned-release-pipeline",
       "name": "Version driven release pipeline",
-      "description": "Validates legacy static portfolio data and the rooted tree with per-node avatars and orbit actions, runs a pnpm quality gate for main pushes and pull requests, and creates a GitHub Release after a version-changing main push while Vercel Git Integration independently controls production deployment.",
+      "description": "Validates legacy static portfolio data and the rooted tree with bilingual standard links, optional per-link avatar URLs, per-node avatars, and orbit actions, runs a pnpm quality gate for main pushes and pull requests, and creates a GitHub Release after a version-changing main push while Vercel Git Integration independently controls production deployment.",
       "files": [
         "scripts/validate-data.mjs",
         ".github/workflows/pipeline.yml",
@@ -220,12 +228,13 @@
       ],
       "invariants": [
         "Data validation rejects duplicate generated legacy graph node IDs and duplicate recursive tree node IDs, missing required fields, and empty Vietnamese or English localized text.",
-        "Tree validation rejects invalid node kinds, manual coordinates, empty avatar URLs, and incomplete or duplicate per-node orbit actions.",
+        "Tree validation checks bilingual standard links on every node and rejects invalid node kinds, manual coordinates, empty avatar URLs, and incomplete or duplicate per-node orbit actions.",
         "CI runs validation, lint, TypeScript checking, and static export on every main push and pull request.",
         "GitHub Release creation requires a successful CI job and a package version change on a main push.",
         "The first commit or a commit without a previous package.json does not fail version detection.",
         "GitHub Actions does not deploy or transfer static build artifacts.",
-        "Vercel Git Integration builds a production main commit when the configured Ignored Build Step detects a changed package version line."
+        "Vercel Git Integration builds a production main commit when the configured Ignored Build Step detects a changed package version line.",
+        "Tree validation rejects an empty optional avatarUrl on standard links."
       ]
     }
   }

@@ -13,12 +13,13 @@ rectangle "Static Portfolio" {
   usecase "Browse hierarchical list" as List
   usecase "Switch language" as Language
   usecase "Open a deep link" as DeepLink
-  usecase "Open node orbit action" as Orbit
+  usecase "Open link or action in hover crown" as Orbit
   usecase "Recalculate radial layout" as Recalculate
 }
 rectangle "Repository Delivery" {
   usecase "Maintain rooted portfolio data" as TreeData
   usecase "Edit tree in detail sidebar" as EditTree
+  usecase "Edit node link avatars" as LinkAvatars
   usecase "Confirm subtree deletion" as ConfirmDelete
   usecase "Save graph.json" as SaveTree
   usecase "Link graph.json" as LinkTree
@@ -45,11 +46,13 @@ Orbit ..> Explore : extends
 Recalculate ..> EditTree : development only
 Maintainer --> TreeData
 Maintainer --> EditTree
+Maintainer --> LinkAvatars
 Maintainer --> ConfirmDelete
 Maintainer --> SaveTree
 Maintainer --> LinkTree
 Maintainer --> DownloadTree
 EditTree ..> TreeData : updates in memory
+LinkAvatars ..> EditTree : uses shared editor
 ConfirmDelete ..> EditTree : removes non-root subtree
 SaveTree ..> EditTree : follows
 SaveTree ..> Validate : validates first

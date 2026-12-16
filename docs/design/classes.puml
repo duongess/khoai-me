@@ -12,10 +12,16 @@ class PortfolioTreeNode {
   +orbitActions?: PortfolioOrbitAction[]
   +children?: PortfolioTreeNode[]
 }
+class PortfolioTreeLink {
+  +label: BilingualText
+  +url: string
+  +avatarUrl?: string
+}
 class TreeInspector {
   +node: PortfolioTreeNode
   +editContent?: ReactNode
   +showNode()
+  +showLinks()
   +copyEndpoint()
 }
 class TreeEditor {
@@ -25,11 +31,15 @@ class TreeEditor {
   +copyJson()
   +copyWithTextarea()
   +editNode()
+  +editLinks()
   +requestDelete(id)
 }
 class GraphCanvas {
   +renderNodeAvatar(id)
+  +renderLinkAvatar(id)
   +openNodeOrbit(id)
+  +renderAlternatingCrownFan(id)
+  +disableCursorTooltip()
   +requestAddChild(id)
   +requestDelete(id)
 }
@@ -48,6 +58,7 @@ class FileSystemFileHandle {
   +createWritable()
 }
 PortfolioTreeNode *-- PortfolioTreeNode : children
+PortfolioTreeNode *-- PortfolioTreeLink : links on every node
 Home --> GraphCanvas
 Home --> TreeEditor : development only
 Home --> TreeInspector : visitor details
@@ -56,4 +67,7 @@ TreeEditor --> FileSystemFileHandle : explicit save
 TreeEditor --> Blob : download fallback
 Home --> RadialLayoutEngine
 GraphCanvas --> Home : add / delete requests
+GraphCanvas --> PortfolioTreeLink : hover orbit links
+TreeInspector --> PortfolioTreeLink : view
+TreeEditor --> PortfolioTreeLink : edit
 @enduml

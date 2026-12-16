@@ -9,14 +9,6 @@
     "vi": "Cấn Tất Dương",
     "en": "CAN TAT DUONG"
   },
-  "socials": [
-    {
-      "id": "github",
-      "label": "GitHub",
-      "url": "https://github.com/duongess",
-      "icon": "github"
-    }
-  ],
   "children": [
     {
       "id": "study",
@@ -171,10 +163,19 @@
   "links": [
     {
       "label": {
-        "vi": "Github",
-        "en": "Github"
+        "vi": "GitHub",
+        "en": "GitHub"
       },
-      "url": "https://github.com/duongess"
+      "url": "https://github.com/duongess",
+      "avatarUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSG75w8d3G8WdhJH3RKu6dD8Qsn4ECBxP0t845dAiRnTEZGIqQuZtbBHd8&s=10"
+    },
+    {
+      "label": {
+        "vi": "Facebook",
+        "en": "Facebook"
+      },
+      "url": "https://www.facebook.com/tobi.obito.2005/",
+      "avatarUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTDHMn6KT2QAQ37ySqVVtvglQnuiNbg8Zy36lHs3x2e9w&s=10"
     }
   ]
 }

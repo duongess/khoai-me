@@ -229,6 +229,7 @@ export default function TreeEditor({ tree, node, path, pendingDeleteNode, langua
           <label>{c.vi}<input value={link.label.vi} onChange={(event) => setLink(index, { label: { ...link.label, vi: event.target.value } })} /></label>
           <label>{c.en}<input value={link.label.en} onChange={(event) => setLink(index, { label: { ...link.label, en: event.target.value } })} /></label>
           <label>{c.url}<input type="url" value={link.url} onChange={(event) => setLink(index, { url: event.target.value })} /></label>
+          <label>{c.avatar}<input type="url" value={link.avatarUrl ?? ""} onChange={(event) => setLink(index, { avatarUrl: event.target.value || undefined })} /></label>
           <button onClick={() => onPatch(node.id, { links: node.links?.filter((_, current) => current !== index) })}>{c.removeLink}</button>
         </div>)}<button onClick={() => onPatch(node.id, { links: [...(node.links ?? []), { label: { vi: "", en: "" }, url: "" }] })}>{c.addLink}</button></fieldset>
         <fieldset><legend>{c.actions}</legend>{(node.orbitActions ?? []).map((action, index) => <div className="tree-editor-link" key={index}>

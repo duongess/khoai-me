@@ -8,7 +8,7 @@ start
 :Select a canvas node;
 :Open the shared detail sidebar with inline edit fields;
 repeat
-  :Edit bilingual fields, tags, links, avatar URL, or orbit actions;
+  :Edit bilingual fields, tags, standard links and their optional avatars, node avatar URL, or orbit actions;
   if (Add child?) then (yes)
     :Create a unique child and expand its parent;
     :Recompute the adaptive sector layout and adjust the bounded camera;
@@ -23,7 +23,7 @@ repeat
     endif
   endif
 repeat while (Continue editing?) is (yes)
-:Validate unique IDs, bilingual fields, kinds, avatar URLs, and orbit actions;
+:Validate unique IDs, bilingual fields, kinds, node and link avatar URLs, and orbit actions;
 :Serialize two-space JSON with a trailing newline;
 if (Save requested?) then (yes)
   if (Linked graph.json handle available?) then (yes)

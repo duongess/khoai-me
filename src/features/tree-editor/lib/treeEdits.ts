@@ -34,7 +34,8 @@ export function validateTreeForSave(root: PortfolioTreeNode): TreeValidationIssu
     if ("fx" in node || "fy" in node) return { code: "manual-coordinates", id: node.id };
     if (node.avatarUrl !== undefined && !node.avatarUrl.trim()) return { code: "invalid-avatar", id: node.id };
     for (const link of node.links ?? []) {
-      if (!link.label.vi.trim() || !link.label.en.trim() || !link.url.trim()) return { code: "incomplete-link", id: node.id };
+      if (!link.label.vi.trim() || !link.label.en.trim() || !link.url.trim() ||
+          (link.avatarUrl !== undefined && !link.avatarUrl.trim())) return { code: "incomplete-link", id: node.id };
     }
     const actionIds = new Set<string>();
     for (const action of node.orbitActions ?? []) {

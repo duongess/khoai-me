@@ -8,7 +8,7 @@ start
 :Set minimum zoom from viewport and fixed world dimensions;
 :Fit visible bounds with label and control clearance when possible;
 repeat
-  :Visitor pans, zooms, hovers, or selects a node;
+  :Visitor pans, zooms, hovers, or selects a node without a cursor tooltip;
   :Clamp camera so viewport edges remain inside the world;
   if (Collapsed node with children clicked?) then (yes)
     :Expand its direct children without collapsing existing branches;

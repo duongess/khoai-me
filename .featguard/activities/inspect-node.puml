@@ -5,7 +5,7 @@ start
 :Expand ancestors and adjust the bounded camera while keeping the target in view;
 :Write node ID to URL;
 :Open the shared detail sidebar or mobile modal in read-only visitor mode;
-:Show localized breadcrumb, summary, content, tags, and links;
+:Show localized breadcrumb, summary, content, tags, and standard links for every node including root;
 if (Visitor copies endpoint?) then (yes)
   :Copy production node URL;
 endif

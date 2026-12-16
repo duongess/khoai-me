@@ -13,19 +13,13 @@ class PortfolioTreeNode {
   +tags?: string[]
   +links?: PortfolioTreeLink[]
   +avatarUrl?: string
-  +socials?: PortfolioSocial[]
   +orbitActions?: PortfolioOrbitAction[]
   +children?: PortfolioTreeNode[]
 }
 class PortfolioTreeLink {
   +label: BilingualText
   +url: string
-}
-class PortfolioSocial {
-  +id: string
-  +label: string
-  +url: string
-  +icon: string
+  +avatarUrl?: string
 }
 class PortfolioOrbitAction {
   +id: string
@@ -81,7 +75,10 @@ class GraphCanvas {
   +clampCameraToWorld()
   +focusNode(id)
   +openNodeOrbit(id)
+  +renderAlternatingCrownFan(id)
+  +disableCursorTooltip()
   +renderNodeAvatar(id)
+  +renderLinkAvatar(id)
   +activateOrbitAction(id)
 }
 class TreeEditor {
@@ -92,6 +89,7 @@ class TreeEditor {
   +copyWithTextarea()
   +editNode()
   +editAvatarUrl()
+  +editLinkAvatarUrl()
   +editOrbitActions()
   +requestDelete(id)
   +confirmDelete()
@@ -112,6 +110,7 @@ class FloatingControls {
 }
 class TreeInspector {
   +showNode()
+  +showLinks()
   +editContent?: ReactNode
   +copyEndpoint()
 }
@@ -129,7 +128,6 @@ class LegacyGraphData {
 }
 PortfolioTreeNode *-- PortfolioTreeNode : children
 PortfolioTreeNode *-- PortfolioTreeLink
-PortfolioTreeNode *-- PortfolioSocial
 PortfolioTreeNode *-- PortfolioOrbitAction
 RadialLayout *-- RadialLayoutNode
 RadialLayoutNode --> PortfolioTreeNode : data
@@ -153,7 +151,7 @@ Home ..> FloatingControls
 Home ..> TreeInspector
 Home ..> TreeListView
 GraphCanvas ..> RadialLayout : renders
-GraphCanvas ..> PortfolioSocial : orbit
+GraphCanvas ..> PortfolioTreeLink : hover orbit
 TreeInspector ..> PortfolioTreeNode : details
 TreeListView ..> PortfolioTreeNode : nested list
 @enduml

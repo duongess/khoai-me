@@ -131,10 +131,7 @@ function validateTreeNode(node, path) {
     if (!isRecord(link)) { errors.push(`${linkPath} must be an object`); return; }
     localized(link.label, `${linkPath}.label`);
     requiredText(link.url, `${linkPath}.url`);
-  });
-  if (node.socials !== undefined) array(node.socials, `${path}.socials`, (social, socialPath) => {
-    if (!isRecord(social)) { errors.push(`${socialPath} must be an object`); return; }
-    for (const key of ["id", "label", "url", "icon"]) requiredText(social[key], `${socialPath}.${key}`);
+    if (link.avatarUrl !== undefined) requiredText(link.avatarUrl, `${linkPath}.avatarUrl`);
   });
   if (node.orbitActions !== undefined) {
     const actionIds = new Set();

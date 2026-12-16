@@ -5,13 +5,7 @@ export type PortfolioTreeNodeKind = "root" | "category" | "branch" | "leaf";
 export interface PortfolioTreeLink {
   label: BilingualText;
   url: string;
-}
-
-export interface PortfolioSocial {
-  id: string;
-  label: string;
-  url: string;
-  icon: string;
+  avatarUrl?: string;
 }
 
 export interface PortfolioOrbitAction {
@@ -31,7 +25,6 @@ export interface PortfolioTreeNode {
   tags?: string[];
   links?: PortfolioTreeLink[];
   avatarUrl?: string;
-  socials?: PortfolioSocial[];
   orbitActions?: PortfolioOrbitAction[];
   children?: PortfolioTreeNode[];
 }

@@ -1,17 +1,24 @@
 @startuml
-title Open Node Hover Orbit
+title Open Node Hover Crown
 start
 :Visitor hovers over a visible tree node;
+:Collect standard links and configured orbit actions for this node;
 if (Development edit mode?) then (yes)
-  :Show Add Child bubble;
+  :Add authoring actions to a separate outer arc;
+  :Show Add Child on every node;
   if (Node is not root?) then (yes)
-    :Show Delete Node bubble;
+    :Show Delete Node;
   endif
-else (no)
-  :Collect configured orbit actions, links, and root socials;
 endif
 if (Any actions available?) then (yes)
-  :Place small action bubbles around the hovered node;
+  :Place standard links first at top center then alternate right and left by tier;
+  :Keep bubbles in the upper or side arc clear of the node label;
+  if (A link has a loaded avatar?) then (yes)
+    :Clip the avatar inside its circular bubble;
+  else (no)
+    :Draw a crisp link icon fallback;
+  endif
+  :Disable the library cursor tooltip;
   :Keep orbit open within its hover-safe radius;
   if (Bubble selected?) then (yes)
     if (Link action?) then (yes)

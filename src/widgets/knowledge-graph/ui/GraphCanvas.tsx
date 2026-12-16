@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import ForceGraph2D, { type ForceGraphMethods } from "react-force-graph-2d";
-import { nodeVisualBounds, WORLD_HEIGHT, WORLD_WIDTH } from "@/entities/graph/lib/computeRadialLayout";
-import type { PortfolioTreeNode, RadialLayout } from "@/entities/graph/model/types";
+import { nodeVisualBounds } from "@/entities/graph/lib/computeRadialLayout";
+import type { PortfolioTreeNode, RadialLayout, WorldBounds } from "@/entities/graph/model/types";
 import type { Language } from "@/entities/profile/model/types";
 import { t } from "@/shared/lib/i18n";
 
@@ -92,29 +92,33 @@ function orbitGeometry(kind: PortfolioTreeNode["kind"], fanCount: number) {
   return { stepAngle, fanDistance, authoringDistance: fanDistance + 60 };
 }
 
-function minimumWorldZoom(width: number, height: number): number {
-  return Math.max(width / WORLD_WIDTH, height / WORLD_HEIGHT);
+function minimumWorldZoom(width: number, height: number, world: WorldBounds): number {
+  return Math.max(width / world.width, height / world.height);
 }
 
-function clampCamera(x: number, y: number, zoom: number, width: number, height: number) {
-  const xLimit = Math.max(0, (WORLD_WIDTH - width / zoom) / 2);
-  const yLimit = Math.max(0, (WORLD_HEIGHT - height / zoom) / 2);
-  return { x: Math.max(-xLimit, Math.min(xLimit, x)), y: Math.max(-yLimit, Math.min(yLimit, y)) };
+function clampCamera(x: number, y: number, zoom: number, width: number, height: number, world: WorldBounds) {
+  const clampAxis = (value: number, min: number, max: number) => min <= max
+    ? Math.max(min, Math.min(max, value)) : (min + max) / 2;
+  return {
+    x: clampAxis(x, world.minX + width / (2 * zoom), world.maxX - width / (2 * zoom)),
+    y: clampAxis(y, world.minY + height / (2 * zoom), world.maxY - height / (2 * zoom)),
+  };
 }
 
 function viewportFit(layout: RadialLayout, width: number, height: number, focusId: string | null,
   current?: { x: number; y: number; zoom: number }) {
+  const world = layout.worldBounds;
   if (layout.nodes.length === 1) {
-    const minZoom = minimumWorldZoom(width, height);
+    const minZoom = minimumWorldZoom(width, height, world);
     const zoom = Math.max(minZoom, Math.min(1.15, Math.max(2.5, minZoom)));
-    return { zoom, x: 0, y: 0 };
+    return { zoom, ...clampCamera(0, 0, zoom, width, height, world) };
   }
   const side = 90, top = 110, bottom = 90;
   const minX = Math.min(...layout.nodes.map((node) => node.x + nodeVisualBounds(node.data).left));
   const maxX = Math.max(...layout.nodes.map((node) => node.x + nodeVisualBounds(node.data).right));
   const minY = Math.min(...layout.nodes.map((node) => node.y + nodeVisualBounds(node.data).top));
   const maxY = Math.max(...layout.nodes.map((node) => node.y + nodeVisualBounds(node.data).bottom));
-  const minZoom = minimumWorldZoom(width, height);
+  const minZoom = minimumWorldZoom(width, height, world);
   const maxZoom = Math.max(2.5, minZoom);
   const availableWidth = Math.max(1, width - side * 2);
   const availableHeight = Math.max(1, height - top - bottom);
@@ -122,7 +126,7 @@ function viewportFit(layout: RadialLayout, width: number, height: number, focusI
   if (current && (maxX - minX) * current.zoom <= availableWidth && (maxY - minY) * current.zoom <= availableHeight) {
     const x = clamp(current.x, maxX - (width / 2 - side) / current.zoom, minX + (width / 2 - side) / current.zoom);
     const y = clamp(current.y, maxY - (height / 2 - bottom) / current.zoom, minY + (height / 2 - top) / current.zoom);
-    return { zoom: current.zoom, ...clampCamera(x, y, current.zoom, width, height) };
+    return { zoom: current.zoom, ...clampCamera(x, y, current.zoom, width, height, world) };
   }
   const zoom = Math.max(minZoom, Math.min(maxZoom, 1.15,
     availableWidth / Math.max(1, maxX - minX), availableHeight / Math.max(1, maxY - minY)));
@@ -133,7 +137,7 @@ function viewportFit(layout: RadialLayout, width: number, height: number, focusI
     centerX = clamp(centerX, maxX - (width / 2 - side) / zoom, minX + (width / 2 - side) / zoom);
     centerY = clamp(centerY, maxY - (height / 2 - bottom) / zoom, minY + (height / 2 - top) / zoom);
   }
-  return { zoom, ...clampCamera(centerX, centerY, zoom, width, height) };
+  return { zoom, ...clampCamera(centerX, centerY, zoom, width, height, world) };
 }
 
 function drawIntroCue(ctx: CanvasRenderingContext2D, rootExpanded: boolean, bob: number) {
@@ -557,8 +561,8 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
       cooldownTicks={0}
       autoPauseRedraw={false}
       enableNodeDrag={false}
-      minZoom={minimumWorldZoom(size.width, size.height)}
-      maxZoom={Math.max(2.5, minimumWorldZoom(size.width, size.height))}
+      minZoom={minimumWorldZoom(size.width, size.height, layout.worldBounds)}
+      maxZoom={Math.max(2.5, minimumWorldZoom(size.width, size.height, layout.worldBounds))}
       nodeCanvasObjectMode={() => "replace"}
       nodeCanvasObject={(node, ctx) => drawNode(node as CanvasNode, ctx)}
       onRenderFramePost={(ctx) => {
@@ -570,7 +574,7 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
       linkWidth={1.1}
       onZoom={({ k, x, y }) => {
         if (correctingCameraRef.current) return;
-        const bounded = clampCamera(x, y, k, size.width, size.height);
+        const bounded = clampCamera(x, y, k, size.width, size.height, layout.worldBounds);
         if (Math.abs(x - bounded.x) <= 0.1 && Math.abs(y - bounded.y) <= 0.1) return;
         if (cameraClampFrameRef.current !== null) return;
         cameraClampFrameRef.current = requestAnimationFrame(() => {
@@ -579,7 +583,7 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
           const center = graph?.centerAt();
           const zoom = graph?.zoom();
           if (!graph || !center || !zoom) return;
-          const next = clampCamera(center.x, center.y, zoom, size.width, size.height);
+          const next = clampCamera(center.x, center.y, zoom, size.width, size.height, layout.worldBounds);
           if (Math.abs(center.x - next.x) <= 0.1 && Math.abs(center.y - next.y) <= 0.1) return;
           correctingCameraRef.current = true;
           try { graph.centerAt(next.x, next.y, 0); }

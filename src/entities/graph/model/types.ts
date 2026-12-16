@@ -46,9 +46,19 @@ export interface RadialLayoutLink {
   target: string;
 }
 
+export interface WorldBounds {
+  minX: number;
+  maxX: number;
+  minY: number;
+  maxY: number;
+  width: number;
+  height: number;
+}
+
 export interface RadialLayout {
   nodes: RadialLayoutNode[];
   links: RadialLayoutLink[];
+  worldBounds: WorldBounds;
 }
 
 // Kept for the current canvas and list views until those widgets adopt the tree.

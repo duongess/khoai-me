@@ -41,16 +41,20 @@ class RadialLayoutNode {
 class RadialLayout {
   +nodes: RadialLayoutNode[]
   +links: RadialLayoutLink[]
+  +worldBounds: WorldBounds
 }
 class NextBuildConfig {
   +developmentDir: .next-dev
   +productionDir: .next
   +staticExportDir: out
 }
-class WorldFrame {
-  +width: 2200
-  +height: 1400
-  +nodePadding: 100
+class WorldBounds {
+  +minX: number
+  +maxX: number
+  +minY: number
+  +maxY: number
+  +width: number
+  +height: number
 }
 class RadialLayoutEngine {
   +computeRadialLayout(root): RadialLayout
@@ -59,6 +63,7 @@ class RadialLayoutEngine {
   -allocateEvenRootSlots(): void
   -allocateWeightedDescendantSectors(): void
   -separateLabelBoxes(): void
+  -deriveWorldBoundsFromEnvelope(): WorldBounds
   +filterVisibleLayout(fullLayout, expandedIds): RadialLayout
   +getAncestorPath(root, targetId): PortfolioTreeNode[]
 }
@@ -103,7 +108,7 @@ class GraphCanvas {
   +renderUniformEdges()
   +fitVisibleNodes()
   +keepCameraWhenVisibleBoxesFit()
-  +clampCameraToWorld()
+  +clampCameraToWorldBounds()
   +scheduleGuardedCameraCorrection()
   +focusNode(id)
   +openNodeOrbit(id)
@@ -164,9 +169,10 @@ PortfolioTreeNode *-- PortfolioTreeNode : children
 PortfolioTreeNode *-- PortfolioTreeLink
 PortfolioTreeNode *-- PortfolioOrbitAction
 RadialLayout *-- RadialLayoutNode
+RadialLayout *-- WorldBounds
 RadialLayoutNode --> PortfolioTreeNode : data
-RadialLayoutEngine ..> WorldFrame : clamps nodes
-GraphCanvas ..> WorldFrame : bounds camera
+RadialLayoutEngine ..> WorldBounds : derives envelope
+GraphCanvas ..> WorldBounds : bounds camera
 RadialLayoutEngine ..> PortfolioTreeNode : reads
 RadialLayoutEngine ..> RadialLayout : creates
 TreeSearch ..> PortfolioTreeNode : traverses

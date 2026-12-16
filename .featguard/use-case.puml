@@ -17,6 +17,7 @@ rectangle "Static Portfolio" {
   usecase "Open a deep link" as DeepLink
   usecase "Open link or action in hover crown" as Orbit
   usecase "Fit widest bilingual label boxes" as FitBoxes
+  usecase "Pan within dynamic tree envelope" as PanEnvelope
   usecase "Cache full-tree coordinates" as Precompute
   usecase "Show solid node color fallback" as ColorFallback
   usecase "Watch intro and branch motion" as GraphMotion
@@ -49,6 +50,7 @@ Visitor --> Language
 Visitor --> DeepLink
 Visitor --> Orbit
 Visitor --> FitBoxes
+Visitor --> PanEnvelope
 Visitor --> ColorFallback
 Visitor --> GraphMotion
 Visitor --> OrbitMotion
@@ -74,6 +76,8 @@ EditTree ..> TreeData : updates in memory
 LinkAvatars ..> EditTree : uses shared editor
 EditColor ..> EditTree : uses shared sidebar
 FitBoxes ..> Explore : bilingual max clearance
+PanEnvelope ..> Explore : full-tree bounds plus comfort margin
+PanEnvelope ..> Precompute : uses cached worldBounds
 Precompute ..> Explore : cache on tree change
 EditTree ..> Precompute : edits refresh cache
 Language ..> Explore : redraw labels without layout
@@ -98,5 +102,9 @@ Release ..> Bump : requires version change
 Deploy ..> Bump : checks version line
 note right of OrbitMotion
   All graph edges remain uniform subtle slate.
+end note
+note right of PanEnvelope
+  Circle and bilingual-max label envelope plus 480px margin.
+  Minimum span is 2200 by 1400 centered on the root.
 end note
 @enduml

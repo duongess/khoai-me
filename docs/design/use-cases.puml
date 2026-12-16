@@ -9,6 +9,7 @@ rectangle "Static portfolio" {
   usecase "Expand direct children on single click" as Expand
   usecase "Expand entire subtree on double click" as ExpandSubtree
   usecase "Precompute full-tree coordinates for both languages" as Layout
+  usecase "Pan within dynamic tree envelope" as WorldPan
   usecase "Show node avatar or solid color fallback" as Avatar
   usecase "Expand entire tree by double-clicking root" as ExpandAll
   usecase "Inspect node in detail sidebar" as Inspect
@@ -36,6 +37,7 @@ Visitor --> Intro
 Visitor --> Expand
 Visitor --> ExpandSubtree
 Visitor --> Layout
+Visitor --> WorldPan
 Visitor --> Avatar
 Visitor --> ExpandAll
 Visitor --> Inspect
@@ -65,6 +67,7 @@ Expand ..> Explore : collapsed node after 220 ms
 ExpandSubtree ..> Explore : any node with children
 ExpandAll ..> ExpandSubtree : root case
 Layout ..> Explore : cache on tree change; filter visible nodes on clicks
+WorldPan ..> Layout : envelope plus 480px margin; 2200x1400 minimum
 LayoutMotion ..> Expand : rendering only
 OrbitMotion ..> Orbit : top-centered stagger
 DrawerMotion ..> Inspect : accessible transition

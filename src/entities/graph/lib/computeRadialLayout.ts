@@ -2,9 +2,9 @@ import type { PortfolioTreeNode, RadialLayout, RadialLayoutNode } from "@/entiti
 
 const FULL_CIRCLE = 2 * Math.PI;
 const BOX_GAP = 10;
-export const WORLD_WIDTH = 2200;
-export const WORLD_HEIGHT = 1400;
-export const WORLD_PADDING = 100;
+export const MIN_WORLD_WIDTH = 2200;
+export const MIN_WORLD_HEIGHT = 1400;
+export const PAN_MARGIN = 480;
 export const MIN_NODE_GAP = 125;
 export const BASE_STEP_RADIUS = 165;
 export const MAX_STEP_RADIUS = 420;
@@ -29,12 +29,7 @@ function fullBranch(node: PortfolioTreeNode): Branch {
   return { node, children, bounds, weight: bounds.right - bounds.left + BOX_GAP + children.reduce((sum, child) => sum + child.weight, 0) };
 }
 
-function clampToWorld(node: RadialLayoutNode, bounds: Bounds) {
-  node.x = Math.max(-WORLD_WIDTH / 2 + WORLD_PADDING - bounds.left, Math.min(WORLD_WIDTH / 2 - WORLD_PADDING - bounds.right, node.x));
-  node.y = Math.max(-WORLD_HEIGHT / 2 + WORLD_PADDING - bounds.top, Math.min(WORLD_HEIGHT / 2 - WORLD_PADDING - bounds.bottom, node.y));
-}
-
-function pushFromCollision(node: RadialLayoutNode, dx: number, dy: number, bounds: Bounds) {
+function pushFromCollision(node: RadialLayoutNode, dx: number, dy: number) {
   const length = Math.hypot(node.x, node.y);
   const outwardX = length ? node.x / length : 0;
   const outwardY = length ? node.y / length : 0;
@@ -42,7 +37,6 @@ function pushFromCollision(node: RadialLayoutNode, dx: number, dy: number, bound
   const distance = Math.hypot(dx, dy);
   node.x += dx * (1 - outwardShare) + outwardX * distance * outwardShare;
   node.y += dy * (1 - outwardShare) + outwardY * distance * outwardShare;
-  clampToWorld(node, bounds);
 }
 
 /** Computes fixed coordinates for the entire in-memory tree. */
@@ -58,7 +52,6 @@ export function computeRadialLayout(root: PortfolioTreeNode): RadialLayout {
       x: parent ? parent.x + Math.cos(heading) * distance : 0,
       y: parent ? parent.y + Math.sin(heading) * distance : 0,
     };
-    clampToWorld(node, branch.bounds);
     nodes.push(node);
     bounds.set(node.id, branch.bounds);
     if (parent) links.push({ source: parent.id, target: node.id });
@@ -101,10 +94,9 @@ export function computeRadialLayout(root: PortfolioTreeNode): RadialLayout {
       const dx = horizontal ? sign * distance : 0, dy = horizontal ? 0 : sign * distance;
       const firstShare = first.depth === 0 ? 0 : second.depth > first.depth ? 0.2 : 0.5;
       const before = [first.x, first.y, second.x, second.y];
-      if (firstShare) pushFromCollision(first, -dx * firstShare, -dy * firstShare, a);
-      pushFromCollision(second, dx * (1 - firstShare), dy * (1 - firstShare), b);
+      if (firstShare) pushFromCollision(first, -dx * firstShare, -dy * firstShare);
+      pushFromCollision(second, dx * (1 - firstShare), dy * (1 - firstShare));
       if (second.parentId === first.id) { second.x += Math.cos(second.angle) * 2; second.y += Math.sin(second.angle) * 2; }
-      clampToWorld(second, b);
       moved ||= before.some((value, index) => Math.abs(value - [first.x, first.y, second.x, second.y][index]) > 0.01);
     }
     if (!moved) break;
@@ -113,7 +105,20 @@ export function computeRadialLayout(root: PortfolioTreeNode): RadialLayout {
     node.angle = node.depth ? Math.atan2(node.y, node.x) : 0;
     node.radius = Math.hypot(node.x, node.y);
   }
-  return { nodes, links };
+  const envelope = nodes.reduce((box, node) => {
+    const visual = bounds.get(node.id)!;
+    return {
+      minX: Math.min(box.minX, node.x + visual.left),
+      maxX: Math.max(box.maxX, node.x + visual.right),
+      minY: Math.min(box.minY, node.y + visual.top),
+      maxY: Math.max(box.maxY, node.y + visual.bottom),
+    };
+  }, { minX: Infinity, maxX: -Infinity, minY: Infinity, maxY: -Infinity });
+  const minX = Math.min(envelope.minX - PAN_MARGIN, -MIN_WORLD_WIDTH / 2);
+  const maxX = Math.max(envelope.maxX + PAN_MARGIN, MIN_WORLD_WIDTH / 2);
+  const minY = Math.min(envelope.minY - PAN_MARGIN, -MIN_WORLD_HEIGHT / 2);
+  const maxY = Math.max(envelope.maxY + PAN_MARGIN, MIN_WORLD_HEIGHT / 2);
+  return { nodes, links, worldBounds: { minX, maxX, minY, maxY, width: maxX - minX, height: maxY - minY } };
 }
 
 /** Filters a precomputed preorder layout without changing any node coordinates. */
@@ -125,7 +130,7 @@ export function filterVisibleLayout(fullLayout: RadialLayout, expandedIds: Reado
     return true;
   });
   const links = fullLayout.links.filter((link) => visibleIds.has(link.source) && visibleIds.has(link.target));
-  return { nodes, links };
+  return { nodes, links, worldBounds: fullLayout.worldBounds };
 }
 
 /** Returns root-to-target breadcrumbs, or an empty path when the ID is unknown. */

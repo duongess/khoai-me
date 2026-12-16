@@ -18,6 +18,19 @@ class PortfolioTreeLink {
   +url: string
   +avatarUrl?: string
 }
+class WorldBounds {
+  +minX: number
+  +maxX: number
+  +minY: number
+  +maxY: number
+  +width: number
+  +height: number
+}
+class RadialLayout {
+  +nodes: RadialLayoutNode[]
+  +links: RadialLayoutLink[]
+  +worldBounds: WorldBounds
+}
 class TreeInspector {
   +node: PortfolioTreeNode
   +editContent?: ReactNode
@@ -47,6 +60,7 @@ class GraphCanvas {
   +startNewChildAtParentPosition()
   +renderFinalSettledFrame()
   +keepCameraWhenVisibleBoxesFit()
+  +clampCameraToWorldBounds()
   +animateHoverRingAndOrbitPop()
   +pauseRendererWhenIdle()
   +renderUniformSlateEdges()
@@ -98,13 +112,14 @@ class RadialLayoutEngine {
   +allocateAngularSectors()
   +varyChildDistance()
   +separateLabelBoxes()
-  +clampBoxesToWorld()
+  +deriveWorldBoundsFromEnvelope()
 }
 class FileSystemFileHandle {
   +createWritable()
 }
 PortfolioTreeNode *-- PortfolioTreeNode : children
 PortfolioTreeNode *-- PortfolioTreeLink : links on every node
+RadialLayout *-- WorldBounds : full-tree envelope plus 480px margin
 Home --> GraphCanvas
 Home --> FloatingControls : after root expansion or deep link
 Home --> UrlState : node and language only
@@ -117,6 +132,7 @@ Home --> RadialLayoutEngine
 GraphCanvas --> Home : add / delete requests
 GraphCanvas --> PortfolioTreeLink : hover orbit links
 GraphCanvas --> CanvasMotionState : transient rendering only
+GraphCanvas --> WorldBounds : zoom and pan limits
 TreeInspector --> PortfolioTreeLink : view
 TreeEditor --> PortfolioTreeLink : edit
 TreeEditor --> PortfolioTreeNode : edit fallback color

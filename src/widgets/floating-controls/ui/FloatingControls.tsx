@@ -45,7 +45,7 @@ export function FloatingControls({ language, query, results, onQuery, onSelect, 
     inputRef.current?.blur();
   }
 
-  return <div className="floating-controls" role="group" aria-label={language === "vi" ? "Điều khiển bản đồ" : "Map controls"}>
+  return <div className="floating-controls hud-enter" role="group" aria-label={language === "vi" ? "Điều khiển bản đồ" : "Map controls"}>
     <div className="floating-search">
       <button className="control-icon" aria-label={c.searchAll} onClick={() => inputRef.current?.focus()}><Search size={18} /></button>
       <input ref={inputRef} role="combobox" aria-autocomplete="list" value={query} onChange={(event) => onQuery(event.target.value)} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} onKeyDown={(event) => { if (event.key === "Enter" && results[0]) choose(results[0].node.id); }} placeholder={c.searchAll} aria-label={c.searchAll} aria-expanded={focused && Boolean(query.trim())} aria-controls="tree-search-results" />

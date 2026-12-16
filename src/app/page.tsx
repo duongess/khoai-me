@@ -147,12 +147,12 @@ export default function Home() {
   function expandAll() {
     setExpandedIds(new Set(byId.keys()));
     setSelectedId(null);
+    setEditorSelectedId(null);
     setActiveBranchId("root");
     requestFocus("root");
   }
 
   function handleCanvasNode(id: string) {
-    if (editMode) { selectForEdit(id); return; }
     if (id === "root") {
       if (rootClickTimerRef.current) {
         clearTimeout(rootClickTimerRef.current);
@@ -160,25 +160,43 @@ export default function Home() {
         expandAll();
         return;
       }
+      const wasExpanded = expandedIds.has("root");
+      if (!wasExpanded) {
+        setExpandedIds((current) => new Set([...current, "root"]));
+        setSelectedId(null);
+        setActiveBranchId("root");
+        requestFocus("root");
+      }
       rootClickTimerRef.current = setTimeout(() => {
         rootClickTimerRef.current = null;
-        if (expandedIds.has("root")) revealNode("root");
-        else {
-          setExpandedIds(new Set(["root"]));
-          setSelectedId(null);
-          setActiveBranchId("root");
-          requestFocus("root");
-        }
+        if (editMode) selectForEdit("root");
+        else if (wasExpanded) revealNode("root");
       }, 220);
       return;
     }
     const node = byId.get(id);
     if (!node) return;
-    if (!node.children?.length || expandedIds.has(id)) { revealNode(id); return; }
-    setExpandedIds((current) => new Set([...current, "root", id]));
-    setSelectedId(null);
-    setActiveBranchId(id);
-    requestFocus(id);
+    if (node.children?.length) {
+      if (!expandedIds.has(id)) {
+        const ancestors = getAncestorPath(root, id).map((ancestor) => ancestor.id);
+        setExpandedIds((current) => new Set([...current, ...ancestors]));
+        if (editMode) { setEditorSelectedId(id); setSelectedId(null); }
+        else setSelectedId(id);
+        setActiveBranchId(id);
+        requestFocus(id);
+        return;
+      }
+      if ((editMode ? editorSelectedId : selectedId) === id) {
+        setExpandedIds((current) => { const next = new Set(current); next.delete(id); return next; });
+        if (editMode) setEditorSelectedId(null);
+        else setSelectedId(null);
+        setActiveBranchId(null);
+        requestFocus(id);
+        return;
+      }
+    }
+    if (editMode) selectForEdit(id);
+    else revealNode(id);
   }
 
   useEffect(() => {
@@ -200,17 +218,11 @@ export default function Home() {
 
   useEffect(() => { if (hydrated) writeUrlState({ nodeId: selectedId, language }); }, [selectedId, language, hydrated]);
   useEffect(() => { document.documentElement.lang = language; }, [language]);
-  useEffect(() => {
-    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") setSelectedId(null); };
-    window.addEventListener("keydown", closeOnEscape);
-    return () => window.removeEventListener("keydown", closeOnEscape);
-  }, []);
-
   return <div className="tree-app is-graph">
     <GraphCanvas layout={layout} expandedIds={expandedIds} language={language} selectedId={editMode ? editorSelectedId : selectedId} activeBranchId={activeBranchId} focusRequest={focusRequest} editMode={editMode} onNode={handleCanvasNode} onDetails={(id) => editMode ? selectForEdit(id) : revealNode(id)} onAddChild={addChild} onDeleteNode={requestDeleteNode} />
     {showControls && <div className="top-controls-stack">
       <FloatingControls language={language} query={query} results={searchResults} onQuery={setQuery} onSelect={(id) => editMode ? selectForEdit(id) : revealNode(id)} onLanguage={setLanguage} />
-      {breadcrumbPath.length > 1 && <nav className="breadcrumb-hud" aria-label={language === "vi" ? "Đường dẫn" : "Breadcrumbs"}>{breadcrumbPath.map((node, index) => <span key={node.id}>{index > 0 && <ChevronRight size={13} />}<button onClick={() => revealNode(node.id)} aria-current={index === breadcrumbPath.length - 1 ? "page" : undefined}>{t(node.label, language)}</button></span>)}</nav>}
+      {breadcrumbPath.length > 1 && <nav className="breadcrumb-hud hud-enter" aria-label={language === "vi" ? "Đường dẫn" : "Breadcrumbs"}>{breadcrumbPath.map((node, index) => <span key={node.id}>{index > 0 && <ChevronRight size={13} />}<button onClick={() => revealNode(node.id)} aria-current={index === breadcrumbPath.length - 1 ? "page" : undefined}>{t(node.label, language)}</button></span>)}</nav>}
     </div>}
     {!editMode && selectedNode && <TreeInspector node={selectedNode} path={selectedPath} language={language} onClose={() => setSelectedId(null)} onSelect={(id) => revealNode(id)} />}
     {Editor && <Editor tree={root} node={editorNode} path={editorPath} pendingDeleteNode={pendingDeleteNode} language={language} editMode={editMode} onMode={changeEditMode} onClose={() => setEditorSelectedId(null)} onSelect={selectForEdit} onPatch={patchNode} onRename={renameNode} onAddChild={addChild} onRequestDelete={requestDeleteNode} onConfirmDelete={confirmDeleteNode} onCancelDelete={() => setPendingDeleteId(null)} onRecalculate={recalculateGraph} />}

@@ -1,10 +1,10 @@
 @startuml
 title Inspect a Tree Node
 start
-:Visitor clicks a leaf, an expanded node, an already-expanded root, or an explicitly configured Inspect action;
+:Visitor clicks a leaf, an unselected expanded node, an already-expanded root, or an explicitly configured Inspect action;
 :Expand ancestors and adjust the bounded camera while keeping the target in view;
 :Write node ID to URL;
-:Open the shared detail sidebar or mobile modal in read-only visitor mode;
+:Slide in the shared detail sidebar or mobile modal with a fading backdrop in read-only visitor mode;
 :Show localized breadcrumb, summary, content, tags, and standard links for every node including root;
 if (Visitor copies endpoint?) then (yes)
   :Copy production node URL;
@@ -12,7 +12,8 @@ endif
 if (Visitor selects an ancestor?) then (yes)
   :Select and focus that ancestor within the bounded world;
 endif
-:Visitor closes drawer;
+:Visitor presses Escape, clicks close, or clicks the backdrop;
+:Restore focus outside the drawer and slide it out over about 240 milliseconds;
 :Clear selected node from URL;
 stop
 @enduml

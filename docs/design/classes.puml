@@ -24,6 +24,7 @@ class TreeInspector {
   +showNode()
   +showLinks()
   +copyEndpoint()
+  +requestAnimatedClose()
 }
 class TreeEditor {
   +linkFile()
@@ -40,7 +41,13 @@ class GraphCanvas {
   +renderNodeAvatar(id)
   +renderSolidColorFallback(id)
   +renderLinkAvatar(id)
-  +drawIntroCue()
+  +drawIntroCueOnlyWhileRootCollapsed()
+  +animateIntroPulse()
+  +animateNodeSproutAndLayoutMorph()
+  +startNewChildAtParentPosition()
+  +renderFinalSettledFrame()
+  +animateHoverRingAndOrbitPop()
+  +pauseRendererWhenIdle()
   +renderUniformSlateEdges()
   +openNodeOrbit(id)
   +renderAlternatingCrownFan(id)
@@ -57,11 +64,22 @@ class Home {
   +pendingDeleteId: string?
   +recalculateGraph()
   +expandAll()
+  +handleCanvasNode(id)
   +confirmDeleteNode()
 }
 class FloatingControls {
   +search()
   +switchLanguage()
+  +enterWithSlideAndFade()
+}
+class CanvasMotionState {
+  +renderPosition: Point
+  +targetPosition: Point
+  +renderScale: number
+  +renderAlpha: number
+  +startTime: performance timestamp
+  +duration: milliseconds
+  +easeOutCubic(progress)
 }
 class UrlState {
   +nodeId: string?
@@ -91,6 +109,7 @@ TreeEditor --> Blob : download fallback
 Home --> RadialLayoutEngine
 GraphCanvas --> Home : add / delete requests
 GraphCanvas --> PortfolioTreeLink : hover orbit links
+GraphCanvas --> CanvasMotionState : transient rendering only
 TreeInspector --> PortfolioTreeLink : view
 TreeEditor --> PortfolioTreeLink : edit
 TreeEditor --> PortfolioTreeNode : edit fallback color

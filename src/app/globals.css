@@ -19,6 +19,8 @@ html,body{background:var(--bg);color:var(--text)}
 .radial-canvas canvas{display:block;touch-action:none}
 .top-controls-stack{position:fixed;top:16px;left:50%;z-index:40;display:flex;flex-direction:column;align-items:center;gap:8px;width:max-content;max-width:calc(100vw - 24px);transform:translateX(-50%)}
 .floating-controls{position:relative;min-height:48px;max-width:100%;display:flex;align-items:center;gap:8px;padding:5px 7px;background:#102127cf;border:1px solid #617D805e;box-shadow:0 12px 45px #03090dc9,inset 0 1px #D8F9DD13;border-radius:16px;backdrop-filter:blur(18px)}
+.hud-enter{animation:hudEnter .26s cubic-bezier(.2,.8,.2,1) both}
+@keyframes hudEnter{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
 .floating-search{width:250px;height:36px;display:flex;align-items:center;position:relative}
 .floating-search input{width:100%;height:36px;min-width:0;border:0;outline:0;background:transparent;color:#EFF9F1;font-size:12px;padding:0 25px 0 2px}
 .floating-search input::placeholder{color:#98ACAE}
@@ -52,6 +54,8 @@ html,body{background:var(--bg);color:var(--text)}
 .breadcrumb-hud button:hover{color:#F0F9E8}
 .drawer-backdrop{position:fixed;inset:0;z-index:60;background:#02090b55;backdrop-filter:blur(2px);animation:drawerFade .2s ease-out}
 .tree-inspector{position:absolute;right:16px;top:16px;bottom:16px;width:min(430px,calc(100vw - 32px));overflow:auto;background:#12252be8;border:1px solid #75918b73;border-radius:19px;box-shadow:0 25px 90px #000b0dba,inset 0 1px #d4f8d51c;backdrop-filter:blur(22px);animation:drawerSlide .25s ease-out}
+.drawer-backdrop.is-closing{pointer-events:none;animation:drawerFadeOut .24s ease-in forwards}
+.tree-inspector.is-closing{animation:drawerSlideOut .24s ease-in forwards}
 .drawer-inner{padding:27px 27px 34px}
 .drawer-top{display:flex;justify-content:space-between;align-items:center}
 .drawer-overline{display:flex;align-items:center;gap:9px;color:#9CB5AD;font:700 10px 'Space Grotesk',sans-serif;letter-spacing:1.6px}
@@ -79,6 +83,7 @@ html,body{background:var(--bg);color:var(--text)}
 .drawer-share code{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#CFE6D1;font-size:11px}
 .drawer-share button{height:31px;width:31px;display:grid;place-items:center;flex:none;border:0;border-radius:6px;background:#BEF26423;color:#D9F99D}
 @keyframes drawerFade{from{opacity:0}to{opacity:1}}@keyframes drawerSlide{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:translateX(0)}}
+@keyframes drawerFadeOut{from{opacity:1}to{opacity:0}}@keyframes drawerSlideOut{from{opacity:1;transform:translateX(0)}to{opacity:0;transform:translateX(24px)}}
 .tree-list-screen{min-height:100vh;background:radial-gradient(circle at 70% 4%,#1C3435 0%,#0B1318 45%);padding:135px 26px 0}
 .tree-list-content{max-width:1060px;margin:0 auto}
 .list-hero{padding:22px 0 48px;border-bottom:1px solid #47666080}
@@ -105,3 +110,5 @@ html,body{background:var(--bg);color:var(--text)}
 @media(max-width:900px){.floating-search{width:210px}}
 @media(max-width:700px){.top-controls-stack{top:12px;width:calc(100vw - 24px)}.floating-controls{width:100%;justify-content:space-between;padding:5px}.floating-search{flex:1;width:auto;min-width:0}.floating-search input{font-size:11px}.language-toggle button{padding:0 4px}.breadcrumb-hud{max-width:100%;padding:3px 10px}.breadcrumb-hud button{font-size:10px}.tree-inspector{left:50%;right:auto;top:50%;bottom:auto;transform:translate(-50%,-50%);width:calc(100vw - 22px);max-width:520px;max-height:85dvh;animation:mobileModal .22s ease-out}.drawer-inner{padding:20px}.tree-list-screen{padding:144px 17px 0}.list-hero{padding-bottom:30px}.list-section-heading span:last-child{display:none}.tree-list-root ul{padding-left:12px;margin-left:10px}.tree-list-row{gap:10px;padding:10px;min-height:78px}.list-node-glyph{height:30px;width:30px}.list-node-actions button:first-child{font-size:0;padding:0;width:30px}.list-node-actions button:first-child:after{content:'↗';font-size:14px}.list-node-actions button:last-child{display:none}}
 @keyframes mobileModal{from{opacity:0;transform:translate(-50%,-46%)}to{opacity:1;transform:translate(-50%,-50%)}}
+@media(max-width:700px){.tree-inspector.is-closing{animation:mobileModalOut .24s ease-in forwards}}
+@keyframes mobileModalOut{from{opacity:1;transform:translate(-50%,-50%)}to{opacity:0;transform:translate(-48%,-50%)}}

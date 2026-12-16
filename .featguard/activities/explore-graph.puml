@@ -2,24 +2,33 @@
 title Explore Root First Radial Tree
 start
 :Load rooted bilingual portfolio tree;
-:Start with empty expanded IDs and show only root with click cue;
+:Start with empty expanded IDs and show only root with breathing glow and bobbing click cue;
 :Hide floating controls and breadcrumb;
 repeat
   :Lay out visible subtrees using active language and measured label boxes;
   :Fit the bounded camera around visible boxes and control clearance;
+  :Start new nodes at their parent's rendered position with scale 0.25 and opacity 0.15;
+  :Run 450 millisecond sprouts with 35 millisecond sibling stagger and retain deadlines across refreshes;
+  :Animate new children from parent positions and morph moved nodes in render space;
+  :Snap completed nodes to exact target positions, full scale, and full opacity;
+  :Render one final settled frame before pausing;
   :Draw clipped node avatars or solid hex colors with white default and no initials;
   :Visitor pans, zooms, hovers, or selects without a cursor tooltip;
   :Defer out-of-bounds camera correction to the next frame;
   :Guard the correction against recursive zoom callbacks;
   :Keep viewport edges inside the fixed world;
   if (Root clicked twice within 220 milliseconds?) then (yes)
-    :Expand every node ID and keep root drawer closed;
+    :Expand every node ID with staggered radial sprouts and keep root drawer closed;
   else (no)
     if (Collapsed root or branch clicked?) then (yes)
-      :Expand direct children and reveal controls;
+      :Expand direct children on the first click in visitor or Edit Mode and select the branch;
+      :Reveal controls with a slide and fade;
+      :Stop drawing the intro cue immediately when root expands;
     else (no)
-      if (Expanded node or leaf clicked?) then (yes)
-        :Open detail drawer and write node ID to URL;
+      if (Expanded and already selected branch clicked?) then (yes)
+        :Collapse that branch and close its drawer;
+      else (no)
+        :Select the expanded node or leaf and open its details;
       endif
     endif
   endif

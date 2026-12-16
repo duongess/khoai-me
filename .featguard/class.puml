@@ -42,6 +42,11 @@ class RadialLayout {
   +nodes: RadialLayoutNode[]
   +links: RadialLayoutLink[]
 }
+class NextBuildConfig {
+  +developmentDir: .next-dev
+  +productionDir: .next
+  +staticExportDir: out
+}
 class WorldFrame {
   +width: 2200
   +height: 1400
@@ -51,7 +56,8 @@ class RadialLayoutEngine {
   +computeRadialLayout(root, expandedIds, language): RadialLayout
   +nodeVisualBounds(node, language): Bounds
   -weightVisibleSubtrees(): void
-  -allocateAngularSectors(): void
+  -allocateEvenRootSlots(): void
+  -allocateWeightedDescendantSectors(): void
   -separateLabelBoxes(): void
   +recalculateLayout(root, expandedIds, language, revision): RadialLayout
   +getAncestorPath(root, targetId): PortfolioTreeNode[]
@@ -73,9 +79,25 @@ class Home {
   +rootClickTimer: 220ms
   +recalculateGraph()
 }
+class CanvasMotionState {
+  +renderPosition: Point
+  +targetPosition: Point
+  +renderScale: number
+  +renderAlpha: number
+  +startTime: performance timestamp
+  +duration: milliseconds
+  +easeOutCubic(progress)
+}
 class GraphCanvas {
   +renderFixedNodes()
-  +drawIntroCue()
+  +drawIntroCueOnlyWhileRootCollapsed()
+  +animateIntroPulse()
+  +animateNodeSproutAndLayoutMorph()
+  +startNewChildAtParentPosition()
+  +renderFinalSettledFrame()
+  +snapCompletedNodesToTargets()
+  +animateHoverRingAndOrbitPop()
+  +pauseRendererWhenIdle()
   +renderUniformEdges()
   +fitVisibleNodes()
   +clampCameraToWorld()
@@ -115,6 +137,7 @@ class FileSystemFileHandle {
 class FloatingControls {
   +search()
   +switchLanguage()
+  +enterWithSlideAndFade()
 }
 class TreeInspector {
   +showNode()
@@ -122,6 +145,7 @@ class TreeInspector {
   +editContent?: ReactNode
   +onColorChange?: callback
   +copyEndpoint()
+  +requestAnimatedClose()
 }
 class TreeListView {
   +renderNestedTree()
@@ -144,6 +168,7 @@ GraphCanvas ..> WorldFrame : bounds camera
 RadialLayoutEngine ..> PortfolioTreeNode : reads
 RadialLayoutEngine ..> RadialLayout : creates
 TreeSearch ..> PortfolioTreeNode : traverses
+Home ..> NextBuildConfig : compiled by
 Home ..> RadialLayoutEngine
 Home ..> TreeSearch
 Home ..> UrlState
@@ -157,6 +182,7 @@ TreeEditor ..> Blob : downloads JSON fallback
 TreeEdits ..> PortfolioTreeNode : updates
 Home ..> FloatingControls
 Home ..> TreeInspector
+GraphCanvas ..> CanvasMotionState : transient rendering only
 GraphCanvas ..> RadialLayout : renders
 GraphCanvas ..> PortfolioTreeLink : hover orbit
 TreeInspector ..> PortfolioTreeNode : details

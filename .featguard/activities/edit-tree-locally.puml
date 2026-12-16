@@ -3,7 +3,9 @@ title Edit Portfolio Tree Locally
 start
 :Run the site in development and enable Edit Mode;
 :Show authoring controls only in Edit Mode;
-:Select a canvas node and open the shared detail sidebar;
+:Expand a collapsed non-root branch on its first canvas click and select it;
+:Slide in the shared detail sidebar;
+:Place authoring bubbles on lower diagonals clear of the root's top child;
 repeat
   :Edit bilingual fields, tags, links, avatars, orbit actions, or CSS hex fallback color;
   :Use synchronized native color picker and hex text field or reset to white;
@@ -13,6 +15,7 @@ repeat
   endif
 repeat while (Continue editing?) is (yes)
 :Validate IDs, bilingual fields, links, avatars, actions, and CSS hex node colors;
+:Close the sidebar with the same accessible slide and focus restoration when requested;
 :Serialize two-space JSON with a trailing newline;
 if (Save requested?) then (yes)
   if (Linked graph.json handle available?) then (yes)

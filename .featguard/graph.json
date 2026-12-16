@@ -4,7 +4,7 @@
     "application-shell": {
       "id": "application-shell",
       "name": "Static portfolio application",
-      "description": "Composes the root-only graph landing, language-aware subtree layout, graph search and language controls, bounded radial canvas, URL node state, static export, and a development-only local editor.",
+      "description": "Composes the root-only graph landing, immediate first-click expansion and selection in visitor and Edit Mode, language-aware subtree layout, graph search and language controls, bounded radial canvas, URL node state, static export, and a development-only local editor. Development and production use separate Next.js build directories. Floating controls and breadcrumbs enter with a short slide and fade after reveal.",
       "files": [
         "README.md",
         "AGENTS.md",
@@ -40,7 +40,8 @@
         "The active visitor page uses only the graph view, with no list switcher or list URL mode.",
         "Project dependencies install from pnpm-lock.yaml with pnpm 9.15.0.",
         "Without a valid node deep link, the initial visitor state has an empty expanded ID set, only a centered root node, and no floating controls or breadcrumb.",
-        "A root single click expands its direct children; a second root click within 220 milliseconds expands every tree node without opening the drawer.",
+        "A root single click expands direct children immediately; a second root click within 220 milliseconds expands every tree node without opening the drawer. Clicking an already expanded root once opens its details after the double-click window.",
+        "A non-root branch with children expands and becomes selected on its first click in visitor and Edit Mode. An expanded branch collapses only when it is clicked while already selected; otherwise the click selects it.",
         "A valid node deep link reveals ancestors, shows the search and language controls, and opens its detail drawer.",
         "The graph canvas stays within the viewport without page scrollbars, and camera zoom and pan never expose space outside the fixed world.",
         "After expansion or deep link, the floating controls and deeper ancestor breadcrumb share a compact top-centered stack without obscuring the root node.",
@@ -49,13 +50,15 @@
         "The local editor can be activated only in development; the exported production assets exclude its file picker and authoring UI.",
         "Development deletion requests from the canvas or sidebar open the same confirmation dialog before changing the in-memory tree.",
         "Local .env files remain ignored by Git.",
-        "Visible circle and localized label boxes fit with top-control clearance when world zoom bounds permit; the selected branch remains in view otherwise."
+        "Visible circle and localized label boxes fit with top-control clearance when world zoom bounds permit; the selected branch remains in view otherwise.",
+        "Development builds use .next-dev while production static builds use .next, so running pnpm build cannot corrupt an active development Webpack module cache.",
+        "Floating controls and newly shown breadcrumbs enter with a 260ms downward slide and fade without moving the fixed canvas or changing search and language behavior."
       ]
     },
     "graph-exploration": {
       "id": "graph-exploration",
       "name": "Interactive radial tree exploration",
-      "description": "Renders the rooted tree on a viewport-sized canvas over a fixed 2200 by 1400 world. The intro shows only the root and click cue. Labels scale in world space, all edges use subtle slate, and the camera fits localized node boxes while bounding zoom and pan. Loaded node avatars render clipped; missing or loading avatars use the node's solid hex color with a white default and no initials.",
+      "description": "Renders the rooted tree on a viewport-sized canvas over a fixed 2200 by 1400 world. The root cue disappears as soon as root expands. New nodes start at their parent's rendered position at visible 0.25 scale and 0.15 opacity, then sprout over 450ms with 35ms sibling stagger. Layout morph and hover crown pop use transient render coordinates while deterministic layout stays fixed. Per-node deadlines survive graph-data refreshes, completed nodes reach exact targets, and the renderer draws a settled frame before pausing. All graph edges retain uniform subtle slate styling.",
       "files": [
         "src/widgets/knowledge-graph/ui/GraphCanvas.tsx",
         "src/features/graph-filter/lib/filterGraph.ts"
@@ -69,7 +72,7 @@
         "The radial canvas keeps computed node coordinates fixed with zero force simulation cooldown ticks and no decorative guide rings.",
         "With no expanded IDs, only the root at the origin is visible and a world-space click click me cue points to it.",
         "A root single click expands its direct children when collapsed and opens root details when already expanded; a root double click expands every tree node without opening details.",
-        "A collapsed non-root branch expands on first click; clicking an already expanded node or a leaf opens its detail drawer and URL endpoint.",
+        "A collapsed non-root branch expands and becomes selected on its first click in visitor and Edit Mode; an expanded branch collapses only when already selected, while leaf clicks select details.",
         "Every visible graph edge, including orbit connectors, uses the same subtle slate color and width without active-path highlighting.",
         "The viewport minimum zoom is the greater of viewport width divided by world width and viewport height divided by world height; maximum zoom is at least 2.5.",
         "Camera pan keeps all viewport edges inside the 2200 by 1400 world at every zoom level.",
@@ -78,20 +81,27 @@
         "Browsing hover shows only configured orbit actions and standard links; a node without configured actions shows no orbit bubble, and no Inspect action is generated automatically.",
         "Orbit bubbles start above the node and alternate right then left by tier within the upper or side arc, clear of the label below.",
         "Configured orbit actions retain a safe pointer radius and a 200 millisecond close delay.",
-        "Root links use the same orbit logic as other node links; edit mode also shows Add Child on every node and Delete Node only on non-root nodes on a separate outer arc.",
+        "Root links use the same orbit logic as other node links; Edit Mode also shows Add Child on every node and Delete Node only on non-root nodes on a separate lower diagonal arc clear of the root's top child.",
         "Delete orbit actions request confirmation and never remove a node immediately.",
         "Collapsed tree nodes show a visual expansion indicator, and node dragging is disabled.",
         "Link orbit bubbles clip loaded link avatar images to their circles and show a readable link icon while an avatar is absent, loading, or unavailable.",
         "Node labels use fixed world-space font sizes and scale with canvas zoom; no fallback initials are drawn inside tree nodes.",
         "Loaded node avatars display as clipped circles. An absent, loading, or broken avatar shows a solid node color with a matching subtle border and glow; the default is #FFFFFF.",
         "The camera fit measures each visible localized label and circle box plus control clearance.",
-        "Out-of-bounds zoom and pan corrections are deferred and guarded against reentrant zoom callbacks."
+        "Out-of-bounds zoom and pan corrections are deferred and guarded against reentrant zoom callbacks.",
+        "The root-only intro uses a gentle breathing glow and bobbing world-space pointer; the cue draws only while root is unexpanded, and root expansion wakes the graph renderer for an immediate clear frame.",
+        "New children start at their parent's current rendered position, or the origin when the parent is newly revealed, with scale 0.25 and opacity 0.15. They sprout with ease-out interpolation over about 450ms and 35ms sibling stagger, while connecting edges stretch with rendered positions.",
+        "Existing visible nodes morph between render positions over about 320ms when their deterministic targets change; per-node start times survive graph-data refreshes and every completed node snaps to exact target position, scale 1, and opacity 1 without changing computed layout targets.",
+        "Hovered node outer rings grow subtly to 1.08 over about 160ms, while every edge remains the same subtle slate color with no ancestor highlight.",
+        "Configured orbit bubbles pop outward in source order with 25ms stagger and retract on hover exit without changing orbit link contracts.",
+        "The canvas animation loop runs during intro motion, active render transitions, camera motion, or pointer activity; each completed node snaps to its exact target and receives a settled render frame before the renderer pauses with zero continuous physics ticks. Cancelled animation-frame refs are cleared so development effect replay cannot stall motion.",
+        "Reduced-motion preferences skip JavaScript interpolation and continuous intro motion."
       ]
     },
     "graph-model": {
       "id": "graph-model",
       "name": "Knowledge graph and rooted portfolio tree model",
-      "description": "Defines the bilingual rooted tree with optional per-node CSS hex fallback colors, standard links, avatars, and orbit actions. A deterministic language-aware layout weights visible subtrees, allocates angular sectors, varies child distances, separates padded label boxes, and clamps them within a fixed 2200 by 1400 world.",
+      "description": "Defines the bilingual rooted tree with optional per-node CSS hex fallback colors, standard links, avatars, and orbit actions. A deterministic language-aware layout places root categories in even slots across the full circle, weights visible descendant subtrees within their parent sectors, varies child distances, separates padded label boxes, and clamps them within a fixed 2200 by 1400 world.",
       "files": [
         "src/entities/graph/model/types.ts",
         "src/entities/graph/lib/buildGraph.ts",
@@ -113,7 +123,7 @@
         "The legacy flat graph builder remains pure and shares technology nodes by tag.",
         "Standard links may carry an optional non-empty avatarUrl without changing their bilingual label and URL contract.",
         "The active vi or en language determines estimated world-space label widths, capped to the canvas label width, and each node box includes its circle and label below.",
-        "Visible subtree angular weights combine each node box width with the weights of visible descendants; root children receive proportional non-overlapping sectors across a full circle with the first child upward.",
+        "Top-level root children occupy evenly spaced angular slots across the full 2π circle in source order, with the first child upward; descendants use visible subtree angular weights combining their own label box width and the weights of visible children within each parent sector.",
         "Child distances start at 165px, adapt for at least 125px sibling center clearance, and cap at 420px before separation; deeper sectors follow the parent's outward direction and are limited to 210 degrees.",
         "A deterministic bounded iterative pass separates intersecting padded label and circle boxes; every final box remains inside the 2200 by 1400 world with 100px inset where finite space permits.",
         "A node may have an optional valid CSS hex color; absent color resolves to #FFFFFF."
@@ -139,7 +149,7 @@
     "portfolio-views": {
       "id": "portfolio-views",
       "name": "Portfolio detail and legacy list components",
-      "description": "Shows localized rooted tree details in a shareable slide-over drawer. It reads all node links from the standard links array and accepts development-only inline editing content, including a synchronized node fallback color control. The legacy list remains unmounted.",
+      "description": "Shows localized rooted tree details in a shareable slide-over drawer. The drawer enters and exits with a short slide and backdrop fade; Escape and the close button retain keyboard access and restore focus to the previous control or canvas. It reads standard node links and accepts development-only inline editing content.",
       "files": [
         "src/widgets/node-inspector/ui/NodeInspector.tsx",
         "src/widgets/classic-cv-view/ui/ClassicCvView.tsx",
@@ -157,13 +167,14 @@
         "Every node, including root, displays its external links from the same localized links array.",
         "External links open safely in a new tab.",
         "A share control copies a production deep link for the active node.",
-        "The shared sidebar exposes a native color picker, synchronized hex text input, and reset-to-white action only for development editing."
+        "The shared sidebar exposes a native color picker, synchronized hex text input, and reset-to-white action only for development editing.",
+        "The shared detail sidebar opens and closes with a roughly 240ms slide and backdrop fade, handles Escape, and restores focus outside the drawer before it becomes hidden."
       ]
     },
     "tree-editor": {
       "id": "tree-editor",
       "name": "Local visual tree editor",
-      "description": "Provides development-only local tree authoring inside the shared detail sidebar. Maintainers edit bilingual content, links, avatars, orbit actions, and a per-node CSS hex fallback color, add and delete nodes, recalculate the bounded layout, and save validated graph.json through a linked file handle or download.",
+      "description": "Provides development-only local tree authoring inside the shared animated detail sidebar. Maintainers edit bilingual content, links, avatars, orbit actions, and per-node CSS hex colors, add and delete nodes, recalculate the bounded layout, and save validated graph.json.",
       "files": [
         "src/features/tree-editor/lib/treeEdits.ts",
         "src/features/tree-editor/ui/TreeEditor.tsx",
@@ -189,7 +200,8 @@
         "Copy JSON uses the Clipboard API when available and falls back to a temporary textarea and document copy command when it is unavailable or denied.",
         "The shared link editor accepts an optional avatar URL for root and non-root links and validates it before saving.",
         "The development sidebar edits a node's optional CSS hex fallback color live through a picker and text field; reset removes the field so the canvas uses #FFFFFF.",
-        "Saving rejects invalid per-node CSS hex colors."
+        "Saving rejects invalid per-node CSS hex colors.",
+        "The development editor uses the same accessible animated sidebar close behavior without changing in-memory save semantics."
       ]
     },
     "tree-search": {

@@ -66,7 +66,10 @@ export function computeRadialLayout(root: PortfolioTreeNode, expandedIds: Readon
     if (!children.length) return;
     const spread = parent ? Math.min(210 * Math.PI / 180, sector * 0.9) : FULL_CIRCLE;
     const weight = children.reduce((sum, child) => sum + child.weight, 0);
-    const shares = children.map((child) => spread * child.weight / weight);
+    // Root categories occupy the full circle in source order; descendants still
+    // divide each category's sector according to their measured subtree weights.
+    const shares = parent ? children.map((child) => spread * child.weight / weight)
+      : children.map(() => FULL_CIRCLE / children.length);
     let cursor = parent ? heading - spread / 2 : -Math.PI / 2 - shares[0] / 2;
     const headings = shares.map((share) => { const angle = cursor + share / 2; cursor += share; return angle; });
 

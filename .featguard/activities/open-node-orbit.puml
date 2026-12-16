@@ -4,7 +4,7 @@ start
 :Visitor hovers over a visible tree node;
 :Collect standard links and configured orbit actions for this node;
 if (Development edit mode?) then (yes)
-  :Add authoring actions to a separate outer arc;
+  :Place authoring actions on a separate lower diagonal arc clear of the root's top child;
   :Show Add Child on every node;
   if (Node is not root?) then (yes)
     :Show Delete Node;
@@ -12,6 +12,7 @@ if (Development edit mode?) then (yes)
 endif
 if (Any actions available?) then (yes)
   :Place standard links first at top center then alternate right and left by tier;
+  :Pop bubbles outward in source order with 25 millisecond stagger;
   :Keep bubbles in the upper or side arc clear of the node label;
   if (A link has a loaded avatar?) then (yes)
     :Clip the avatar inside its circular bubble;
@@ -19,6 +20,7 @@ if (Any actions available?) then (yes)
     :Draw a crisp link icon fallback;
   endif
   :Disable the library cursor tooltip;
+  :Scale the hovered node ring subtly while all edges keep uniform slate styling;
   :Keep orbit open within its hover-safe radius;
   if (Bubble selected?) then (yes)
     if (Link action?) then (yes)
@@ -33,7 +35,8 @@ if (Any actions available?) then (yes)
       endif
     endif
   endif
-  :Close orbit 200 milliseconds after leaving its safe radius;
+  :Begin retraction 200 milliseconds after leaving its safe radius;
+  :Retract bubbles smoothly toward their parent and then remove them;
 else (no)
   :Show no orbit bubbles;
 endif

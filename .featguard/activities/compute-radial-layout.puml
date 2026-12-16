@@ -4,9 +4,9 @@ start
 :Receive rooted tree, expanded IDs, and active language;
 :Visit only root and children of expanded nodes;
 :Measure each visible circle and localized label box;
-:Recursively weight subtrees from own box width and visible descendants;
+:Recursively weight descendant subtrees from own box width and visible descendants;
 :Lock root at (0, 0) and put first child upward;
-:Allocate proportional non-overlapping root sectors across 360 degrees;
+:Allocate evenly spaced root category slots across 360 degrees;
 repeat
   :Allocate child wedges within the parent's outward sector;
   :Choose each child step from 165px up to 420px using sibling clearance;

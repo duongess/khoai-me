@@ -1,48 +1,31 @@
 @startuml
 title Edit Portfolio Tree Locally
 start
-:Run the site in development;
-:Enable Edit Mode with the corner pill, E key, or edit=1 query;
-:Show link, recalculate, save, download, copy, and exit controls only in Edit Mode;
-:Recalculate from the toolbar when requested and adjust the bounded camera;
-:Select a canvas node;
-:Open the shared detail sidebar with inline edit fields;
+:Run the site in development and enable Edit Mode;
+:Show authoring controls only in Edit Mode;
+:Select a canvas node and open the shared detail sidebar;
 repeat
-  :Edit bilingual fields, tags, standard links and their optional avatars, node avatar URL, or orbit actions;
-  if (Add child?) then (yes)
-    :Create a unique child and expand its parent;
-    :Recompute the adaptive sector layout and adjust the bounded camera;
-  endif
-  if (Delete node?) then (yes)
-    :Open a bilingual confirmation modal;
-    if (Maintainer confirms?) then (yes)
-      :Remove the non-root subtree from memory;
-      :Recompute the adaptive sector layout within the world;
-    else (no)
-      :Keep the subtree unchanged;
-    endif
+  :Edit bilingual fields, tags, links, avatars, orbit actions, or CSS hex fallback color;
+  :Use synchronized native color picker and hex text field or reset to white;
+  :Update the in-memory tree and localized bounded layout;
+  if (Add child or confirm deletion?) then (yes)
+    :Change the in-memory tree and recalculate visible subtree positions;
   endif
 repeat while (Continue editing?) is (yes)
-:Validate unique IDs, bilingual fields, kinds, node and link avatar URLs, and orbit actions;
+:Validate IDs, bilingual fields, links, avatars, actions, and CSS hex node colors;
 :Serialize two-space JSON with a trailing newline;
 if (Save requested?) then (yes)
   if (Linked graph.json handle available?) then (yes)
     :Attempt direct write through File System Access API;
-    if (Direct write succeeded?) then (yes)
-      :Report graph.json saved;
-    else (no)
-      :Download graph.json with a Blob and anchor;
+    if (Write fails?) then (yes)
+      :Download graph.json fallback;
     endif
   else (no)
-    :Download graph.json with a Blob and anchor;
+    :Download graph.json fallback;
   endif
 endif
-if (Copy JSON requested?) then (yes)
-  if (Clipboard API available and permitted?) then (yes)
-    :Write JSON with Clipboard API;
-  else (no)
-    :Copy from a temporary selected textarea;
-  endif
+if (Copy requested?) then (yes)
+  :Copy JSON with Clipboard API or textarea fallback;
 endif
 stop
 @enduml

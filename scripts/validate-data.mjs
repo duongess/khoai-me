@@ -126,6 +126,7 @@ function validateTreeNode(node, path) {
   if (node.content !== undefined) localized(node.content, `${path}.content`);
   if ("fx" in node || "fy" in node) errors.push(`${path} must not contain manual coordinates`);
   if (node.avatarUrl !== undefined) requiredText(node.avatarUrl, `${path}.avatarUrl`);
+  if (node.color !== undefined && (typeof node.color !== "string" || !/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(node.color))) errors.push(`${path}.color must be a CSS hex color (#RGB or #RRGGBB)`);
   if (node.tags !== undefined) array(node.tags, `${path}.tags`, requiredText);
   if (node.links !== undefined) array(node.links, `${path}.links`, (link, linkPath) => {
     if (!isRecord(link)) { errors.push(`${linkPath} must be an object`); return; }

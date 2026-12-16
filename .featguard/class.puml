@@ -13,6 +13,7 @@ class PortfolioTreeNode {
   +tags?: string[]
   +links?: PortfolioTreeLink[]
   +avatarUrl?: string
+  +color?: CSS hex = #FFFFFF
   +orbitActions?: PortfolioOrbitAction[]
   +children?: PortfolioTreeNode[]
 }
@@ -47,10 +48,12 @@ class WorldFrame {
   +nodePadding: 100
 }
 class RadialLayoutEngine {
-  +computeRadialLayout(root, expandedIds): RadialLayout
-  -spacingRadius(count, spread, wraps): number
-  -placeGroup(parent, children, headings): void
-  +recalculateLayout(root, expandedIds, revision): RadialLayout
+  +computeRadialLayout(root, expandedIds, language): RadialLayout
+  +nodeVisualBounds(node, language): Bounds
+  -weightVisibleSubtrees(): void
+  -allocateAngularSectors(): void
+  -separateLabelBoxes(): void
+  +recalculateLayout(root, expandedIds, language, revision): RadialLayout
   +getAncestorPath(root, targetId): PortfolioTreeNode[]
 }
 class TreeSearch {
@@ -81,6 +84,7 @@ class GraphCanvas {
   +renderAlternatingCrownFan(id)
   +disableCursorTooltip()
   +renderNodeAvatar(id)
+  +renderSolidColorFallback(id)
   +renderLinkAvatar(id)
   +activateOrbitAction(id)
 }
@@ -92,6 +96,7 @@ class TreeEditor {
   +copyWithTextarea()
   +editNode()
   +editAvatarUrl()
+  +editNodeColor()
   +editLinkAvatarUrl()
   +editOrbitActions()
   +requestDelete(id)
@@ -114,6 +119,7 @@ class TreeInspector {
   +showNode()
   +showLinks()
   +editContent?: ReactNode
+  +onColorChange?: callback
   +copyEndpoint()
 }
 class TreeListView {

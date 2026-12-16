@@ -25,6 +25,7 @@ export interface PortfolioTreeNode {
   tags?: string[];
   links?: PortfolioTreeLink[];
   avatarUrl?: string;
+  color?: string;
   orbitActions?: PortfolioOrbitAction[];
   children?: PortfolioTreeNode[];
 }

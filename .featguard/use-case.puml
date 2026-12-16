@@ -16,11 +16,14 @@ rectangle "Static Portfolio" {
   usecase "Open a deep link" as DeepLink
   usecase "Open link or action in hover crown" as Orbit
   usecase "Recalculate radial layout" as Recalculate
+  usecase "Fit localized node boxes" as FitBoxes
+  usecase "Show solid node color fallback" as ColorFallback
 }
 rectangle "Repository Delivery" {
   usecase "Maintain rooted portfolio data" as TreeData
   usecase "Edit tree in detail sidebar" as EditTree
   usecase "Edit node link avatars" as LinkAvatars
+  usecase "Choose node fallback color" as EditColor
   usecase "Confirm subtree deletion" as ConfirmDelete
   usecase "Save graph.json" as SaveTree
   usecase "Link graph.json" as LinkTree
@@ -40,6 +43,8 @@ Visitor --> ExpandAll
 Visitor --> Language
 Visitor --> DeepLink
 Visitor --> Orbit
+Visitor --> FitBoxes
+Visitor --> ColorFallback
 Maintainer --> Recalculate
 Intro ..> Explore : starts at root
 ExpandAll ..> Explore : root double click
@@ -51,12 +56,16 @@ Recalculate ..> EditTree : development only
 Maintainer --> TreeData
 Maintainer --> EditTree
 Maintainer --> LinkAvatars
+Maintainer --> EditColor
 Maintainer --> ConfirmDelete
 Maintainer --> SaveTree
 Maintainer --> LinkTree
 Maintainer --> DownloadTree
 EditTree ..> TreeData : updates in memory
 LinkAvatars ..> EditTree : uses shared editor
+EditColor ..> EditTree : uses shared sidebar
+FitBoxes ..> Explore : localized layout
+ColorFallback ..> Explore : missing avatar
 ConfirmDelete ..> EditTree : removes non-root subtree
 SaveTree ..> EditTree : follows
 SaveTree ..> Validate : validates first

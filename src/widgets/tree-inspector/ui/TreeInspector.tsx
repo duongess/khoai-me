@@ -13,9 +13,25 @@ interface Props {
   onClose: () => void;
   onSelect: (id: string) => void;
   editContent?: ReactNode;
+  onColorChange?: (color: string | undefined) => void;
 }
 
-export function TreeInspector({ node, path, language, onClose, onSelect, editContent }: Props) {
+const hexColor = /^#(?:[\da-f]{3}|[\da-f]{6})$/i;
+
+function ColorField({ node, language, onChange }: { node: PortfolioTreeNode; language: Language; onChange: (color: string | undefined) => void }) {
+  const [draft, setDraft] = useState(node.color ?? "#FFFFFF");
+  useEffect(() => setDraft(node.color ?? "#FFFFFF"), [node.id, node.color]);
+  const pickerColor = /^#[\da-f]{6}$/i.test(draft) ? draft : /^#[\da-f]{3}$/i.test(draft)
+    ? `#${draft[1]}${draft[1]}${draft[2]}${draft[2]}${draft[3]}${draft[3]}` : "#FFFFFF";
+  return <fieldset className="tree-editor-color"><legend>{language === "vi" ? "Màu node" : "Node Color"}</legend>
+    <div><input type="color" aria-label={language === "vi" ? "Chọn màu node" : "Choose node color"} value={pickerColor} onChange={(event) => { setDraft(event.target.value.toUpperCase()); onChange(event.target.value.toUpperCase()); }} />
+      <input type="text" aria-label={language === "vi" ? "Mã màu hex" : "Hex color"} value={draft} maxLength={7} onChange={(event) => { const value = event.target.value; setDraft(value); if (hexColor.test(value)) onChange(value.toUpperCase()); }} onBlur={() => { if (!hexColor.test(draft)) setDraft(node.color ?? "#FFFFFF"); }} />
+      <button type="button" onClick={() => { setDraft("#FFFFFF"); onChange(undefined); }}>{language === "vi" ? "Đặt lại màu trắng" : "Reset to white"}</button>
+    </div>
+  </fieldset>;
+}
+
+export function TreeInspector({ node, path, language, onClose, onSelect, editContent, onColorChange }: Props) {
   const [copied, setCopied] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
   const c = copy[language];
@@ -50,7 +66,7 @@ export function TreeInspector({ node, path, language, onClose, onSelect, editCon
         <div className={`drawer-node-icon kind-${node.kind}`}>{node.kind === "root" ? "D." : t(node.label, language).slice(0, 1).toUpperCase()}</div>
         <nav className="drawer-breadcrumbs" aria-label={language === "vi" ? "Đường dẫn" : "Breadcrumbs"}>{path.map((item, index) => <span key={item.id}>{index > 0 && <b>/</b>}<button onClick={() => onSelect(item.id)} aria-current={item.id === node.id ? "page" : undefined}>{t(item.label, language)}</button></span>)}</nav>
         <h2>{t(node.label, language)}</h2>
-        {editContent ? editContent : <>
+        {editContent ? <>{editContent}{process.env.NODE_ENV === "development" && onColorChange && <ColorField node={node} language={language} onChange={onColorChange} />}</> : <>
         {node.summary && <p className="drawer-summary">{t(node.summary, language)}</p>}
         {node.content && <div className="drawer-section"><span className="drawer-section-label">{c.about}</span><div className="drawer-content">{t(node.content, language)}</div></div>}
         {node.tags?.length ? <div className="drawer-section"><span className="drawer-section-label">TAGS / {c.tech.toUpperCase()}</span><div className="drawer-tags">{node.tags.map((tag) => <span key={tag}>{tag}</span>)}</div></div> : null}

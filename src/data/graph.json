@@ -6,159 +6,13 @@
     "en": "duongess"
   },
   "summary": {
-    "vi": "Cấn Tất Dương",
-    "en": "CAN TAT DUONG"
+    "vi": "Cấn Tất Dương — Kỹ thuật Hệ thống, Toán Ứng dụng & AI",
+    "en": "Can Tat Duong — Systems Engineering, Applied Math & AI"
   },
-  "children": [
-    {
-      "id": "study",
-      "kind": "category",
-      "label": {
-        "vi": "Học tập",
-        "en": "Study"
-      },
-      "children": [
-        {
-          "id": "hanoi-university-of-civil-engineering",
-          "kind": "leaf",
-          "label": {
-            "vi": "Trường Đại học Xây dựng Hà Nội",
-            "en": "Hanoi University of Civil Engineering"
-          }
-        }
-      ]
-    },
-    {
-      "id": "projects",
-      "kind": "category",
-      "label": {
-        "vi": "Dự án",
-        "en": "Projects"
-      },
-      "children": [
-        {
-          "id": "selected-projects",
-          "kind": "branch",
-          "label": {
-            "vi": "Dự án tiêu biểu",
-            "en": "Selected projects"
-          },
-          "children": [
-            {
-              "id": "khoai-fish",
-              "kind": "leaf",
-              "label": {
-                "vi": "khoai-fish",
-                "en": "khoai-fish"
-              },
-              "orbitActions": []
-            },
-            {
-              "id": "khoai-fingerprint-core",
-              "kind": "leaf",
-              "label": {
-                "vi": "khoai-fingerprint-core",
-                "en": "khoai-fingerprint-core"
-              },
-              "tags": [
-                "Rust",
-                "Linux X11",
-                "Windows"
-              ]
-            },
-            {
-              "id": "khoai-featguard-mcp",
-              "kind": "leaf",
-              "label": {
-                "vi": "khoai-featguard-mcp",
-                "en": "khoai-featguard-mcp"
-              }
-            },
-            {
-              "id": "denso-factory-hacks-2026",
-              "kind": "branch",
-              "label": {
-                "vi": "DENSO Factory Hacks 2026",
-                "en": "DENSO Factory Hacks 2026"
-              },
-              "children": [
-                {
-                  "id": "new-node-2",
-                  "kind": "leaf",
-                  "label": {
-                    "vi": "Nút mới",
-                    "en": "New node"
-                  }
-                }
-              ]
-            },
-            {
-              "id": "new-node-3",
-              "kind": "leaf",
-              "label": {
-                "vi": "Nút mới",
-                "en": "New node"
-              }
-            }
-          ]
-        }
-      ],
-      "avatarUrl": "/project-node.svg"
-    },
-    {
-      "id": "work",
-      "kind": "category",
-      "label": {
-        "vi": "Công việc",
-        "en": "Work"
-      },
-      "children": [
-        {
-          "id": "healcode",
-          "kind": "leaf",
-          "label": {
-            "vi": "healcode",
-            "en": "healcode"
-          }
-        }
-      ]
-    },
-    {
-      "id": "research",
-      "kind": "category",
-      "label": {
-        "vi": "Nghiên cứu",
-        "en": "Research"
-      },
-      "children": [
-        {
-          "id": "khoai-llm",
-          "kind": "leaf",
-          "label": {
-            "vi": "khoai-llm",
-            "en": "khoai-llm"
-          }
-        },
-        {
-          "id": "new-node",
-          "kind": "leaf",
-          "label": {
-            "vi": "Nút mới",
-            "en": "New node"
-          }
-        }
-      ],
-      "links": [
-        {
-          "label": {
-            "vi": "đwd",
-            "en": "đwd"
-          },
-          "url": "đwdwd"
-        }
-      ]
-    }
-  ],
+  "content": {
+    "vi": "Chào mừng bạn đến blog của tôi, đây là nơi lưu trữ những kỉ nghiệm và dự dự án của tôi, bạn cứ từ từ khám phá nhé :))))",
+    "en": "Welcome to my blog, where I archive my memories and projects. Take your time exploring :))))"
+  },
   "avatarUrl": "https://avatars.githubusercontent.com/u/140907800?v=4",
   "links": [
     {
@@ -184,6 +38,448 @@
       },
       "url": "mailto:duongcantat@gmail.com?subject=Lien%20he%20tu%20duongess.id.vn",
       "avatarUrl": "https://img.magnific.com/vector-cao-cap/bieu-tuong-google-bieu-tuong-gmail-hinh-minh-hoa-vector-co-the-chinh-sua_981536-461.jpg"
+    }
+  ],
+  "children": [
+    {
+      "id": "biography",
+      "kind": "category",
+      "label": {
+        "vi": "Tiểu sử",
+        "en": "Biography"
+      },
+      "summary": {
+        "vi": "Các cột mốc ngắn gọn trên hành trình học tập & làm kỹ thuật",
+        "en": "Key milestones along my learning & engineering path"
+      },
+      "children": [
+        {
+          "id": "origin-phung-xa",
+          "kind": "leaf",
+          "label": {
+            "vi": "Xuất phát điểm",
+            "en": "Origin"
+          },
+          "summary": {
+            "vi": "Phùng Xã, Thạch Thất, Hà Nội — Đi lên từ vạch xuất phát thấp",
+            "en": "Phung Xa, Thach That, Hanoi — Starting from a low baseline"
+          },
+          "content": {
+            "vi": "Sinh ra và lớn lên tại Phùng Xã, Thạch Thất, Hà Nội. Thời Tiểu học và đầu THCS từng có học lực khá mờ nhạt, chưa tìm thấy định hướng rõ ràng trước khi tự rèn lại nền tảng từ những năm cuối cấp 2.",
+            "en": "Born and raised in Phung Xa, Thach That, Hanoi. Started out with unremarkable grades in primary and early middle school before rebuilding my academic foundation from scratch."
+          },
+          "tags": [
+            "Phùng Xã",
+            "Thạch Thất",
+            "Hà Nội"
+          ]
+        },
+        {
+          "id": "math-and-chess-spark",
+          "kind": "leaf",
+          "label": {
+            "vi": "Điểm mạnh",
+            "en": "Strengths"
+          },
+          "summary": {
+            "vi": "Tự học tư duy bản chất và bứt phá cuối cấp 2",
+            "en": "Self-taught first principles and late middle-school turnaround"
+          },
+          "content": {
+            "vi": "Tìm thấy niềm vui với tư duy logic qua Cờ vua (luyện tính nước đi trong đầu) và tự ôn lại toàn bộ Toán sơ cấp. Nhờ sự định hướng của cô giáo Phấn, tôi chuyển sang học bản chất, lọt nhóm dẫn đầu trường về Toán năm lớp 9 và đỗ vào THPT Phan Huy Chú – Quốc Oai.",
+            "en": "Discovered a passion for logical reasoning through mental chess and self-studying elementary mathematics. With guidance from my teacher Ms. Phan, I shifted to first-principles learning, broke into the top math tier in 9th grade, and entered Phan Huy Chu – Quoc Oai High School."
+          },
+          "tags": [
+            "Toán học",
+            "Cờ vua",
+            "Tự học"
+          ]
+        },
+        {
+          "id": "coding-on-paper",
+          "kind": "leaf",
+          "label": {
+            "vi": "Bén duyên Lập trình",
+            "en": "First Code"
+          },
+          "summary": {
+            "vi": "Luyện thuật toán trên giấy & điện thoại, giành giải HSG Tin học",
+            "en": "Practicing algorithms on paper & phone to win Olympiad honors"
+          },
+          "content": {
+            "vi": "Làm quen với lập trình trong đợt học trực tuyến thời THPT. Khi chưa có máy tính riêng, tôi viết code ra giấy và chạy thử trên điện thoại để luyện tư duy thuật toán, sau đó giành Giải Nhì HSG Tin học cấp huyện và Giải Khuyến khích cấp Thành phố Hà Nội.",
+            "en": "Discovered programming during high school online classes. Without a personal computer, I traced algorithms on paper and practiced on my phone, eventually earning Second Prize in the District Informatics Olympiad and an Honorable Mention at the Hanoi City level."
+          },
+          "tags": [
+            "Thuật toán",
+            "HSG Tin học",
+            "THPT Phan Huy Chú"
+          ]
+        },
+        {
+          "id": "university-huce",
+          "kind": "leaf",
+          "label": {
+            "vi": "Đại học Xây dựng Hà Nội",
+            "en": "HUCE (2023–Now)"
+          },
+          "summary": {
+            "vi": "Ngành CNTT — Tập trung vào Hệ thống, Toán ứng dụng & AI",
+            "en": "Information Technology — Focused on Systems, Applied Math & AI"
+          },
+          "content": {
+            "vi": "Sinh viên Khoa Công nghệ Thông tin tại Trường Đại học Xây dựng Hà Nội (HUCE). Chuyển trọng tâm sang phát triển phần mềm thực tế, kiến trúc gọn nhẹ (low-footprint, self-hosted) và nghiên cứu khoa học ứng dụng.",
+            "en": "Undergraduate at the Faculty of Information Technology, Hanoi University of Civil Engineering (HUCE), focusing on practical software engineering, lightweight self-hosted systems, and applied research."
+          },
+          "tags": [
+            "HUCE",
+            "CNTT",
+            "Systems"
+          ]
+        },
+        {
+          "id": "engineering-philosophy",
+          "kind": "leaf",
+          "label": {
+            "vi": "Triết lý làm sản phẩm",
+            "en": "Engineering Style"
+          },
+          "summary": {
+            "vi": "Gọn nhẹ, tự chủ hạ tầng và đi từ nguyên lý gốc",
+            "en": "Lightweight, self-hosted, and built from first principles"
+          },
+          "content": {
+            "vi": "Ưu tiên các công cụ chạy offline tốt, ít tốn tài nguyên và có thể tái sử dụng thư viện lõi thay vì phụ thuộc nặng nề vào dịch vụ bên ngoài. Thích kết hợp C++20, Rust, Go và Python với nền tảng Toán rời rạc & Tối ưu hóa.",
+            "en": "Favor offline-capable tools with minimal memory footprints and reusable core libraries over heavy external dependencies—combining C++20, Rust, Go, and Python with discrete math and optimization."
+          },
+          "tags": [
+            "Low-footprint",
+            "Self-hosted",
+            "First Principles"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "projects",
+      "kind": "category",
+      "label": {
+        "vi": "Dự án",
+        "en": "Projects"
+      },
+      "summary": {
+        "vi": "Các hệ thống, công cụ lập trình và sản phẩm thực tế đã phát triển",
+        "en": "Systems software, developer tools, and real-world applications"
+      },
+      "avatarUrl": "/project-node.svg",
+      "children": [
+        {
+          "id": "systems-and-tools",
+          "kind": "branch",
+          "label": {
+            "vi": "Hệ thống & Công cụ",
+            "en": "Systems & Tools"
+          },
+          "children": [
+            {
+              "id": "khoai-featguard-mcp",
+              "kind": "leaf",
+              "label": {
+                "vi": "khoai-featguard-mcp",
+                "en": "khoai-featguard-mcp"
+              },
+              "summary": {
+                "vi": "MCP Server bằng Go kiểm soát kiến trúc & sinh sơ đồ PlantUML",
+                "en": "Go-based MCP server for architectural invariant checking & PlantUML generation"
+              },
+              "content": {
+                "vi": "Công cụ chuẩn Model Context Protocol (MCP) viết bằng Go giúp quản lý đồ thị tính năng (.featguard/graph.json), tự động sinh sơ đồ Use Case / Class / Activity bằng PlantUML và chặn các thay đổi phá vỡ quy tắc bất biến kiến trúc trước khi AI agent chỉnh sửa mã nguồn.",
+                "en": "A Model Context Protocol (MCP) server built in Go that tracks architectural feature graphs (.featguard/graph.json), generates PlantUML Use Case/Class/Activity diagrams, and enforces architectural invariants before AI coding agents modify source files."
+              },
+              "tags": [
+                "Go",
+                "MCP",
+                "PlantUML",
+                "Architecture"
+              ],
+              "links": [
+                {
+                  "label": {
+                    "vi": "GitHub",
+                    "en": "GitHub"
+                  },
+                  "url": "https://github.com/khoai-tay-lab/khoai-featguard-mcp"
+                }
+              ]
+            },
+            {
+              "id": "khoai-fish",
+              "kind": "leaf",
+              "label": {
+                "vi": "khoai-fish",
+                "en": "khoai-fish"
+              },
+              "summary": {
+                "vi": "Ứng dụng desktop xuyên nền tảng viết bằng Rust (Linux X11 & Windows)",
+                "en": "Cross-platform desktop overlay companion written in Rust (Linux X11 & Windows)"
+              },
+              "content": {
+                "vi": "Thú cưng ảo tương tác trực tiếp trên màn hình desktop viết bằng Rust thuần với hiệu năng cao và mức tiêu thụ tài nguyên cực thấp. Hỗ trợ render XRender trên Linux X11 và Windows overlay backend, đóng gói tự động ra file cài đặt .deb và .exe qua GitHub Actions.",
+                "en": "A lightweight interactive desktop overlay pet written in pure Rust with minimal resource overhead. Features custom XRender batching on Linux X11 and native Windows overlay support, packaged automatically into .deb and .exe releases via GitHub Actions."
+              },
+              "tags": [
+                "Rust",
+                "Linux X11",
+                "Windows",
+                "CI/CD"
+              ],
+              "links": [
+                {
+                  "label": {
+                    "vi": "GitHub",
+                    "en": "GitHub"
+                  },
+                  "url": "https://github.com/khoai-tay-lab/khoai-fish"
+                }
+              ]
+            },
+            {
+              "id": "artbase",
+              "kind": "leaf",
+              "label": {
+                "vi": "artbase",
+                "en": "artbase"
+              },
+              "summary": {
+                "vi": "Dự án phần mềm thực tế cùng anh hướng dẫn",
+                "en": "Production software project developed alongside a senior mentor"
+              },
+              "content": {
+                "vi": "Dự án phát triển sản phẩm thực tế tham gia cùng người hướng dẫn trong thời gian học đại học, rèn luyện quy trình làm việc nhóm, thiết kế hệ thống và triển khai phần mềm đáp ứng yêu cầu thực tiễn.",
+                "en": "A real-world software engineering project built under the guidance of a senior mentor during university, focusing on production workflows, system design, and practical delivery."
+              },
+              "tags": [
+                "Production",
+                "Fullstack",
+                "Teamwork"
+              ]
+            }
+          ],
+          "color": "#775CFF"
+        },
+        {
+          "id": "ai-and-engines",
+          "kind": "branch",
+          "label": {
+            "vi": "AI & Engine nhúng",
+            "en": "AI & Embedded Engines"
+          },
+          "children": [
+            {
+              "id": "khoai-llm",
+              "kind": "leaf",
+              "label": {
+                "vi": "khoai-llm",
+                "en": "khoai-llm"
+              },
+              "summary": {
+                "vi": "Engine suy luận LLM C++20 tối ưu bộ nhớ dưới 500MB RAM",
+                "en": "C++20 embedded LLM inference engine constrained under 500MB RAM"
+              },
+              "content": {
+                "vi": "Engine suy luận mô hình ngôn ngữ tự xây dựng từ đầu bằng C++20 và Python sử dụng StaticArena, lượng tử hóa Q4_0 tăng tốc AVX2 SIMD và BM25 + Graph RAG. Được thiết kế để chạy hoàn toàn offline trong ngưỡng dưới 500MB RAM làm trợ lý dòng lệnh Linux/Git/Docker.",
+                "en": "A custom LLM inference engine built from scratch in C++20 and Python featuring StaticArena memory management, AVX2 SIMD Q4_0 quantization, and BM25 + Graph RAG—engineered to run completely offline under a strict 500MB RAM budget."
+              },
+              "tags": [
+                "C++20",
+                "AVX2 SIMD",
+                "LLM Inference",
+                "Offline AI"
+              ]
+            },
+            {
+              "id": "healcode",
+              "kind": "leaf",
+              "label": {
+                "vi": "healcode",
+                "en": "healcode"
+              },
+              "summary": {
+                "vi": "Hệ thống tự động phát hiện & vá lỗi mã nguồn bằng AI",
+                "en": "Automated bug-triage and patch-generation pipeline powered by LLMs"
+              },
+              "content": {
+                "vi": "Dịch vụ phân tích lỗi và đề xuất bản vá mã nguồn tự động xây dựng trên kiến trúc FastAPI, arq, PostgreSQL và Redis (gắn với đề tài NCKH sinh viên tại HUCE).",
+                "en": "An automated bug-triage and patch-generation service built with FastAPI, arq, PostgreSQL, and Redis, developed as part of student scientific research at HUCE."
+              },
+              "tags": [
+                "Python",
+                "FastAPI",
+                "Redis",
+                "AI Agents"
+              ]
+            }
+          ],
+          "color": "#728DCA"
+        }
+      ]
+    },
+    {
+      "id": "research",
+      "kind": "category",
+      "label": {
+        "vi": "Nghiên cứu",
+        "en": "Research"
+      },
+      "summary": {
+        "vi": "Các hướng nghiên cứu Toán ứng dụng, Bảo mật & Hình thức hóa",
+        "en": "Applied mathematics, watermarking security, and formal verification"
+      },
+      "children": [
+        {
+          "id": "khoai-fingerprint-core",
+          "kind": "leaf",
+          "label": {
+            "vi": "khoai-fingerprint-core",
+            "en": "khoai-fingerprint-core"
+          },
+          "summary": {
+            "vi": "Thủy vân số, truy vết phản bội & chứng minh hình thức trên Lean 4",
+            "en": "Digital watermarking, traitor tracing & formal verification in Lean 4"
+          },
+          "content": {
+            "vi": "Pipeline thủy vân số và truy vết nguồn rò rỉ dữ liệu kết hợp mã Tardos, phổ ma trận Laplacian của đồ thị, trọng số hàm Zeta Riemann và điều chế QIM miền DCT. Các chặn phổ điều kiện của mô hình được kiểm chứng hình thức bằng ngôn ngữ chứng minh định lý Lean 4.",
+            "en": "A digital watermarking and traitor-tracing pipeline combining Tardos codes, graph Laplacian spectral theory, Riemann zeta spectral weighting, and DCT-domain QIM, with conditional spectral bounds formally verified in Lean 4."
+          },
+          "tags": [
+            "Lean 4",
+            "Spectral Graph",
+            "Watermarking",
+            "Applied Math"
+          ]
+        },
+        {
+          "id": "blockchain-pharma-supply-chain",
+          "kind": "leaf",
+          "label": {
+            "vi": "Truy xuất chuỗi cung ứng thuốc (Blockchain)",
+            "en": "Pharmaceutical Supply Chain on Blockchain"
+          },
+          "summary": {
+            "vi": "Giải Ba Nghiên cứu Khoa học cấp Trường (HUCE)",
+            "en": "Third Prize — University-Level Student Scientific Research (HUCE)"
+          },
+          "content": {
+            "vi": "Đề tài nghiên cứu ứng dụng công nghệ Blockchain để minh bạch hóa và quản lý truy xuất nguồn gốc chuỗi cung ứng dược phẩm, đạt Giải Ba hội nghị Nghiên cứu Khoa học sinh viên cấp Trường tại Đại học Xây dựng Hà Nội.",
+            "en": "Research project applying Blockchain technology to ensure transparency and end-to-end traceability across pharmaceutical supply chains, awarded Third Prize at HUCE's Student Scientific Research Conference."
+          },
+          "tags": [
+            "Blockchain",
+            "Supply Chain",
+            "NCKH HUCE"
+          ]
+        },
+        {
+          "id": "ai-training-data-pipelines",
+          "kind": "leaf",
+          "label": {
+            "vi": "Thu thập & Chuẩn hóa Dữ liệu Huấn luyện AI",
+            "en": "AI Training Data Collection & Curation"
+          },
+          "summary": {
+            "vi": "Tham gia các dự án xây dựng tập dữ liệu huấn luyện mô hình",
+            "en": "Contributor to structured dataset collection and curation pipelines"
+          },
+          "content": {
+            "vi": "Tham gia các dự án thu thập, làm sạch và chuẩn hóa dữ liệu phục vụ huấn luyện và đánh giá chất lượng các mô hình Trí tuệ nhân tạo.",
+            "en": "Participated in data acquisition, cleaning, and structuring initiatives supporting the training and evaluation of machine learning models."
+          },
+          "tags": [
+            "Data Engineering",
+            "Dataset Curation",
+            "Python"
+          ]
+        }
+      ],
+      "color": "#FFFA70"
+    },
+    {
+      "id": "milestones",
+      "kind": "category",
+      "label": {
+        "vi": "Thành tích & Cuộc thi",
+        "en": "Achievements"
+      },
+      "summary": {
+        "vi": "Các cột mốc thi đấu học thuật và hackathon đã tham gia",
+        "en": "Academic olympiads and engineering hackathons"
+      },
+      "children": [
+        {
+          "id": "denso-factory-hacks-2026",
+          "kind": "leaf",
+          "label": {
+            "vi": "DENSO Factory Hacks 2026",
+            "en": "DENSO Factory Hacks 2026"
+          },
+          "summary": {
+            "vi": "Vòng Thuyết trình (Online Presentation) — Bảng H1 Robot Control",
+            "en": "Online Presentation Round — Track H1 Hybrid Robot Control"
+          },
+          "content": {
+            "vi": "Cùng đội Khoai Tây vượt qua vòng sơ loại và bootcamp để góp mặt tại vòng Online Presentation của DENSO Factory Hacks 2026, trình bày khung điều khiển robot học tăng cường lai (Hybrid Reinforcement Learning) cho bài toán tự động hóa nhà máy.",
+            "en": "Competed with Team Khoai Tay through qualifiers and bootcamp into the Online Presentation round of DENSO Factory Hacks 2026, presenting a hybrid reinforcement learning control framework for factory automation."
+          },
+          "tags": [
+            "Hackathon",
+            "Reinforcement Learning",
+            "Robotics"
+          ]
+        },
+        {
+          "id": "huce-research-prize",
+          "kind": "leaf",
+          "label": {
+            "vi": "Giải Ba NCKH Sinh viên (HUCE)",
+            "en": "3rd Prize — Student Research (HUCE)"
+          },
+          "summary": {
+            "vi": "Đề tài Quản lý chuỗi cung ứng thuốc bằng Blockchain",
+            "en": "Blockchain-based Pharmaceutical Supply Chain Management"
+          },
+          "content": {
+            "vi": "Đạt Giải Ba Nghiên cứu Khoa học cấp Trường tại Đại học Xây dựng Hà Nội với đề tài ứng dụng Blockchain vào quản lý và truy xuất nguồn gốc chuỗi cung ứng thuốc.",
+            "en": "Awarded Third Prize at Hanoi University of Civil Engineering's Student Research Conference for designing a blockchain-backed pharmaceutical supply chain tracking system."
+          },
+          "tags": [
+            "HUCE",
+            "Blockchain",
+            "Award"
+          ]
+        },
+        {
+          "id": "olympiad-informatics-high-school",
+          "kind": "leaf",
+          "label": {
+            "vi": "Giải Nhì HSG Tin học Cấp Huyện",
+            "en": "2nd Prize — District Informatics Olympiad"
+          },
+          "summary": {
+            "vi": "Kèm Giải Khuyến khích HSG Tin học Cấp Thành phố Hà Nội",
+            "en": "Plus Honorable Mention at Hanoi City Informatics Olympiad"
+          },
+          "content": {
+            "vi": "Giành Giải Nhì kỳ thi Học sinh giỏi Tin học cấp huyện (cách giải Nhất 0.5 điểm) và Giải Khuyến khích cấp Thành phố sau hành trình tự học lập trình trên giấy và điện thoại.",
+            "en": "Won Second Prize in the District Informatics Olympiad (0.5 points shy of first) and an Honorable Mention at the City level after teaching myself programming on paper and a mobile phone."
+          },
+          "tags": [
+            "Competitive Programming",
+            "Algorithms",
+            "Award"
+          ]
+        }
+      ],
+      "color": "#FF4242"
     }
   ]
 }

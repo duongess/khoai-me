@@ -15,7 +15,7 @@ export function removeTreeNode(root: PortfolioTreeNode, id: string): PortfolioTr
 }
 
 export interface TreeValidationIssue {
-  code: "invalid-id" | "duplicate-id" | "invalid-kind" | "missing-label" | "missing-summary" | "missing-content" | "manual-coordinates" | "invalid-avatar" | "incomplete-link" | "incomplete-orbit-action" | "duplicate-orbit-action" | "invalid-root";
+  code: "invalid-id" | "duplicate-id" | "invalid-kind" | "missing-label" | "missing-summary" | "missing-content" | "manual-coordinates" | "invalid-avatar" | "invalid-color" | "incomplete-link" | "incomplete-orbit-action" | "duplicate-orbit-action" | "invalid-root";
   id: string;
 }
 
@@ -33,6 +33,7 @@ export function validateTreeForSave(root: PortfolioTreeNode): TreeValidationIssu
     }
     if ("fx" in node || "fy" in node) return { code: "manual-coordinates", id: node.id };
     if (node.avatarUrl !== undefined && !node.avatarUrl.trim()) return { code: "invalid-avatar", id: node.id };
+    if (node.color !== undefined && !/^#(?:[\da-f]{3}|[\da-f]{6})$/i.test(node.color)) return { code: "invalid-color", id: node.id };
     for (const link of node.links ?? []) {
       if (!link.label.vi.trim() || !link.label.en.trim() || !link.url.trim() ||
           (link.avatarUrl !== undefined && !link.avatarUrl.trim())) return { code: "incomplete-link", id: node.id };

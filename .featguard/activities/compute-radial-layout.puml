@@ -1,20 +1,22 @@
 @startuml
-title Compute Adaptive Radial Tree Layout
+title Compute Localized Subtree Weighted Radial Layout
 start
-:Receive rooted tree and expanded node IDs;
-:Visit only the root and children of expanded nodes;
-:Lock the root at coordinate (0, 0);
-:Place first-level children evenly around the root;
+:Receive rooted tree, expanded IDs, and active language;
+:Visit only root and children of expanded nodes;
+:Measure each visible circle and localized label box;
+:Recursively weight subtrees from own box width and visible descendants;
+:Lock root at (0, 0) and put first child upward;
+:Allocate proportional non-overlapping root sectors across 360 degrees;
 repeat
-  :Read visible children of an expanded parent;
-  :Choose an outward sector up to 210 degrees based on sibling count;
-  :Calculate radius from a 165px base step and 125px arc and chord clearance;
-  :Place siblings around the parent in source order;
-  :Clamp each coordinate inside the padded 2200 by 1400 world;
-  if (World clamping reduces sibling clearance?) then (yes)
-    :Increase step radius until clearance is restored where feasible;
-  endif
-repeat while (More expanded descendants?) is (yes)
-:Return visible nodes and links without mutating source data;
+  :Allocate child wedges within the parent's outward sector;
+  :Choose each child step from 165px up to 420px using sibling clearance;
+  :Place children and clamp their boxes inside the padded 2200 by 1400 world;
+repeat while (More visible descendants?) is (yes)
+repeat
+  :Find intersecting padded circle and label boxes in stable order;
+  :Push overlaps apart, favoring descendants and radial direction;
+  :Clamp moved boxes to the world;
+repeat while (Overlap remains and iteration limit not reached?) is (yes)
+:Return deterministic nodes and links without changing source data;
 stop
 @enduml

@@ -1,37 +1,27 @@
 @startuml
-title Explore Root-First Radial Tree
+title Explore Root First Radial Tree
 start
 :Load rooted bilingual portfolio tree;
-:Start with an empty expanded ID set;
-:Render only the centered root and its world-space click click me cue;
+:Start with empty expanded IDs and show only root with click cue;
 :Hide floating controls and breadcrumb;
 repeat
-  :Visitor pans, zooms, hovers, or selects a node without a cursor tooltip;
+  :Lay out visible subtrees using active language and measured label boxes;
+  :Fit the bounded camera around visible boxes and control clearance;
+  :Draw clipped node avatars or solid hex colors with white default and no initials;
+  :Visitor pans, zooms, hovers, or selects without a cursor tooltip;
   :Clamp camera so viewport edges remain inside the world;
-  if (Root clicked?) then (yes)
-    :Wait 220 milliseconds for a second root click;
-    if (Second root click arrives?) then (yes)
-      :Expand every node ID and fit the full tree where world bounds permit;
-      :Keep the root detail drawer closed;
-    else (no)
-      if (Root still collapsed?) then (yes)
-        :Expand direct root children;
-        :Hide the intro cue and show search and language controls;
-      else (no)
-        :Open root details;
-      endif
-    endif
+  if (Root clicked twice within 220 milliseconds?) then (yes)
+    :Expand every node ID and keep root drawer closed;
   else (no)
-    if (Collapsed branch clicked?) then (yes)
-      :Expand direct children without collapsing existing branches;
-      :Adjust camera within world bounds;
+    if (Collapsed root or branch clicked?) then (yes)
+      :Expand direct children and reveal controls;
     else (no)
       if (Expanded node or leaf clicked?) then (yes)
         :Open detail drawer and write node ID to URL;
       endif
     endif
   endif
-  :Render every visible edge with the same subtle slate stroke;
+  :Render every edge with the same subtle slate stroke;
 repeat while (Continue exploring?) is (yes)
 stop
 @enduml

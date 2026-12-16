@@ -41,7 +41,7 @@ export default function Home() {
   treeRef.current = root;
   const byId = useMemo(() => new Map(flattenTree(root).map((node) => [node.id, node])), [root]);
 
-  const layout = useMemo(() => recalculateLayout(root, expandedIds, layoutRevision), [root, expandedIds, layoutRevision]);
+  const layout = useMemo(() => recalculateLayout(root, expandedIds, language, layoutRevision), [root, expandedIds, language, layoutRevision]);
   const selectedNode = selectedId ? byId.get(selectedId) ?? null : null;
   const selectedPath = selectedId ? getAncestorPath(root, selectedId) : [];
   const editorNode = editorSelectedId ? byId.get(editorSelectedId) ?? null : null;

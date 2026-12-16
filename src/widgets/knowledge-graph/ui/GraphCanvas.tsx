@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import ForceGraph2D, { type ForceGraphMethods } from "react-force-graph-2d";
-import { WORLD_HEIGHT, WORLD_WIDTH } from "@/entities/graph/lib/computeRadialLayout";
+import { nodeVisualBounds, WORLD_HEIGHT, WORLD_WIDTH } from "@/entities/graph/lib/computeRadialLayout";
 import type { PortfolioTreeNode, RadialLayout } from "@/entities/graph/model/types";
 import type { Language } from "@/entities/profile/model/types";
 import { t } from "@/shared/lib/i18n";
@@ -84,17 +84,17 @@ function clampCamera(x: number, y: number, zoom: number, width: number, height: 
   return { x: Math.max(-xLimit, Math.min(xLimit, x)), y: Math.max(-yLimit, Math.min(yLimit, y)) };
 }
 
-function viewportFit(layout: RadialLayout, width: number, height: number, focusId: string | null) {
+function viewportFit(layout: RadialLayout, width: number, height: number, focusId: string | null, language: Language) {
   if (layout.nodes.length === 1) {
     const minZoom = minimumWorldZoom(width, height);
     const zoom = Math.max(minZoom, Math.min(1.15, Math.max(2.5, minZoom)));
     return { zoom, x: 0, y: 0 };
   }
   const side = 90, top = 110, bottom = 90;
-  const minX = Math.min(...layout.nodes.map((node) => node.x));
-  const maxX = Math.max(...layout.nodes.map((node) => node.x));
-  const minY = Math.min(...layout.nodes.map((node) => node.y));
-  const maxY = Math.max(...layout.nodes.map((node) => node.y));
+  const minX = Math.min(...layout.nodes.map((node) => node.x + nodeVisualBounds(node.data, language).left));
+  const maxX = Math.max(...layout.nodes.map((node) => node.x + nodeVisualBounds(node.data, language).right));
+  const minY = Math.min(...layout.nodes.map((node) => node.y + nodeVisualBounds(node.data, language).top));
+  const maxY = Math.max(...layout.nodes.map((node) => node.y + nodeVisualBounds(node.data, language).bottom));
   const minZoom = minimumWorldZoom(width, height);
   const maxZoom = Math.max(2.5, minZoom);
   const availableWidth = Math.max(1, width - side * 2);
@@ -174,14 +174,14 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
   useEffect(() => {
     if (!size.width || !size.height || !layout.nodes.length) return;
     const frame = requestAnimationFrame(() => {
-      const fit = viewportFit(layout, size.width, size.height, focusRequest?.id ?? null);
+      const fit = viewportFit(layout, size.width, size.height, focusRequest?.id ?? null, language);
       const duration = initializedRef.current ? 360 : 0;
       graphRef.current?.zoom(fit.zoom, duration);
       graphRef.current?.centerAt(fit.x, fit.y, duration);
       initializedRef.current = true;
     });
     return () => cancelAnimationFrame(frame);
-  }, [layout, size.width, size.height, focusRequest]);
+  }, [layout, size.width, size.height, focusRequest, language]);
 
   const graphData = useMemo(() => {
     const nodes: CanvasNode[] = layout.nodes.map((node) => ({
@@ -253,7 +253,10 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
   function drawNode(node: CanvasNode, ctx: CanvasRenderingContext2D) {
     const x = node.x ?? node.fx, y = node.y ?? node.fy;
     const r = radii[node.kind];
-    const color = node.action?.type === "delete" ? "#FDA4AF" : node.kind === "category" && node.id === "research" ? "#FBBF77" : colors[node.kind];
+    const avatar = node.item?.avatarUrl ? avatarCacheRef.current.get(node.item.avatarUrl) : null;
+    const chosenColor = node.item?.color && /^#(?:[\da-f]{3}|[\da-f]{6})$/i.test(node.item.color) ? node.item.color : "#FFFFFF";
+    const fallbackColor = chosenColor.length === 4 ? `#${chosenColor[1]}${chosenColor[1]}${chosenColor[2]}${chosenColor[2]}${chosenColor[3]}${chosenColor[3]}` : chosenColor;
+    const color = node.kind === "action" ? node.action?.type === "delete" ? "#FDA4AF" : colors.action : avatar ? node.kind === "category" && node.id === "research" ? "#FBBF77" : colors[node.kind] : fallbackColor;
     const active = node.id === selectedId || node.id === hoveredId || node.id === activeBranchId;
     ctx.save();
     if (active || node.kind === "root") {
@@ -262,12 +265,11 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
       ctx.strokeStyle = `${color}80`; ctx.lineWidth = node.kind === "root" ? 1.5 : 1; ctx.stroke();
     }
     ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.fillStyle = node.kind === "root" ? "#21342C" : "#172831";
-    ctx.shadowColor = color; ctx.shadowBlur = node.kind === "root" ? 28 : active ? 17 : 4;
+    ctx.fillStyle = node.kind === "action" || avatar ? node.kind === "root" ? "#21342C" : "#172831" : fallbackColor;
+    ctx.shadowColor = color; ctx.shadowBlur = node.kind === "root" ? 18 : active ? 12 : 4;
     ctx.fill(); ctx.shadowBlur = 0;
     ctx.strokeStyle = color; ctx.lineWidth = node.kind === "root" ? 3 : 2; ctx.stroke();
 
-    const avatar = node.item?.avatarUrl ? avatarCacheRef.current.get(node.item.avatarUrl) : null;
     if (node.kind === "action") {
       const actionAvatar = node.action?.avatarUrl ? avatarCacheRef.current.get(node.action.avatarUrl) : null;
       if (actionAvatar) {
@@ -288,17 +290,10 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
       ctx.save(); ctx.beginPath(); ctx.arc(x, y, r - 3, 0, Math.PI * 2); ctx.clip();
       ctx.drawImage(avatar, x - r + 3, y - r + 3, (r - 3) * 2, (r - 3) * 2);
       ctx.restore();
-    } else if (node.kind === "root") {
-      ctx.fillStyle = "#D9F99D"; ctx.font = "700 25px Arial, sans-serif";
-      ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("D.", x, y + 1);
-    } else {
-      ctx.fillStyle = color; ctx.font = `700 ${node.kind === "leaf" ? 9 : 12}px Arial, sans-serif`;
-      ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillText(node.item!.label.en.trim().slice(0, 2).toUpperCase(), x, y);
     }
     if (node.kind === "root") {
       ctx.beginPath(); ctx.arc(x, y, r + 23, 0, Math.PI * 2);
-      ctx.strokeStyle = "#BEF26429"; ctx.lineWidth = 1; ctx.stroke();
+      ctx.strokeStyle = `${color}29`; ctx.lineWidth = 1; ctx.stroke();
     }
 
     if (node.hiddenChildren) {

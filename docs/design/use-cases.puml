@@ -7,6 +7,8 @@ rectangle "Static portfolio" {
   usecase "Explore radial tree" as Explore
   usecase "Open root-only landing" as Intro
   usecase "Expand branch" as Expand
+  usecase "Arrange visible subtrees without label collisions" as Layout
+  usecase "Show node avatar or solid color fallback" as Avatar
   usecase "Expand entire tree by double-clicking root" as ExpandAll
   usecase "Inspect node in detail sidebar" as Inspect
   usecase "Open link or action in hover crown" as Orbit
@@ -17,6 +19,7 @@ rectangle "Development authoring" {
   usecase "Enable Edit Mode" as EditMode
   usecase "Edit node in detail sidebar" as Edit
   usecase "Edit node links" as EditLinks
+  usecase "Choose node fallback color" as EditColor
   usecase "Add child from sidebar or orbit" as Add
   usecase "Confirm subtree deletion" as Delete
   usecase "Recalculate radial layout" as Recalculate
@@ -27,6 +30,8 @@ rectangle "Development authoring" {
 Visitor --> Explore
 Visitor --> Intro
 Visitor --> Expand
+Visitor --> Layout
+Visitor --> Avatar
 Visitor --> ExpandAll
 Visitor --> Inspect
 Visitor --> Orbit
@@ -35,6 +40,7 @@ Visitor --> Language
 Maintainer --> EditMode
 Maintainer --> Edit
 Maintainer --> EditLinks
+Maintainer --> EditColor
 Maintainer --> Add
 Maintainer --> Delete
 Maintainer --> Recalculate
@@ -45,9 +51,12 @@ Intro ..> Explore : starts at root
 Expand ..> Intro : root single click
 ExpandAll ..> Intro : root double click
 Expand ..> Explore : branch click
+Layout ..> Explore : localized labels and world bounds
+Avatar ..> Explore : avatar loading or absent
 Inspect ..> Explore : expanded or leaf click
 Edit ..> EditMode : requires
 EditLinks ..> Edit : uses shared sidebar
+EditColor ..> Edit : uses shared sidebar
 Add ..> EditMode : requires
 Delete ..> EditMode : requires
 Save ..> Link : file write requires

@@ -1,86 +1,122 @@
 import type { PortfolioTreeNode, RadialLayout, RadialLayoutNode } from "@/entities/graph/model/types";
+import type { Language } from "@/entities/profile/model/types";
 
 const FULL_CIRCLE = 2 * Math.PI;
+const BOX_GAP = 10;
 export const WORLD_WIDTH = 2200;
 export const WORLD_HEIGHT = 1400;
 export const WORLD_PADDING = 100;
 export const MIN_NODE_GAP = 125;
 export const BASE_STEP_RADIUS = 165;
+export const MAX_STEP_RADIUS = 420;
 
-function clamp(value: number, limit: number): number {
-  return Math.max(-limit, Math.min(limit, value));
+interface Bounds { left: number; right: number; top: number; bottom: number }
+interface Branch { node: PortfolioTreeNode; children: Branch[]; weight: number; bounds: Bounds }
+const radii: Record<PortfolioTreeNode["kind"], number> = { root: 43, category: 21, branch: 17, leaf: 12 };
+
+/** Matches the circle and the canvas label's 150px world-space width cap. */
+export function nodeVisualBounds(node: PortfolioTreeNode, language: Language): Bounds {
+  const radius = radii[node.kind];
+  const fontSize = node.kind === "root" ? 14 : 12;
+  const labelWidth = Math.min(150, Array.from(node.label[language] ?? "").length * fontSize * 0.6);
+  const halfWidth = Math.max(radius + 3, labelWidth / 2 + 9);
+  return { left: -halfWidth, right: halfWidth, top: -radius - (node.kind === "root" ? 14 : 10), bottom: radius + 10 + fontSize + 6 };
 }
 
-function spacingRadius(count: number, spread: number, wraps: boolean): number {
-  if (count < 2) return BASE_STEP_RADIUS;
-  const intervals = wraps ? count : count - 1;
-  const angleStep = spread / intervals;
-  const arcRadius = (count - 1) * MIN_NODE_GAP / Math.max(spread, 0.45);
-  const chordRadius = MIN_NODE_GAP / (2 * Math.sin(angleStep / 2));
-  return Math.max(BASE_STEP_RADIUS, arcRadius, chordRadius);
+function visibleBranch(node: PortfolioTreeNode, expandedIds: ReadonlySet<string>, language: Language): Branch {
+  const bounds = nodeVisualBounds(node, language);
+  const children = expandedIds.has(node.id) ? (node.children ?? []).map((child) => visibleBranch(child, expandedIds, language)) : [];
+  return { node, children, bounds, weight: bounds.right - bounds.left + BOX_GAP + children.reduce((sum, child) => sum + child.weight, 0) };
 }
 
-function visibleChildren(node: PortfolioTreeNode, expandedIds: ReadonlySet<string>): PortfolioTreeNode[] {
-  return expandedIds.has(node.id) ? node.children ?? [] : [];
+function clampToWorld(node: RadialLayoutNode, bounds: Bounds) {
+  node.x = Math.max(-WORLD_WIDTH / 2 + WORLD_PADDING - bounds.left, Math.min(WORLD_WIDTH / 2 - WORLD_PADDING - bounds.right, node.x));
+  node.y = Math.max(-WORLD_HEIGHT / 2 + WORLD_PADDING - bounds.top, Math.min(WORLD_HEIGHT / 2 - WORLD_PADDING - bounds.bottom, node.y));
 }
 
-/** Places visible siblings with minimum chord clearance inside a fixed world frame. */
-export function computeRadialLayout(root: PortfolioTreeNode, expandedIds: ReadonlySet<string>): RadialLayout {
+function pushFromCollision(node: RadialLayoutNode, dx: number, dy: number, bounds: Bounds) {
+  const length = Math.hypot(node.x, node.y);
+  const outwardX = length ? node.x / length : 0;
+  const outwardY = length ? node.y / length : 0;
+  const outwardShare = dx * outwardX + dy * outwardY > 0 ? 0.65 : 0;
+  const distance = Math.hypot(dx, dy);
+  node.x += dx * (1 - outwardShare) + outwardX * distance * outwardShare;
+  node.y += dy * (1 - outwardShare) + outwardY * distance * outwardShare;
+  clampToWorld(node, bounds);
+}
+
+/** Allocates weighted subtree sectors and separates padded circle and label boxes. */
+export function computeRadialLayout(root: PortfolioTreeNode, expandedIds: ReadonlySet<string>, language: Language = "vi"): RadialLayout {
   const nodes: RadialLayoutNode[] = [];
   const links: RadialLayout["links"] = [];
-  const xLimit = WORLD_WIDTH / 2 - WORLD_PADDING;
-  const yLimit = WORLD_HEIGHT / 2 - WORLD_PADDING;
-  function placeGroup(parent: PortfolioTreeNode, children: PortfolioTreeNode[], x: number, y: number, depth: number, headings: number[], baseRadius: number) {
-    let best: { x: number; y: number }[] = [];
-    let bestGap = -Infinity;
-    for (let radius = baseRadius; radius <= baseRadius + 500; radius += 5) {
-      const positions = headings.map((heading) => ({
-        x: clamp(x + Math.cos(heading) * radius, xLimit),
-        y: clamp(y + Math.sin(heading) * radius, yLimit),
-      }));
-      let smallestGap = Infinity;
-      for (let first = 0; first < positions.length; first++) {
-        for (let second = first + 1; second < positions.length; second++) {
-          smallestGap = Math.min(smallestGap, Math.hypot(
-            positions[first].x - positions[second].x,
-            positions[first].y - positions[second].y,
-          ));
-        }
-      }
-      if (smallestGap > bestGap) { best = positions; bestGap = smallestGap; }
-      if (smallestGap >= MIN_NODE_GAP - 0.001) break;
-    }
-    children.forEach((child, index) => place(child, parent.id, depth + 1, best[index].x, best[index].y));
-  }
+  const bounds = new Map<string, Bounds>();
 
-  function place(node: PortfolioTreeNode, parentId: string | null, depth: number, x: number, y: number) {
-    x = clamp(x, xLimit);
-    y = clamp(y, yLimit);
-    nodes.push({ id: node.id, data: node, parentId, depth, angle: depth ? Math.atan2(y, x) : 0, radius: Math.hypot(x, y), x, y });
-    if (parentId) links.push({ source: parentId, target: node.id });
-    const children = visibleChildren(node, expandedIds);
+  function place(branch: Branch, parent: RadialLayoutNode | null, heading: number, sector: number, distance: number) {
+    const node: RadialLayoutNode = {
+      id: branch.node.id, data: branch.node, parentId: parent?.id ?? null, depth: parent ? parent.depth + 1 : 0,
+      angle: heading, radius: distance,
+      x: parent ? parent.x + Math.cos(heading) * distance : 0,
+      y: parent ? parent.y + Math.sin(heading) * distance : 0,
+    };
+    clampToWorld(node, branch.bounds);
+    nodes.push(node);
+    bounds.set(node.id, branch.bounds);
+    if (parent) links.push({ source: parent.id, target: node.id });
+    const children = branch.children;
     if (!children.length) return;
-    if (depth === 0) {
-      const radius = spacingRadius(children.length, FULL_CIRCLE, true);
-      const headings = children.map((_, index) => -Math.PI / 2 + index * FULL_CIRCLE / children.length);
-      placeGroup(node, children, x, y, depth, headings, radius);
-      return;
-    }
-    const outward = Math.atan2(y, x);
-    const spread = children.length === 1 ? 0 : Math.min(210, Math.max(80, children.length * 40)) * Math.PI / 180;
-    const step = spacingRadius(children.length, spread, false);
-    const headings = children.map((_, index) => outward + (children.length === 1 ? 0 : (index / (children.length - 1) - 0.5) * spread));
-    placeGroup(node, children, x, y, depth, headings, step);
+    const spread = parent ? Math.min(210 * Math.PI / 180, sector * 0.9) : FULL_CIRCLE;
+    const weight = children.reduce((sum, child) => sum + child.weight, 0);
+    const shares = children.map((child) => spread * child.weight / weight);
+    let cursor = parent ? heading - spread / 2 : -Math.PI / 2 - shares[0] / 2;
+    const headings = shares.map((share) => { const angle = cursor + share / 2; cursor += share; return angle; });
+
+    children.forEach((child, index) => {
+      let step = BASE_STEP_RADIUS;
+      for (const neighbor of [index - 1, index + 1]) {
+        if (neighbor < 0 || neighbor >= children.length) continue;
+        const separation = Math.abs(headings[index] - headings[neighbor]);
+        const boxClearance = (child.bounds.right - child.bounds.left + children[neighbor].bounds.right - children[neighbor].bounds.left) / 2 + BOX_GAP;
+        step = Math.max(step, Math.max(MIN_NODE_GAP, boxClearance) / (2 * Math.sin(Math.max(0.1, separation) / 2)));
+      }
+      place(child, node, headings[index], shares[index], Math.min(MAX_STEP_RADIUS, step));
+    });
   }
 
-  place(root, null, 0, 0, 0);
+  place(visibleBranch(root, expandedIds, language), null, 0, FULL_CIRCLE, 0);
+
+  // Fixed ordering and iteration limit make edit-mode recalculation deterministic.
+  for (let iteration = 0; iteration < 80; iteration++) {
+    let moved = false;
+    for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) {
+      const first = nodes[i], second = nodes[j], a = bounds.get(first.id)!, b = bounds.get(second.id)!;
+      const overlapX = Math.min(first.x + a.right, second.x + b.right) - Math.max(first.x + a.left, second.x + b.left) + BOX_GAP;
+      const overlapY = Math.min(first.y + a.bottom, second.y + b.bottom) - Math.max(first.y + a.top, second.y + b.top) + BOX_GAP;
+      if (overlapX <= 0 || overlapY <= 0) continue;
+      const horizontal = overlapX < overlapY;
+      const distance = (horizontal ? overlapX : overlapY) + 0.5;
+      const sign = horizontal ? Math.sign(second.x - first.x) || 1 : Math.sign(second.y - first.y) || 1;
+      const dx = horizontal ? sign * distance : 0, dy = horizontal ? 0 : sign * distance;
+      const firstShare = first.depth === 0 ? 0 : second.depth > first.depth ? 0.2 : 0.5;
+      const before = [first.x, first.y, second.x, second.y];
+      if (firstShare) pushFromCollision(first, -dx * firstShare, -dy * firstShare, a);
+      pushFromCollision(second, dx * (1 - firstShare), dy * (1 - firstShare), b);
+      if (second.parentId === first.id) { second.x += Math.cos(second.angle) * 2; second.y += Math.sin(second.angle) * 2; }
+      clampToWorld(second, b);
+      moved ||= before.some((value, index) => Math.abs(value - [first.x, first.y, second.x, second.y][index]) > 0.01);
+    }
+    if (!moved) break;
+  }
+  for (const node of nodes) {
+    node.angle = node.depth ? Math.atan2(node.y, node.x) : 0;
+    node.radius = Math.hypot(node.x, node.y);
+  }
   return { nodes, links };
 }
 
 /** Revision invalidates memoized callers while coordinates remain deterministic. */
-export function recalculateLayout(root: PortfolioTreeNode, expandedIds: ReadonlySet<string>, revision = 0): RadialLayout {
+export function recalculateLayout(root: PortfolioTreeNode, expandedIds: ReadonlySet<string>, language: Language = "vi", revision = 0): RadialLayout {
   void revision;
-  return computeRadialLayout(root, expandedIds);
+  return computeRadialLayout(root, expandedIds, language);
 }
 
 /** Returns root-to-target breadcrumbs, or an empty path when the ID is unknown. */
@@ -94,6 +130,5 @@ export function getAncestorPath(root: PortfolioTreeNode, targetId: string): Port
     }
     return null;
   }
-
   return visit(root, []) ?? [];
 }

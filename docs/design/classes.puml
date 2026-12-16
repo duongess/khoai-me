@@ -7,6 +7,7 @@ class PortfolioTreeNode {
   +summary?: BilingualText
   +content?: BilingualText
   +avatarUrl?: string
+  +color?: CSS hex string = #FFFFFF
   +tags?: string[]
   +links?: PortfolioTreeLink[]
   +orbitActions?: PortfolioOrbitAction[]
@@ -32,10 +33,12 @@ class TreeEditor {
   +copyWithTextarea()
   +editNode()
   +editLinks()
+  +editNodeColor()
   +requestDelete(id)
 }
 class GraphCanvas {
   +renderNodeAvatar(id)
+  +renderSolidColorFallback(id)
   +renderLinkAvatar(id)
   +drawIntroCue()
   +renderUniformSlateEdges()
@@ -65,7 +68,12 @@ class UrlState {
   +language: vi | en
 }
 class RadialLayoutEngine {
-  +recalculateLayout(root, expandedIds, revision)
+  +recalculateLayout(root, expandedIds, language, revision)
+  +weightVisibleSubtrees()
+  +allocateAngularSectors()
+  +varyChildDistance()
+  +separateLabelBoxes()
+  +clampBoxesToWorld()
 }
 class FileSystemFileHandle {
   +createWritable()
@@ -85,4 +93,6 @@ GraphCanvas --> Home : add / delete requests
 GraphCanvas --> PortfolioTreeLink : hover orbit links
 TreeInspector --> PortfolioTreeLink : view
 TreeEditor --> PortfolioTreeLink : edit
+TreeEditor --> PortfolioTreeNode : edit fallback color
+RadialLayoutEngine --> PortfolioTreeNode : measure localized label and circle
 @enduml

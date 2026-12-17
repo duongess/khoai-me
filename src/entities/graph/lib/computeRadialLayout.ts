@@ -63,7 +63,10 @@ export function computeRadialLayout(root: PortfolioTreeNode): RadialLayout {
     if (parent) links.push({ source: parent.id, target: node.id });
     const children = branch.children;
     if (!children.length) return;
-    const spread = parent ? Math.min(210 * Math.PI / 180, sector * 0.9) : FULL_CIRCLE;
+    // A category with several direct branches needs a broad upper fan even
+    // when its root slot is narrow; deeper branches retain their own sectors.
+    const spread = parent ? Math.min(210 * Math.PI / 180,
+      node.depth === 1 && children.length >= 3 ? Math.max(sector * 0.9, Math.PI) : sector * 0.9) : FULL_CIRCLE;
     const weight = children.reduce((sum, child) => sum + child.weight, 0);
     // Root categories occupy the full circle in source order; descendants still
     // divide each category's sector according to their measured subtree weights.

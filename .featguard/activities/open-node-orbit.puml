@@ -23,7 +23,8 @@ if (Any actions available?) then (yes)
   :Disable the library cursor tooltip;
   :Show pointer cursor over the node or orbit bubble;
   :Scale the hovered node ring subtly without changing the current slate or selected-leaf path edge styling;
-  :Keep orbit open within its hover-safe radius;
+  :Keep the current node and orbit open while the pointer crosses its node hit radius, safe bridge, or bubble ring;
+  :Wake the graph renderer and request a motion frame when orbit data changes;
   if (Bubble selected?) then (yes)
     if (Link action?) then (yes)
       :Open URL in a new tab;

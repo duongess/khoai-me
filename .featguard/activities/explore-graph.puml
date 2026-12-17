@@ -18,7 +18,7 @@ repeat
   :Draw clipped node avatars or solid hex colors with white default and no initials;
 :Draw a node ID when both localized labels are empty;
   :Use grab on empty canvas, pointer over nodes or orbit bubbles, and grabbing during pan;
-  :Hit-test rendered nodes and orbit bubbles on every pointer movement outside pan;
+  :Hit-test rendered nodes, orbit bubbles, and the current node's safe bridge on every pointer movement outside pan;
   :Wake the renderer immediately when the hover target changes;
   :Visitor drags empty canvas to update a finite bounded target camera and request each render frame;
   :On pointer up, cancel, or blur, release pointer capture and clear panning;

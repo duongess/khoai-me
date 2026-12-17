@@ -308,6 +308,7 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
       if (progress < 1) activeRings.push(motion);
     }
     ringMotionsRef.current = activeRings;
+    if (nodeMotionsRef.current.size || completedNode) graphRef.current?.resumeAnimation();
     const introActive = !introExpandedRef.current && !reducedMotionRef.current;
     if (introActive || completedNode || nodeMotionsRef.current.size || activeRings.length || cameraActive || now < cameraMotionEndRef.current) {
       motionFrameRef.current = requestAnimationFrame(animateFrame);
@@ -496,6 +497,9 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
       } else nextMotions.set(node.id, motion);
     }
     nodeMotionsRef.current = nextMotions;
+    graphRef.current?.resumeAnimation();
+    libraryRunningRef.current = true;
+    lastAppliedCameraRef.current = null;
     requestMotionFrame();
   }, [graphData, orbitClosing, requestMotionFrame]);
 
@@ -550,10 +554,27 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
     }
     return closest;
   }
+  function isInsideOrbitSafeZone(clientX: number, clientY: number, parentId: string): boolean {
+    const graph = graphRef.current;
+    const container = containerRef.current;
+    const parent = renderedNodesRef.current.get(parentId);
+    if (!graph || !container || !parent?.item) return false;
+    const actions = actionsForNode(parent.item, editMode);
+    if (!actions.length) return false;
+    const fanCount = actions.filter(({ action }) => action.type !== "add" && action.type !== "delete").length;
+    const geometry = orbitGeometry(visualNodeKind(parent.item.kind), fanCount);
+    const distance = editMode ? geometry.authoringDistance : geometry.fanDistance;
+    const safeRadius = (distance + radii.action + 19) * graph.zoom() + 10;
+    const center = graph.graph2ScreenCoords(parent.x, parent.y);
+    const rect = container.getBoundingClientRect();
+    return Number.isFinite(safeRadius) && Math.hypot(clientX - rect.left - center.x, clientY - rect.top - center.y) <= safeRadius;
+  }
   function updatePointerHover(clientX: number, clientY: number) {
     const node = hitTestPointer(clientX, clientY);
-    const bubble = node?.kind === "action";
-    const id = bubble ? node.action?.parentId ?? null : node?.id ?? null;
+    const heldId = orbitNodeId ?? hoveredIdRef.current;
+    const holdingOrbit = Boolean(heldId && isInsideOrbitSafeZone(clientX, clientY, heldId));
+    const bubble = node?.kind === "action" && (!holdingOrbit || node.action?.parentId === heldId);
+    const id = holdingOrbit ? heldId : node?.kind === "action" ? node.action?.parentId ?? null : node?.id ?? null;
     if (id !== hoveredIdRef.current || bubble !== hoveredBubbleRef.current) {
       hoveredIdRef.current = id;
       hoveredBubbleRef.current = bubble;
@@ -561,12 +582,16 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
       setHoveredBubble(bubble);
       requestMotionFrame();
     }
-    if (bubble) { withinOrbitRef.current = true; cancelClose(); }
+    if (holdingOrbit || bubble) {
+      withinOrbitRef.current = true;
+      cancelClose();
+      if (id && orbitNodeId !== id) setOrbitNodeId(id);
+    }
     else if (node?.item) {
       withinOrbitRef.current = true;
       cancelClose();
       setOrbitNodeId(actionsForNode(node.item, editMode).length ? node.id : null);
-    } else scheduleClose();
+    } else { withinOrbitRef.current = false; scheduleClose(); }
   }
   function startPan(event: React.PointerEvent<HTMLDivElement>) {
     const previous = panPointerRef.current;
@@ -684,20 +709,6 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
       }
       if (nearest) movingPointerTargetRef.current = { id: nearest.id, x: event.clientX, y: event.clientY, time: now };
     }
-    if (!orbitNodeId || !graphRef.current || !containerRef.current) return;
-    const parent = layout.nodes.find((node) => node.id === orbitNodeId);
-    if (!parent) return;
-    const renderedParent = renderedNodesRef.current.get(parent.id);
-    const center = graphRef.current.graph2ScreenCoords(renderedParent?.x ?? parent.x, renderedParent?.y ?? parent.y);
-    const bounds = containerRef.current.getBoundingClientRect();
-    const x = event.clientX - bounds.left, y = event.clientY - bounds.top;
-    const fanCount = actionsForNode(parent.data, editMode).filter(({ action }) => action.type !== "add" && action.type !== "delete").length;
-    const geometry = orbitGeometry(parent.data.kind, fanCount);
-    const distance = editMode ? geometry.authoringDistance : geometry.fanDistance;
-    const safeRadius = (distance + radii.action + 19) * graphRef.current.zoom() + 10;
-    withinOrbitRef.current = Math.hypot(x - center.x, y - center.y) <= safeRadius;
-    if (withinOrbitRef.current) cancelClose();
-    else scheduleClose();
   }
 
   function activateAction(action: CanvasAction) {

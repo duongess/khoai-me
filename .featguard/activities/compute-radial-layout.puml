@@ -8,7 +8,8 @@ start
 :Lock root at (0, 0) and put the first child upward;
 :Allocate evenly spaced root category slots across 360 degrees;
 repeat
-  :Allocate descendant wedges within each parent's outward sector;
+  :If a depth-one node has at least three children, widen its first descendant fan to at least 180 degrees;
+  :Allocate deeper descendant wedges by weighted outward sectors;
   :Choose child steps from 165px up to 420px using sibling clearance;
   :Place all descendants without fixed world clamping;
 repeat while (More descendants?) is (yes)

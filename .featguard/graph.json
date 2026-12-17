@@ -62,7 +62,7 @@
     "graph-exploration": {
       "id": "graph-exploration",
       "name": "Interactive radial tree exploration",
-      "description": "Renders the rooted tree with a centered initial camera, bounded target-camera panning and inertia, finite camera guards, and leaf-sized visual fallback for unsupported draft node kinds.",
+      "description": "Renders the rooted radial tree with centered root, bounded target-camera panning, transient motion, and hover crowns. Node and orbit safe zones retain hover through bridge movement, and graph data changes explicitly wake the renderer so links and development authoring bubbles appear on first hover.",
       "files": [
         "src/widgets/knowledge-graph/ui/GraphCanvas.tsx",
         "src/features/graph-filter/lib/filterGraph.ts"
@@ -108,13 +108,14 @@
         "Reduced-motion preferences skip JavaScript interpolation and continuous intro motion.",
         "Canvas labels fall back to the node ID when both localized labels are empty or omitted; incomplete draft links without URLs do not produce orbit bubbles.",
         "The first nonzero viewport centers the root before drawing; drag starts from the target camera and schedules render frames as pointer movement updates it.",
-        "Unsupported draft node kinds render with leaf-sized canvas visuals, and invalid or inverted camera bounds fall back to the root center instead of producing NaN coordinates."
+        "Unsupported draft node kinds render with leaf-sized canvas visuals, and invalid or inverted camera bounds fall back to the root center instead of producing NaN coordinates.",
+        "A node's hover crown and pointer state persist while the pointer is inside its hit radius or the surrounding orbit safe zone, including the bridge to a bubble. Graph data changes wake the renderer and request a motion frame so visitor links and development Add/Delete bubbles appear on first hover."
       ]
     },
     "graph-model": {
       "id": "graph-model",
       "name": "Knowledge graph and rooted portfolio tree model",
-      "description": "Defines the rooted portfolio tree and deterministic radial layout. Draft nodes with unsupported kind values use leaf geometry for visual bounds, preserving finite coordinates and world bounds without editing graph.json.",
+      "description": "Defines the rooted portfolio tree and deterministic full-tree radial layout. Root children remain evenly spaced across 360 degrees; a root child with at least three direct branches gets a 180 degree first descendant fan, while deeper weighted sectors, bounded steps, bilingual-max labels, and dynamic world bounds remain in memory.",
       "files": [
         "src/entities/graph/model/types.ts",
         "src/entities/graph/lib/buildGraph.ts",
@@ -142,7 +143,8 @@
         "A deterministic iterative pass separates intersecting padded circle and bilingual-max label boxes without clamping node coordinates to a fixed frame.",
         "The full-tree RadialLayout returns worldBounds from the four extrema of every final circle and bilingual-max label box, expanded by 480px on each side and floored to a centered 2200 by 1400 minimum span. Visibility filtering preserves these full-tree bounds.",
         "A node may have an optional CSS hex color selected by the editor; absent or unusable colors resolve to #FFFFFF in the canvas.",
-        "Unsupported draft node kinds use leaf geometry for visual layout bounds without rewriting their stored kind; resulting coordinates and world bounds stay finite."
+        "Unsupported draft node kinds use leaf geometry for visual layout bounds without rewriting their stored kind; resulting coordinates and world bounds stay finite.",
+        "A depth-one node with at least three direct children expands its first descendant fan to at least 180 degrees, capped at 210 degrees; deeper sectors retain weighted outward allocation and the existing 165px to 420px step rules."
       ]
     },
     "portfolio-content": {

@@ -63,6 +63,7 @@ class RadialLayoutEngine {
   -weightFullSubtrees(): void
   -allocateEvenRootSlots(): void
   -allocateWeightedDescendantSectors(): void
+  -widenFirstDescendantFanTo180Degrees(): void
   -separateLabelBoxes(): void
   -deriveWorldBoundsFromEnvelope(): WorldBounds
   +filterVisibleLayout(fullLayout, expandedIds): RadialLayout
@@ -125,6 +126,7 @@ class GraphCanvas {
   +interpolateAndClampCamera()
   +glideAfterPointerRelease()
   +hitTestPointer(x, y)
+  +isInsideOrbitSafeZone(x, y, parentId)
   +releaseCaptureAndRefreshHover()
   +dismissOnCleanBackgroundClick()
   +resolveCleanPointerGesture()

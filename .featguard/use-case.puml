@@ -23,6 +23,7 @@ rectangle "Static Portfolio" {
   usecase "Use grab, pointer, and grabbing cursors" as Cursor
   usecase "Cache full-tree coordinates" as Precompute
   usecase "Show solid node color fallback" as ColorFallback
+  usecase "Show optional Lucide node icon" as NodeIcon
   usecase "Watch intro and branch motion" as GraphMotion
   usecase "Watch sequential hover crown pop" as OrbitMotion
   usecase "Open and close animated detail sidebar" as DrawerMotion
@@ -32,6 +33,7 @@ rectangle "Repository Delivery" {
   usecase "Edit tree in detail sidebar" as EditTree
   usecase "Edit node link avatars" as LinkAvatars
   usecase "Choose node fallback color" as EditColor
+  usecase "Choose node icon and stroke color" as EditIcon
   usecase "Confirm subtree deletion" as ConfirmDelete
   usecase "Save draft graph.json" as SaveTree
   usecase "Link graph.json" as LinkTree
@@ -60,6 +62,7 @@ Visitor --> FitBoxes
 Visitor --> PanEnvelope
 Visitor --> Cursor
 Visitor --> ColorFallback
+Visitor --> NodeIcon
 Visitor --> GraphMotion
 Visitor --> OrbitMotion
 Visitor --> DrawerMotion
@@ -87,6 +90,7 @@ Maintainer --> TreeData
 Maintainer --> EditTree
 Maintainer --> LinkAvatars
 Maintainer --> EditColor
+Maintainer --> EditIcon
 Maintainer --> ConfirmDelete
 Maintainer --> SaveTree
 Maintainer --> LinkTree
@@ -96,6 +100,8 @@ Maintainer --> DownloadTree
 EditTree ..> TreeData : updates in memory
 LinkAvatars ..> EditTree : uses shared editor
 EditColor ..> EditTree : uses shared sidebar
+EditIcon ..> EditTree : uses shared sidebar
+NodeIcon ..> Explore : cached SVG when avatar URL is absent
 FitBoxes ..> Explore : bilingual max clearance
 PanEnvelope ..> Explore : bounded target and damped momentum
 Cursor ..> PanEnvelope : grabbing during drag
@@ -113,7 +119,7 @@ SaveTree ..> EditTree : follows
 SaveTree ..> Validate : checks unique nonempty node IDs
 note right of SaveTree
   Draft node text, tags, links, actions, avatars,
-  and colors may be empty or omitted.
+  colors, icons, and icon colors may be omitted.
   Only empty or duplicate node IDs block Save,
   Download, and Copy.
 end note

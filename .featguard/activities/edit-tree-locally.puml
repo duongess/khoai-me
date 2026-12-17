@@ -21,7 +21,7 @@ endif
 :Single click an expanded node or leaf and wait for the guard to open the shared detail sidebar;
 :Place authoring bubbles on lower diagonals clear of the root's top child;
 repeat
-  :Edit bilingual fields, tags, links, avatars, orbit actions, or CSS hex fallback color;
+  :Edit bilingual fields, tags, links, avatars, orbit actions, CSS hex fallback color, optional Lucide icon name, or icon stroke color;
   :Use synchronized native color picker and hex text field or reset to white;
   :Update the in-memory tree and recompute full-tree coordinates from bilingual-max label boxes;
   :Keep expanded branches and active selection, pruning only deleted IDs;

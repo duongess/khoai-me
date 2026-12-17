@@ -17,7 +17,8 @@ repeat
   :Animate new children from fixed parent coordinates; morph existing nodes only after tree data changes;
   :Snap completed nodes to exact target positions, full scale, and full opacity;
   :Render one final settled frame before pausing;
-  :Draw clipped node avatars or solid hex colors with white default and no initials;
+  :Suppress the graph library's default center mark;
+  :Draw clipped avatars first, otherwise cached Lucide icons on solid hex colors or clean circles with white default and no initials;
 :Draw a node ID when both localized labels are empty;
   :Use grab on empty canvas, pointer over nodes or orbit bubbles, and grabbing during pan;
   :Hit-test rendered nodes, orbit bubbles, and the current node's safe bridge on every pointer movement outside pan;

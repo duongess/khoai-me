@@ -5,6 +5,7 @@ start
 :Check out repository and set up pnpm 9.15.0 and Node.js 20;
 :Install dependencies from frozen lockfile;
 :Validate legacy data and rooted draft tree structure with nonempty unique node IDs;
+:Validate provided optional Lucide icon names and nonempty icon color text;
 :Run ESLint and TypeScript checks;
 :Use .next for production compilation, separate from the active .next-dev server;
 :Build the static site into out/;

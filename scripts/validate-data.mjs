@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import dynamicIconImports from "lucide-react/dynamicIconImports.js";
 
 const errors = [];
 
@@ -59,6 +60,10 @@ const tree = readJson("src/data/graph.json");
 const nodeIds = new Map();
 const technologyIds = new Map();
 const treeNodeIds = new Map();
+const lucideNames = new Set(Object.keys(dynamicIconImports).flatMap((name) => [
+  name,
+  name.split("-").map((part) => part[0].toUpperCase() + part.slice(1)).join(""),
+]));
 
 function registerNode(id, path) {
   if (typeof id !== "string" || !id.trim()) return;
@@ -114,6 +119,12 @@ if (projects !== null) validateAllLocalizedObjects(projects, "projects");
 function validateTreeNode(node, path) {
   if (!isRecord(node)) { errors.push(`${path} must be an object`); return; }
   requiredText(node.id, `${path}.id`);
+  if (node.icon !== undefined && (typeof node.icon !== "string" || !lucideNames.has(node.icon))) {
+    errors.push(`${path}.icon must be a lucide-react PascalCase or kebab-case icon name`);
+  }
+  if (node.iconColor !== undefined && (typeof node.iconColor !== "string" || !node.iconColor.trim())) {
+    errors.push(`${path}.iconColor must be a non-empty CSS color string`);
+  }
   if (typeof node.id === "string" && node.id.trim()) {
     const previous = treeNodeIds.get(node.id);
     if (previous) errors.push(`${path}.id duplicates tree node ID ${JSON.stringify(node.id)} from ${previous}`);

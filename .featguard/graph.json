@@ -62,7 +62,7 @@
     "graph-exploration": {
       "id": "graph-exploration",
       "name": "Interactive radial tree exploration",
-      "description": "Renders the rooted radial tree with centered root, bounded target-camera panning, transient motion, and hover crowns. Node and orbit safe zones retain hover through bridge movement, and graph data changes explicitly wake the renderer so links and development authoring bubbles appear on first hover. Each frame clears the complete canvas backing buffer before the graph is drawn.",
+      "description": "Renders the rooted radial tree with centered root, bounded target-camera panning, transient motion, and hover crowns. Node and orbit safe zones retain hover through bridge movement, and graph data changes explicitly wake the renderer so links and development authoring bubbles appear on first hover. Each frame clears the complete canvas backing buffer before the graph is drawn. Nodes can show cached Lucide icons when no avatar URL is configured, and the default graph node mark is suppressed.",
       "files": [
         "src/widgets/knowledge-graph/ui/GraphCanvas.tsx",
         "src/features/graph-filter/lib/filterGraph.ts"
@@ -96,7 +96,7 @@
         "Collapsed tree nodes show a visual expansion indicator, and node dragging is disabled.",
         "Link orbit bubbles clip loaded link avatar images to their circles and show a readable link icon while an avatar is absent, loading, or unavailable.",
         "Node labels use fixed world-space font sizes and scale with canvas zoom; no fallback initials are drawn inside tree nodes.",
-        "Loaded node avatars display as clipped circles. An absent, loading, or broken avatar shows a solid node color with a matching subtle border and glow; the default is #FFFFFF.",
+        "Loaded node avatars display as clipped circles. A missing, loading, or broken avatar otherwise shows a solid node color with a matching subtle border and glow; the default is #FFFFFF.",
         "The camera fit measures each visible node's widest Vietnamese or English label and circle box plus control clearance; switching language repaints labels without changing node coordinates or refitting the camera.",
         "Programmatic camera writes guard against reentrant zoom callbacks; wheel zoom adopts the observed camera and eases any out-of-bounds correction toward a clamped target.",
         "The root-only intro uses a gentle breathing glow and bobbing world-space pointer; the cue draws only while root is unexpanded, and root expansion wakes the graph renderer for an immediate clear frame.",
@@ -110,13 +110,15 @@
         "The first nonzero viewport centers the root before drawing; drag starts from the target camera and schedules render frames as pointer movement updates it.",
         "Unsupported draft node kinds render with leaf-sized canvas visuals, and invalid or inverted camera bounds fall back to the root center instead of producing NaN coordinates.",
         "A node's hover crown and pointer state persist while the pointer is inside its hit radius or the surrounding orbit safe zone, including the bridge to a bubble. Graph data changes wake the renderer and request a motion frame so visitor links and development Add/Delete bubbles appear on first hover.",
-        "Every visible canvas frame resets alpha and compositing, clears the full backing buffer under the identity transform, and restores the camera transform before drawing; node and intro draw helpers balance saved canvas state on every exit path."
+        "Every visible canvas frame resets alpha and compositing, clears the full backing buffer under the identity transform, and restores the camera transform before drawing; node and intro draw helpers balance saved canvas state on every exit path.",
+        "Nodes with neither an avatar URL nor a valid icon render as clean solid circles without a default center dot.",
+        "When avatarUrl is absent, a valid Lucide icon is drawn from a cached SVG image over the unchanged node background color; iconColor overrides the readable contrasting default."
       ]
     },
     "graph-model": {
       "id": "graph-model",
       "name": "Knowledge graph and rooted portfolio tree model",
-      "description": "Defines the rooted portfolio tree and deterministic full-tree radial layout. Root children remain evenly spaced across 360 degrees; a root child with at least three direct branches gets a 180 degree first descendant fan, while deeper weighted sectors, bounded steps, bilingual-max labels, and dynamic world bounds remain in memory.",
+      "description": "Defines the rooted portfolio tree and deterministic full-tree radial layout. Root children remain evenly spaced across 360 degrees; a root child with at least three direct branches gets a 180 degree first descendant fan, while deeper weighted sectors, bounded steps, bilingual-max labels, and dynamic world bounds remain in memory. Optional node icon names and icon stroke colors are part of the in-memory tree data format.",
       "files": [
         "src/entities/graph/model/types.ts",
         "src/entities/graph/lib/buildGraph.ts",
@@ -145,7 +147,8 @@
         "The full-tree RadialLayout returns worldBounds from the four extrema of every final circle and bilingual-max label box, expanded by 480px on each side and floored to a centered 2200 by 1400 minimum span. Visibility filtering preserves these full-tree bounds.",
         "A node may have an optional CSS hex color selected by the editor; absent or unusable colors resolve to #FFFFFF in the canvas.",
         "Unsupported draft node kinds use leaf geometry for visual layout bounds without rewriting their stored kind; resulting coordinates and world bounds stay finite.",
-        "A depth-one node with at least three direct children expands its first descendant fan to at least 180 degrees, capped at 210 degrees; deeper sectors retain weighted outward allocation and the existing 165px to 420px step rules."
+        "A depth-one node with at least three direct children expands its first descendant fan to at least 180 degrees, capped at 210 degrees; deeper sectors retain weighted outward allocation and the existing 165px to 420px step rules.",
+        "Optional node icon and iconColor fields may be omitted; icon names identify installed Lucide icons in PascalCase or kebab-case, and iconColor is a CSS color string."
       ]
     },
     "portfolio-content": {
@@ -195,7 +198,7 @@
     "tree-editor": {
       "id": "tree-editor",
       "name": "Local visual tree editor",
-      "description": "Provides development-only local tree authoring. Save, Copy, and Download serialize draft nodes with optional localized text, tags, links, avatars, actions, and colors; only empty or duplicate node IDs block serialization. File handle persistence, layout refresh, and editor view state remain unchanged.",
+      "description": "Provides development-only local tree authoring. Save, Copy, and Download serialize draft nodes with optional localized text, tags, links, avatars, actions, and colors; only empty or duplicate node IDs block serialization. File handle persistence, layout refresh, and editor view state remain unchanged. The development sidebar also edits optional node icon names and icon stroke colors.",
       "files": [
         "src/features/tree-editor/lib/treeEdits.ts",
         "src/features/tree-editor/lib/fileHandleStore.ts",
@@ -225,7 +228,8 @@
         "The shared link editor accepts an optional avatar URL for root and non-root links; incomplete links do not block draft saves.",
         "The development sidebar edits a node's optional CSS hex fallback color live through a picker and text field; reset removes the field so the canvas uses #FFFFFF.",
         "The color picker accepts CSS hex colors for live editing; draft saving does not block on a node color.",
-        "The development editor uses the same accessible animated sidebar close behavior without changing in-memory save semantics."
+        "The development editor uses the same accessible animated sidebar close behavior without changing in-memory save semantics.",
+        "The development sidebar exposes optional node icon and iconColor inputs; leaving either blank omits that field from draft nodes."
       ]
     },
     "tree-search": {
@@ -266,7 +270,7 @@
     "versioned-release-pipeline": {
       "id": "versioned-release-pipeline",
       "name": "Version driven release pipeline",
-      "description": "Validates legacy portfolio content and rooted graph JSON, then runs lint, TypeScript, and static export in CI. Rooted graph validation blocks malformed tree structure and empty or duplicate node IDs while accepting incomplete draft fields.",
+      "description": "Validates legacy portfolio content and rooted graph JSON, then runs lint, TypeScript, and static export in CI. Rooted graph validation blocks malformed tree structure and empty or duplicate node IDs while accepting incomplete draft fields. Validation checks optional node Lucide icon names and nonempty icon color text.",
       "files": [
         "scripts/validate-data.mjs",
         ".github/workflows/pipeline.yml",
@@ -286,7 +290,8 @@
         "GitHub Actions does not deploy or transfer static build artifacts.",
         "Vercel Git Integration builds a production main commit when the configured Ignored Build Step detects a changed package version line.",
         "Draft tree validation does not reject empty or omitted standard link avatar URLs.",
-        "Draft tree validation does not reject optional node color values; the editor color control emits CSS hex values."
+        "Draft tree validation does not reject optional node color values; the editor color control emits CSS hex values.",
+        "Missing node icon and iconColor remain valid draft data; provided icon names must match an installed Lucide icon in PascalCase or kebab-case, and provided iconColor must be a nonempty string."
       ]
     }
   }

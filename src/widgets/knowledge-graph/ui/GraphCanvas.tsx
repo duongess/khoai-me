@@ -1,7 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createElement, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import ForceGraph2D, { type ForceGraphMethods } from "react-force-graph-2d";
+import dynamicIconImports from "lucide-react/dynamicIconImports.js";
 import { nodeVisualBounds, visualNodeKind } from "@/entities/graph/lib/computeRadialLayout";
 import type { PortfolioTreeNode, RadialLayout, WorldBounds } from "@/entities/graph/model/types";
 import type { Language } from "@/entities/profile/model/types";
@@ -71,6 +73,31 @@ const colors: Record<CanvasKind, string> = {
 const radii: Record<CanvasKind, number> = { root: 43, category: 21, branch: 17, leaf: 12, action: 15 };
 const easeOutCubic = (progress: number) => 1 - (1 - progress) ** 3;
 const interpolate = (from: number, to: number, progress: number) => from + (to - from) * progress;
+type LucideIconName = keyof typeof dynamicIconImports;
+const lucideNames = new Map<string, LucideIconName>();
+for (const name of Object.keys(dynamicIconImports) as LucideIconName[]) {
+  lucideNames.set(name, name);
+  lucideNames.set(name.split("-").map((part) => part[0].toUpperCase() + part.slice(1)).join(""), name);
+}
+
+function resolveNodeIcon(name?: string): LucideIconName | null {
+  return name ? lucideNames.get(name) ?? null : null;
+}
+
+function nodeFillColor(color?: string): string {
+  if (!color || !/^#(?:[\da-f]{3}|[\da-f]{6})$/i.test(color)) return "#FFFFFF";
+  return color.length === 4 ? `#${color[1]}${color[1]}${color[2]}${color[2]}${color[3]}${color[3]}` : color;
+}
+
+function nodeIconColor(background: string, requested?: string): string {
+  if (requested && CSS.supports("color", requested)) return requested;
+  const channels = [1, 3, 5].map((index) => {
+    const value = parseInt(background.slice(index, index + 2), 16) / 255;
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  });
+  const luminance = channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
+  return luminance > 0.18 ? "#0f172a" : "#ffffff";
+}
 
 function actionsForNode(node: PortfolioTreeNode, editMode: boolean): { id: string; action: CanvasAction }[] {
   const links = (node.links ?? []).flatMap((link, index) => !link.url?.trim() ? [] : [{
@@ -219,6 +246,8 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
   const [isPanning, setIsPanning] = useState(false);
   const avatarCacheRef = useRef(new Map<string, HTMLImageElement>());
   const attemptedAvatarUrlsRef = useRef(new Set<string>());
+  const iconCacheRef = useRef(new Map<string, HTMLImageElement>());
+  const attemptedIconsRef = useRef(new Set<string>());
   worldBoundsRef.current = layout.worldBounds;
   viewportSizeRef.current = size;
   const cursor = isPanning ? "grabbing" : hoveredId !== null || hoveredBubble ? "pointer" : "grab";
@@ -340,12 +369,30 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
         if (!url || attemptedAvatarUrlsRef.current.has(url)) continue;
         attemptedAvatarUrlsRef.current.add(url);
         const image = new Image();
-        image.onload = () => avatarCacheRef.current.set(url, image);
+        image.onload = () => { avatarCacheRef.current.set(url, image); requestMotionFrame(); };
         image.onerror = () => avatarCacheRef.current.delete(url);
         image.src = url;
       }
     }
-  }, [layout]);
+  }, [layout, requestMotionFrame]);
+
+  useEffect(() => {
+    for (const { data } of layout.nodes) {
+      if (data.avatarUrl) continue;
+      const name = resolveNodeIcon(data.icon);
+      if (!name) continue;
+      const color = nodeIconColor(nodeFillColor(data.color), data.iconColor);
+      const key = `${name}:${color}`;
+      if (attemptedIconsRef.current.has(key)) continue;
+      attemptedIconsRef.current.add(key);
+      void dynamicIconImports[name]().then(({ default: Icon }) => {
+        const svg = renderToStaticMarkup(createElement(Icon, { color, size: 24, xmlns: "http://www.w3.org/2000/svg" }));
+        const image = new Image();
+        image.onload = () => { iconCacheRef.current.set(key, image); requestMotionFrame(); };
+        image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+      }).catch(() => { /* An unavailable icon leaves a clean colored circle. */ });
+    }
+  }, [layout, requestMotionFrame]);
 
   useEffect(() => {
     reducedMotionRef.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -726,8 +773,10 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
     const x = node.x ?? node.fx, y = node.y ?? node.fy;
     const r = radii[node.kind];
     const avatar = node.item?.avatarUrl ? avatarCacheRef.current.get(node.item.avatarUrl) : null;
-    const chosenColor = node.item?.color && /^#(?:[\da-f]{3}|[\da-f]{6})$/i.test(node.item.color) ? node.item.color : "#FFFFFF";
-    const fallbackColor = chosenColor.length === 4 ? `#${chosenColor[1]}${chosenColor[1]}${chosenColor[2]}${chosenColor[2]}${chosenColor[3]}${chosenColor[3]}` : chosenColor;
+    const fallbackColor = nodeFillColor(node.item?.color);
+    const iconName = !node.item?.avatarUrl ? resolveNodeIcon(node.item?.icon) : null;
+    const iconColor = iconName ? nodeIconColor(fallbackColor, node.item?.iconColor) : null;
+    const icon = iconName && iconColor ? iconCacheRef.current.get(`${iconName}:${iconColor}`) : null;
     const color = node.kind === "action" ? node.action?.type === "delete" ? "#FDA4AF" : colors.action : avatar ? node.kind === "category" && node.id === "research" ? "#FBBF77" : colors[node.kind] : fallbackColor;
     const active = node.id === selectedId || node.id === hoveredId || node.id === activeBranchId;
     const introPulse = node.kind === "root" && !introExpandedRef.current && !reducedMotionRef.current
@@ -787,6 +836,9 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
         } finally {
           ctx.restore();
         }
+      } else if (icon) {
+        const size = Math.min(r * 1.2, 32);
+        ctx.drawImage(icon, x - size / 2, y - size / 2, size, size);
       }
       if (node.kind === "root") {
         ctx.beginPath(); ctx.arc(x, y, r + 23, 0, Math.PI * 2);
@@ -834,6 +886,7 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
       maxZoom={Math.max(2.5, minimumWorldZoom(size.width, size.height, layout.worldBounds))}
       nodeCanvasObjectMode={() => "before"}
       nodeColor="rgba(0,0,0,0)"
+      nodeVal={() => -1}
       nodeCanvasObject={(node, ctx) => drawNode(node as CanvasNode, ctx)}
       onRenderFramePost={(ctx) => {
         if (!selectedId) drawIntroCue(ctx, expandedIds.has("root"), reducedMotionRef.current ? 0 : 3 * Math.sin(animationTimeRef.current / 450));

@@ -155,27 +155,30 @@ function viewportFit(layout: RadialLayout, width: number, height: number, focusI
 function drawIntroCue(ctx: CanvasRenderingContext2D, rootExpanded: boolean, bob: number) {
   if (rootExpanded) return;
   ctx.save();
-  ctx.translate(bob * 0.75, bob * 0.66);
-  ctx.strokeStyle = "rgba(203, 213, 225, 0.58)";
-  ctx.fillStyle = "rgba(226, 232, 240, 0.82)";
-  ctx.lineWidth = 1.4;
-  ctx.lineCap = "round";
-  ctx.font = "600 12px Arial, sans-serif";
-  ctx.textAlign = "left";
-  ctx.textBaseline = "top";
-  ctx.fillText("click click me", -170, -118);
-  ctx.beginPath();
-  ctx.moveTo(-142, -86);
-  ctx.bezierCurveTo(-111, -95, -77, -76, -38, -22);
-  ctx.stroke();
-  const angle = Math.atan2(54, 39);
-  ctx.beginPath();
-  ctx.moveTo(-38, -22);
-  ctx.lineTo(-38 - 10 * Math.cos(angle - 0.55), -22 - 10 * Math.sin(angle - 0.55));
-  ctx.moveTo(-38, -22);
-  ctx.lineTo(-38 - 10 * Math.cos(angle + 0.55), -22 - 10 * Math.sin(angle + 0.55));
-  ctx.stroke();
-  ctx.restore();
+  try {
+    ctx.translate(bob * 0.75, bob * 0.66);
+    ctx.strokeStyle = "rgba(203, 213, 225, 0.58)";
+    ctx.fillStyle = "rgba(226, 232, 240, 0.82)";
+    ctx.lineWidth = 1.4;
+    ctx.lineCap = "round";
+    ctx.font = "600 12px Arial, sans-serif";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+    ctx.fillText("click click me", -170, -118);
+    ctx.beginPath();
+    ctx.moveTo(-142, -86);
+    ctx.bezierCurveTo(-111, -95, -77, -76, -38, -22);
+    ctx.stroke();
+    const angle = Math.atan2(54, 39);
+    ctx.beginPath();
+    ctx.moveTo(-38, -22);
+    ctx.lineTo(-38 - 10 * Math.cos(angle - 0.55), -22 - 10 * Math.sin(angle - 0.55));
+    ctx.moveTo(-38, -22);
+    ctx.lineTo(-38 - 10 * Math.cos(angle + 0.55), -22 - 10 * Math.sin(angle + 0.55));
+    ctx.stroke();
+  } finally {
+    ctx.restore();
+  }
 }
 
 export default function GraphCanvas({ layout, expandedIds, language, selectedId, activeBranchId, focusRequest, editMode, highlightedNodeIds, highlightedEdgeKeys, onNode, onBackgroundClick, onDetails, onAddChild, onDeleteNode }: Props) {
@@ -733,67 +736,79 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
     const renderScale = Number.isFinite(node.renderScale) ? node.renderScale : 1;
     const visibleScale = node.kind === "action" ? renderScale : Math.max(0.25, renderScale);
     ctx.save();
-    ctx.globalAlpha *= node.kind === "action" ? renderAlpha : Math.max(0.15, renderAlpha);
-    ctx.translate(x, y); ctx.scale(visibleScale, visibleScale); ctx.translate(-x, -y);
-    if (active || node.kind === "root" || node.hoverRing > 1.001) {
-      ctx.beginPath(); ctx.arc(x, y, (r + (node.kind === "root" ? 13 + introPulse * 5 : 10)) * node.hoverRing, 0, Math.PI * 2);
-      ctx.fillStyle = `${color}19`; ctx.fill();
-      ctx.strokeStyle = `${color}80`; ctx.lineWidth = node.kind === "root" ? 1.5 : 1; ctx.stroke();
-    }
-    if (highlightedNodeIds.has(node.id)) {
-      ctx.save();
-      ctx.beginPath(); ctx.arc(x, y, r + 8, 0, Math.PI * 2);
-      ctx.strokeStyle = "#10b981"; ctx.lineWidth = 2.2;
-      ctx.shadowColor = "#38bdf8"; ctx.shadowBlur = 12;
-      ctx.stroke();
-      ctx.restore();
-    }
-    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.fillStyle = node.kind === "action" || avatar ? node.kind === "root" ? "#21342C" : "#172831" : fallbackColor;
-    ctx.shadowColor = color; ctx.shadowBlur = node.kind === "root" ? 18 + introPulse * 12 : active || node.hoverRing > 1.001 ? 12 * node.hoverRing : 4;
-    ctx.fill(); ctx.shadowBlur = 0;
-    ctx.strokeStyle = color; ctx.lineWidth = node.kind === "root" ? 3 : 2; ctx.stroke();
+    try {
+      ctx.globalAlpha *= node.kind === "action" ? renderAlpha : Math.max(0.15, renderAlpha);
+      ctx.translate(x, y); ctx.scale(visibleScale, visibleScale); ctx.translate(-x, -y);
+      if (active || node.kind === "root" || node.hoverRing > 1.001) {
+        ctx.beginPath(); ctx.arc(x, y, (r + (node.kind === "root" ? 13 + introPulse * 5 : 10)) * node.hoverRing, 0, Math.PI * 2);
+        ctx.fillStyle = `${color}19`; ctx.fill();
+        ctx.strokeStyle = `${color}80`; ctx.lineWidth = node.kind === "root" ? 1.5 : 1; ctx.stroke();
+      }
+      if (highlightedNodeIds.has(node.id)) {
+        ctx.save();
+        try {
+          ctx.beginPath(); ctx.arc(x, y, r + 8, 0, Math.PI * 2);
+          ctx.strokeStyle = "#10b981"; ctx.lineWidth = 2.2;
+          ctx.shadowColor = "#38bdf8"; ctx.shadowBlur = 12;
+          ctx.stroke();
+        } finally {
+          ctx.restore();
+        }
+      }
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = node.kind === "action" || avatar ? node.kind === "root" ? "#21342C" : "#172831" : fallbackColor;
+      ctx.shadowColor = color; ctx.shadowBlur = node.kind === "root" ? 18 + introPulse * 12 : active || node.hoverRing > 1.001 ? 12 * node.hoverRing : 4;
+      ctx.fill(); ctx.shadowBlur = 0;
+      ctx.strokeStyle = color; ctx.lineWidth = node.kind === "root" ? 3 : 2; ctx.stroke();
 
-    if (node.kind === "action") {
-      const actionAvatar = node.action?.avatarUrl ? avatarCacheRef.current.get(node.action.avatarUrl) : null;
-      if (actionAvatar) {
-        ctx.save(); ctx.beginPath(); ctx.arc(x, y, r - 3, 0, Math.PI * 2); ctx.clip();
-        ctx.drawImage(actionAvatar, x - r + 3, y - r + 3, (r - 3) * 2, (r - 3) * 2);
-        ctx.restore();
-        ctx.restore();
+      if (node.kind === "action") {
+        const actionAvatar = node.action?.avatarUrl ? avatarCacheRef.current.get(node.action.avatarUrl) : null;
+        if (actionAvatar) {
+          ctx.save();
+          try {
+            ctx.beginPath(); ctx.arc(x, y, r - 3, 0, Math.PI * 2); ctx.clip();
+            ctx.drawImage(actionAvatar, x - r + 3, y - r + 3, (r - 3) * 2, (r - 3) * 2);
+          } finally {
+            ctx.restore();
+          }
+          return;
+        }
+        const icon = node.action?.icon.toLowerCase();
+        const glyph = icon === "github" ? "GH" : icon === "email" ? "@" : icon === "linkedin" ? "in" : icon === "cv" ? "CV" : icon === "plus" ? "+" : icon === "delete" ? "×" : icon === "info" ? "i" : "↗";
+        ctx.fillStyle = color; ctx.font = "700 11px Arial, sans-serif";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(glyph, x, y);
         return;
       }
-      const icon = node.action?.icon.toLowerCase();
-      const glyph = icon === "github" ? "GH" : icon === "email" ? "@" : icon === "linkedin" ? "in" : icon === "cv" ? "CV" : icon === "plus" ? "+" : icon === "delete" ? "×" : icon === "info" ? "i" : "↗";
-      ctx.fillStyle = color; ctx.font = "700 11px Arial, sans-serif";
-      ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(glyph, x, y);
-      ctx.restore();
-      return;
-    }
-    if (avatar) {
-      ctx.save(); ctx.beginPath(); ctx.arc(x, y, r - 3, 0, Math.PI * 2); ctx.clip();
-      ctx.drawImage(avatar, x - r + 3, y - r + 3, (r - 3) * 2, (r - 3) * 2);
-      ctx.restore();
-    }
-    if (node.kind === "root") {
-      ctx.beginPath(); ctx.arc(x, y, r + 23, 0, Math.PI * 2);
-      ctx.strokeStyle = `${color}29`; ctx.lineWidth = 1; ctx.stroke();
-    }
+      if (avatar) {
+        ctx.save();
+        try {
+          ctx.beginPath(); ctx.arc(x, y, r - 3, 0, Math.PI * 2); ctx.clip();
+          ctx.drawImage(avatar, x - r + 3, y - r + 3, (r - 3) * 2, (r - 3) * 2);
+        } finally {
+          ctx.restore();
+        }
+      }
+      if (node.kind === "root") {
+        ctx.beginPath(); ctx.arc(x, y, r + 23, 0, Math.PI * 2);
+        ctx.strokeStyle = `${color}29`; ctx.lineWidth = 1; ctx.stroke();
+      }
 
-    if (node.hiddenChildren) {
-      ctx.beginPath(); ctx.arc(x + r * .72, y - r * .72, 8, 0, Math.PI * 2);
-      ctx.fillStyle = "#D9F99D"; ctx.fill();
-      ctx.fillStyle = "#17251B"; ctx.font = "700 12px Arial, sans-serif";
-      ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("+", x + r * .72, y - r * .72);
-    }
+      if (node.hiddenChildren) {
+        ctx.beginPath(); ctx.arc(x + r * .72, y - r * .72, 8, 0, Math.PI * 2);
+        ctx.fillStyle = "#D9F99D"; ctx.fill();
+        ctx.fillStyle = "#17251B"; ctx.font = "700 12px Arial, sans-serif";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("+", x + r * .72, y - r * .72);
+      }
 
-    const label = t(node.item!.label, language).trim() || node.id;
-    const fontSize = node.kind === "root" ? 14 : 12;
-    ctx.font = `${node.kind === "root" ? 700 : 600} ${fontSize}px Arial, sans-serif`;
-    ctx.textAlign = "center"; ctx.textBaseline = "top";
-    ctx.fillStyle = node.kind === "root" ? "#EAF5D4" : "#D4E4E6";
-    ctx.fillText(label, x, y + r + 10, 150);
-    ctx.restore();
+      const label = t(node.item!.label, language).trim() || node.id;
+      const fontSize = node.kind === "root" ? 14 : 12;
+      ctx.font = `${node.kind === "root" ? 700 : 600} ${fontSize}px Arial, sans-serif`;
+      ctx.textAlign = "center"; ctx.textBaseline = "top";
+      ctx.fillStyle = node.kind === "root" ? "#EAF5D4" : "#D4E4E6";
+      ctx.fillText(label, x, y + r + 10, 150);
+    } finally {
+      ctx.restore();
+    }
   }
 
   return <div ref={containerRef} tabIndex={-1} className="radial-canvas w-screen h-screen overflow-hidden" style={{ cursor }} onMouseMove={handlePointerMove} onPointerDown={startPan} onPointerMove={movePan} onPointerUp={(event) => endPan(event)} onPointerCancel={(event) => endPan(event, true)} onWheel={() => { panVelocityRef.current = { x: 0, y: 0 }; wakeGraph(); scheduleIdlePause(140); }} onMouseLeave={() => { withinOrbitRef.current = false; hoveredIdRef.current = null; hoveredBubbleRef.current = false; setHoveredId(null); setHoveredBubble(false); scheduleClose(); requestMotionFrame(); }}>
@@ -803,13 +818,22 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
       width={size.width}
       height={size.height}
       backgroundColor="rgba(0,0,0,0)"
+      onRenderFramePre={(ctx) => {
+        const cameraTransform = ctx.getTransform();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.globalAlpha = 1;
+        ctx.globalCompositeOperation = "source-over";
+        ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+        ctx.setTransform(cameraTransform);
+      }}
       cooldownTicks={0}
       autoPauseRedraw={false}
       enableNodeDrag={false}
       enablePanInteraction={false}
       minZoom={minimumWorldZoom(size.width, size.height, layout.worldBounds)}
       maxZoom={Math.max(2.5, minimumWorldZoom(size.width, size.height, layout.worldBounds))}
-      nodeCanvasObjectMode={() => "replace"}
+      nodeCanvasObjectMode={() => "before"}
+      nodeColor="rgba(0,0,0,0)"
       nodeCanvasObject={(node, ctx) => drawNode(node as CanvasNode, ctx)}
       onRenderFramePost={(ctx) => {
         if (!selectedId) drawIntroCue(ctx, expandedIds.has("root"), reducedMotionRef.current ? 0 : 3 * Math.sin(animationTimeRef.current / 450));

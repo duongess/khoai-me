@@ -10,8 +10,8 @@
     "en": "Can Tat Duong — Systems Engineering, Applied Math & AI"
   },
   "content": {
-    "vi": "Chào mừng bạn đến blog của tôi, đây là nơi lưu trữ những kỉ nghiệm và dự dự án của tôi, bạn cứ từ từ khám phá nhé :))))",
-    "en": "Welcome to my blog, where I archive my memories and projects. Take your time exploring :))))"
+    "vi": "Chào mừng bạn đến blog của tôi! Đây là nơi lưu trữ những kỷ niệm, sở thích đời thường, mấy dự án (đa số là MVP xịn xò rồi để đó :)))) và vài hướng nghiên cứu linh tinh của tôi. Bạn cứ từ từ khám phá nhé!",
+    "en": "Welcome to my blog! This is where I archive my memories, everyday hobbies, projects (many of them proud MVPs :)))), and random research rabbit holes. Take your time exploring!"
   },
   "avatarUrl": "https://avatars.githubusercontent.com/u/140907800?v=4",
   "links": [
@@ -42,272 +42,336 @@
   ],
   "children": [
     {
-    "id": "biography",
-    "kind": "category",
-    "label": {
-      "vi": "Tiểu sử",
-      "en": "About Me"
+      "id": "biography",
+      "kind": "category",
+      "label": {
+        "vi": "Tiểu sử",
+        "en": "About Me"
+      },
+      "summary": {
+        "vi": "Các cột mốc ngắn gọn trên hành trình học tập, sở thích & thành tích cá nhân",
+        "en": "Key milestones along my education, hobbies, and achievements"
+      },
+      "color": "#94E2D5",
+      "children": [
+        {
+          "id": "hobbies",
+          "kind": "category",
+          "label": {
+            "vi": "Sở thích",
+            "en": "Hobbies"
+          },
+          "summary": {
+            "vi": "Những thứ giúp mình sạc lại pin ngoài giờ code",
+            "en": "Things that help me recharge outside of coding"
+          },
+          "color": "#89DCC5",
+          "children": [
+            {
+              "id": "games",
+              "kind": "leaf",
+              "label": {
+                "vi": "Trò chơi",
+                "en": "Games"
+              },
+              "summary": {
+                "vi": "Minecraft, Ngọc Rồng Online, PUBG và mấy game 2D nhẹ nhàng",
+                "en": "Minecraft, Ngoc Rong Online, PUBG, and lightweight 2D games"
+              },
+              "content": {
+                "vi": "Lúc rảnh hoặc cần đổi gió giữa các giờ code, mình hay quay lại mấy tựa game gắn với tuổi thơ và sự sáng tạo như Minecraft (đặc biệt mê mấy bản mod khám phá kiểu Alex's Caves), Ngọc Rồng Online, thỉnh thoảng làm vài ván PUBG hay mấy game 2D nhẹ máy cho đỡ căng thẳng.",
+                "en": "When I need a break from coding, I usually go back to games tied to childhood and creativity—like Minecraft (especially exploration mods like Alex's Caves), Ngoc Rong Online, occasional PUBG matches, and lightweight 2D mobile games."
+              }
+            },
+            {
+              "id": "movies",
+              "kind": "leaf",
+              "label": {
+                "vi": "Xem phim",
+                "en": "Movies & Anime"
+              },
+              "summary": {
+                "vi": "Marvel, Anime/Manga (như Blue Lock) và đi rạp cuối tuần",
+                "en": "Marvel, Anime/Manga (like Blue Lock), and weekend cinema trips"
+              },
+              "content": {
+                "vi": "Mình thích cày phim Marvel và đặc biệt hay xem Anime/đọc Manga (như Blue Lock chẳng hạn). Cuối tuần mà có phim anime nào hay chiếu rạp là cũng hay canh vé đi xem cho có không khí.",
+                "en": "I enjoy binge-watching Marvel movies and especially Anime/Manga (like Blue Lock). Whenever a good anime movie hits theaters on the weekend, I usually grab a ticket to catch it on the big screen."
+              }
+            },
+            {
+              "id": "food",
+              "kind": "leaf",
+              "label": {
+                "vi": "Ăn uống",
+                "en": "Food & Cooking"
+              },
+              "summary": {
+                "vi": "Đồ Việt, Nhật, Hàn — và rất mê tự nấu ăn ở nhà",
+                "en": "Vietnamese, Japanese, and Korean food—plus cooking at home"
+              },
+              "content": {
+                "vi": "Đam mê ăn uống thì đơn giản nhưng chất lượng: mình thích nhất là các món Việt Nam, Nhật Bản và Hàn Quốc. Ở nhà mà gọi tên những món chân ái chắc chắn phải có cơm trắng, canh đánh mẻ, nước cam và trà chanh. Rảnh rỗi cũng hay tự lọ mọ vào bếp thử công thức mới (kết quả thì hên xui nhưng vui là chính :)))).",
+                "en": "My taste in food is simple but serious: I love Vietnamese, Japanese, and Korean cuisines. My ultimate comfort lineup includes white rice, sour mẻ soup, fresh orange juice, and lemon iced tea. I also enjoy experimenting in the kitchen whenever I have free time (results vary, vibes are always great :))))."
+              }
+            },
+            {
+              "id": "sports",
+              "kind": "leaf",
+              "label": {
+                "vi": "Thể thao",
+                "en": "Sports"
+              },
+              "summary": {
+                "vi": "Đánh cờ vua, xem bóng đá Việt Nam, World Cup và Ngoại hạng Anh",
+                "en": "Playing chess, watching Vietnam football, World Cup, and Premier League"
+              },
+              "content": {
+                "vi": "Môn mình chơi nghiêm túc nhất chắc là cờ vua (rất thích xem lại mấy ván cờ kinh điển của Bobby Fischer). Còn về mảng theo dõi thì mình hay xem đội tuyển bóng đá Việt Nam, các kỳ World Cup, và thỉnh thoảng xem Ngoại hạng Anh (đặc biệt là Man Utd) cho vui thôi :)))).",
+                "en": "The sport I play most seriously is chess (I love studying classic games by Bobby Fischer). As for watching, I follow Vietnam national football teams, the World Cup, and occasionally catch Premier League matches (Man Utd!) just for fun :))))."
+              }
+            },
+            {
+              "id": "music",
+              "kind": "leaf",
+              "label": {
+                "vi": "Âm nhạc",
+                "en": "Music"
+              },
+              "summary": {
+                "vi": "Nghe tạp nhưng ưu tiên Rap — từ melodic tới dizz đều cân được",
+                "en": "Open-minded listener with a soft spot for Rap—from melodic to diss tracks"
+              },
+              "content": {
+                "vi": "Mình thích nghe nhạc rap đủ thể loại luôn, từ melodic chill chill cho tới dizz căng cực đều nghe được hết :)))). Nói chung là không kén chọn lắm, bài nào thấy hay hợp tai lúc đó là bật nghe lặp đi lặp lại thôi.",
+                "en": "I love rap across the board—from smooth melodic tracks to fiery diss tracks :)))). Overall I'm not picky at all; if a song sounds good and hits the right mood, it goes straight on repeat."
+              }
+            }
+          ]
+        },
+        {
+          "id": "education",
+          "kind": "category",
+          "label": {
+            "vi": "Học tập",
+            "en": "Education"
+          },
+          "summary": {
+            "vi": "Hành trình từ cấp 1 đến Đại học",
+            "en": "Academic path from primary school to university"
+          },
+          "color": "#FFFFFF",
+          "children": [
+            {
+              "id": "primary-school",
+              "kind": "leaf",
+              "label": {
+                "vi": "Cấp 1",
+                "en": "Primary School"
+              },
+              "summary": {
+                "vi": "Giai đoạn khởi đầu, học chơi là chính",
+                "en": "The starting line—mostly learning and having fun"
+              },
+              "content": {
+                "vi": "Những năm tháng tiểu học êm đềm, chủ yếu là làm quen với con chữ, con số và những trò chơi tuổi thơ.",
+                "en": "Chill primary school years spent getting used to reading, math, and childhood games."
+              }
+            },
+            {
+              "id": "secondary-school",
+              "kind": "leaf",
+              "label": {
+                "vi": "Cấp 2",
+                "en": "Middle School"
+              },
+              "summary": {
+                "vi": "Bắt đầu bén duyên với Tin học và tư duy logic",
+                "en": "First spark with informatics and logical thinking"
+              },
+              "content": {
+                "vi": "Giai đoạn bắt đầu tò mò về máy tính, thuật toán và thử sức với các kỳ thi học sinh giỏi Tin học.",
+                "en": "The period when I first got curious about computers, algorithms, and competitive informatics."
+              }
+            },
+            {
+              "id": "high-school",
+              "kind": "leaf",
+              "label": {
+                "vi": "Cấp 3",
+                "en": "High School"
+              },
+              "summary": {
+                "vi": "Ôn thi, định hướng ngành học và chuẩn bị vào Đại học",
+                "en": "Exam prep, choosing a direction, and getting ready for university"
+              },
+              "content": {
+                "vi": "Ba năm cấp 3 tập trung vào Toán và Tin, dần định hình rõ mình muốn theo con đường kỹ thuật phần mềm và nghiên cứu.",
+                "en": "Three years focused on math and computing, gradually confirming I wanted to pursue software engineering and research."
+              }
+            },
+            {
+              "id": "university",
+              "kind": "leaf",
+              "label": {
+                "vi": "Đại học",
+                "en": "University"
+              },
+              "summary": {
+                "vi": "Sinh viên Đại học Xây dựng Hà Nội (HUCE)",
+                "en": "Undergraduate student at Hanoi University of Civil Engineering (HUCE)"
+              },
+              "content": {
+                "vi": "Đang theo học tại Đại học Xây dựng Hà Nội (HUCE). Đây là nơi mình được tự do cày sâu vào hệ thống, AI, làm nghiên cứu khoa học sinh viên (NCKH) và thử nghiệm hàng loạt dự án từ ý tưởng tới MVP.",
+                "en": "Currently studying at Hanoi University of Civil Engineering (HUCE). This is where I got to dive deep into systems, AI, student scientific research, and turning wild ideas into working MVPs."
+              }
+            }
+          ]
+        },
+        {
+          "id": "achievements",
+          "kind": "category",
+          "label": {
+            "vi": "Thành tích",
+            "en": "Achievements"
+          },
+          "summary": {
+            "vi": "Các cuộc thi, giải thưởng học thuật và hackathon đã tham gia",
+            "en": "Academic contests, awards, and hackathons"
+          },
+          "color": "#FF4242",
+          "children": [
+            {
+              "id": "hsg-tin-hoc-huyen",
+              "kind": "leaf",
+              "label": {
+                "vi": "Giải Nhì HSG Tin học",
+                "en": "2nd Prize Informatics Olympiad"
+              },
+              "summary": {
+                "vi": "Giải Nhì Học sinh giỏi Tin học cấp Huyện",
+                "en": "Second Prize in the District-level Informatics Olympiad"
+              },
+              "content": {
+                "vi": "Một trong những cột mốc đầu tiên khiến mình tin rằng mình thật sự hợp với thuật toán và lập trình.",
+                "en": "One of the earliest milestones that convinced me I really clicked with algorithms and programming."
+              }
+            },
+            {
+              "id": "denso-factory-hacks-2026",
+              "kind": "leaf",
+              "label": {
+                "vi": "DENSO Factory Hacks 2026",
+                "en": "DENSO Factory Hacks 2026"
+              },
+              "summary": {
+                "vi": "Team Khoai Tây — phụ trách Backend & AI (khoai-robot)",
+                "en": "Team Khoai Tay — Backend & AI developer (khoai-robot)"
+              },
+              "content": {
+                "vi": "Cùng team Khoai Tây tham gia hackathon DENSO Factory Hacks 2026 với hướng kết hợp Connectome ruồi giấm và Học tăng cường (SAC) cho bài toán điều khiển. Tuy dừng chân sau vòng thuyết trình online nhưng học được rất nhiều về áp lực triển khai thực tế.",
+                "en": "Joined DENSO Factory Hacks 2026 with Team Khoai Tay, pitching a hybrid Drosophila connectome + Reinforcement Learning (SAC) control framework. Didn't take the trophy home after the online pitch round, but learned a ton about real-world deployment."
+              }
+            },
+            {
+              "id": "nckh-2026-22",
+              "kind": "leaf",
+              "label": {
+                "vi": "NCKH Sinh viên 2026",
+                "en": "Student Research 2026"
+              },
+              "summary": {
+                "vi": "Chủ nhiệm đề tài NCKH-2026-22 (HUCE)",
+                "en": "Project lead for NCKH-2026-22 (HUCE)"
+              },
+              "content": {
+                "vi": "Làm chủ nhiệm đề tài NCKH-2026-22 tại HUCE: 'Ứng dụng Trí tuệ nhân tạo để tự động phát hiện và sửa lỗi mã nguồn' — nền tảng lý thuyết cho công cụ healcode sau này.",
+                "en": "Led student research project NCKH-2026-22 at HUCE: 'Applying AI to automatically detect and fix source code bugs'—which later inspired the healcode service."
+              }
+            }
+          ]
+        },
+        {
+          "id": "self-assessment",
+          "kind": "category",
+          "label": {
+            "vi": "Tự đánh giá",
+            "en": "Self-Assessment"
+          },
+          "summary": {
+            "vi": "Góc nhìn thẳng thắn về điểm mạnh, điểm yếu và mục tiêu sống",
+            "en": "An honest look at my strengths, weaknesses, and guiding values"
+          },
+          "color": "#FFFFFF",
+          "children": [
+            {
+              "id": "strengths",
+              "kind": "leaf",
+              "label": {
+                "vi": "Điểm mạnh",
+                "en": "Strengths"
+              },
+              "summary": {
+                "vi": "Nhạy bén ứng dụng thực tế, hiểu biết rộng và tỉnh táo trước tin giả",
+                "en": "Spotting practical applications, broad fundamentals, and verifying info"
+              },
+              "content": {
+                "vi": "Mình thường hay nhìn ra được một ứng dụng thực tế nào đó từ những kiến thức đã học hoặc vừa biết :)))). Có nền tảng cơ bản ở khá nhiều lĩnh vực nên dễ kết nối ý tưởng liên ngành. Ngoài ra mình cũng có thói quen cập nhật tin tức công nghệ mới và rèn được kỹ năng tự xác thực thông tin — phần lớn là do trước đây từng bị dắt mũi hơi nhiều nên giờ sợ rồi :)))).",
+                "en": "I'm pretty good at spotting practical use cases from things I've learned or stumbled across :)))). Having basic grounding across multiple fields makes it easy to connect dots. I also keep up with fresh news and have developed a healthy habit of fact-checking everything—mostly from getting baited too many times in the past :))))."
+              }
+            },
+            {
+              "id": "weaknesses",
+              "kind": "leaf",
+              "label": {
+                "vi": "Điểm yếu",
+                "en": "Weaknesses"
+              },
+              "summary": {
+                "vi": "Thiếu kỷ luật đều đặn, ăn nhiều và hơi lười tập thể thao",
+                "en": "Inconsistent discipline, loves eating, and skips workouts"
+              },
+              "content": {
+                "vi": "Thành thật mà nói thì mình chưa được kỷ luật lắm, toàn kiểu hứng lên hoặc có deadline dí sát mông mới bật mode cày cực sung — cái này mình đang tự rèn luyện dần. Hai điểm yếu 'phần cứng' khác là ăn hơi nhiều :)))) và khá lười tập thể thao.",
+                "en": "Honestly, I'm not the most disciplined person—I tend to run on sudden bursts of motivation or tight deadlines (actively working on fixing this!). Two other 'hardware' flaws: I eat way too much :)))) and I'm pretty lazy about working out."
+              }
+            },
+            {
+              "id": "life-motto",
+              "kind": "leaf",
+              "label": {
+                "vi": "Phương châm sống",
+                "en": "Life Motto"
+              },
+              "summary": {
+                "vi": "Dám ước mơ lớn và cống hiến sức mình cho đất nước",
+                "en": "Dream big and build core value for my country"
+              },
+              "content": {
+                "vi": "Mình rất ngưỡng mộ Bác Hồ và Giáo sư Trần Đại Nghĩa: một người từ con số 0 đã đưa cả dân tộc bước tới vị thế số 10, còn một người đã đứng ở đỉnh cao số 10 nhưng lại sẵn sàng trở về bắt đầu lại từ con số 0 vì đất nước. Chính quyết định và tinh thần ấy nhắc nhở mình rằng sống là phải có ước mơ lớn — và ước mơ của mình là được góp một phần công sức nhỏ bé để tạo ra công nghệ lõi, giúp Việt Nam có chỗ đứng vững chắc trên bản đồ công nghệ thế giới.",
+                "en": "I deeply admire President Ho Chi Minh and Professor Tran Dai Nghia: one started from 0 and lifted an entire nation to 10, while the other already stood at 10 yet chose to return and rebuild from 0 for his country. Their courage inspires how I want to live—having a bold dream and dedicating my skills toward building core technology that helps put Vietnam firmly on the global tech map."
+              }
+            },
+            {
+              "id": "product-philosophy",
+              "kind": "leaf",
+              "label": {
+                "vi": "Triết lý sản phẩm",
+                "en": "Product Philosophy"
+              },
+              "summary": {
+                "vi": "Làm nhanh để kiểm chứng ý tưởng, ưu tiên thực dụng và nhẹ gọn",
+                "en": "Build fast to prove the idea, keep it lightweight and practical"
+              },
+              "content": {
+                "vi": "Mình thích làm ra thứ chạy thật càng sớm càng tốt để kiểm chứng ý tưởng (MVP) hơn là vẽ vời lý thuyết suông. Đã làm công cụ hay engine thì ưu tiên gọn nhẹ, tối ưu tài nguyên và giải quyết đúng nỗi đau thực tế.",
+                "en": "I prefer shipping a real working prototype (MVP) fast to validate an idea rather than theorizing forever. When building tools or engines, I prioritize lightweight footprints, resource efficiency, and solving actual pain points."
+              }
+            }
+          ]
+        }
+      ]
     },
-    "summary": {
-      "vi": "Các cột mốc ngắn gọn trên hành trình học tập, sở thích & thành tích cá nhân",
-      "en": "Key milestones along my education, hobbies, and achievements"
-    },
-    "color": "#94E2D5",
-    "children": [
-      {
-        "id": "hobbies",
-        "kind": "category",
-        "label": {
-          "vi": "Sở thích",
-          "en": "Hobbies"
-        },
-        "summary": {
-          "vi": "Những thứ giúp mình thư giãn và giữ cảm hứng ngoài giờ code",
-          "en": "Things that help me recharge outside of coding"
-        },
-        "color": "#89DCC5",
-        "children": [
-          {
-            "id": "games",
-            "kind": "item",
-            "label": {
-              "vi": "Trò chơi",
-              "en": "Games"
-            },
-            "summary": {
-              "vi": "Cờ vua, Minecraft, PUBG và các game 2D nhẹ nhàng",
-              "en": "Chess, Minecraft, PUBG, and lightweight 2D games"
-            },
-            "content": {
-              "vi": "",
-              "en": ""
-            }
-          },
-          {
-            "id": "movies",
-            "kind": "item",
-            "label": {
-              "vi": "Xem phim",
-              "en": "Movies & Anime"
-            },
-            "summary": {
-              "vi": "Anime, manga (như Blue Lock) và các suất chiếu rạp cuối tuần",
-              "en": "Anime, manga (like Blue Lock), and weekend theater screenings"
-            },
-            "content": {
-              "vi": "",
-              "en": ""
-            }
-          },
-          {
-            "id": "food",
-            "kind": "item",
-            "label": {
-              "vi": "Ăn uống",
-              "en": "Food & Cooking"
-            },
-            "summary": {
-              "vi": "Tự nấu ăn ở nhà và thử nghiệm các công thức mới",
-              "en": "Cooking at home and experimenting with new recipes"
-            },
-            "content": {
-              "vi": "",
-              "en": ""
-            }
-          }
-        ]
-      },
-      {
-        "id": "education",
-        "kind": "category",
-        "label": {
-          "vi": "Học tập",
-          "en": "Education"
-        },
-        "summary": {
-          "vi": "Hành trình từ cấp 1 đến Đại học",
-          "en": "Academic path from primary school to university"
-        },
-        "color": "#FFFFFF",
-        "children": [
-          {
-            "id": "primary-school",
-            "kind": "item",
-            "label": {
-              "vi": "Cấp 1",
-              "en": "Primary School"
-            },
-            "summary": {
-              "vi": "",
-              "en": ""
-            },
-            "content": {
-              "vi": "",
-              "en": ""
-            }
-          },
-          {
-            "id": "secondary-school",
-            "kind": "item",
-            "label": {
-              "vi": "Cấp 2",
-              "en": "Middle School"
-            },
-            "summary": {
-              "vi": "",
-              "en": ""
-            },
-            "content": {
-              "vi": "",
-              "en": ""
-            }
-          },
-          {
-            "id": "high-school",
-            "kind": "item",
-            "label": {
-              "vi": "Cấp 3",
-              "en": "High School"
-            },
-            "summary": {
-              "vi": "",
-              "en": ""
-            },
-            "content": {
-              "vi": "",
-              "en": ""
-            }
-          },
-          {
-            "id": "university",
-            "kind": "item",
-            "label": {
-              "vi": "Đại học",
-              "en": "University"
-            },
-            "summary": {
-              "vi": "Sinh viên Đại học Xây dựng Hà Nội (HUCE)",
-              "en": "Undergraduate student at Hanoi University of Civil Engineering (HUCE)"
-            },
-            "content": {
-              "vi": "",
-              "en": ""
-            }
-          }
-        ]
-      },
-      {
-        "id": "achievements",
-        "kind": "category",
-        "label": {
-          "vi": "Thành tích",
-          "en": "Achievements"
-        },
-        "summary": {
-          "vi": "Các cuộc thi, giải thưởng học thuật và hackathon đã tham gia",
-          "en": "Academic contests, awards, and hackathons"
-        },
-        "color": "#FF4242",
-        "children": [
-          {
-            "id": "hsg-tin-hoc-huyen",
-            "kind": "item",
-            "label": {
-              "vi": "Giải Nhì HSG Tin học",
-              "en": "2nd Prize Informatics Olympiad"
-            },
-            "summary": {
-              "vi": "Giải Nhì Học sinh giỏi Tin học cấp Huyện",
-              "en": "Second Prize in the District-level Informatics Olympiad"
-            },
-            "content": {
-              "vi": "",
-              "en": ""
-            }
-          },
-          {
-            "id": "denso-factory-hacks-2026",
-            "kind": "item",
-            "label": {
-              "vi": "DENSO Factory Hacks 2026",
-              "en": "DENSO Factory Hacks 2026"
-            },
-            "summary": {
-              "vi": "Team Khoai Tây — phụ trách Backend & AI (khoai-robot)",
-              "en": "Team Khoai Tay — Backend & AI developer (khoai-robot)"
-            },
-            "content": {
-              "vi": "",
-              "en": ""
-            }
-          },
-          {
-            "id": "nckh-2026-22",
-            "kind": "item",
-            "label": {
-              "vi": "NCKH Sinh viên 2026",
-              "en": "Student Research 2026"
-            },
-            "summary": {
-              "vi": "Chủ nhiệm đề tài NCKH-2026-22 (HUCE)",
-              "en": "Project lead for NCKH-2026-22 (HUCE)"
-            },
-            "content": {
-              "vi": "",
-              "en": ""
-            }
-          }
-        ]
-      },
-      {
-        "id": "self-assessment",
-        "kind": "category",
-        "label": {
-          "vi": "Tự đánh giá",
-          "en": "Self-Assessment"
-        },
-        "summary": {
-          "vi": "Góc nhìn thẳng thắn về điểm mạnh và điểm cần cải thiện",
-          "en": "An honest look at my strengths and areas to improve"
-        },
-        "color": "#FFFFFF",
-        "children": [
-          {
-            "id": "strengths",
-            "kind": "item",
-            "label": {
-              "vi": "Điểm mạnh",
-              "en": "Strengths"
-            },
-            "summary": {
-              "vi": "",
-              "en": ""
-            },
-            "content": {
-              "vi": "",
-              "en": ""
-            }
-          },
-          {
-            "id": "weaknesses",
-            "kind": "item",
-            "label": {
-              "vi": "Điểm yếu",
-              "en": "Weaknesses"
-            },
-            "summary": {
-              "vi": "",
-              "en": ""
-            },
-            "content": {
-              "vi": "",
-              "en": ""
-            }
-          }
-        ]
-      }
-    ]
-  },
     {
       "id": "projects",
       "kind": "category",
@@ -319,7 +383,195 @@
         "vi": "Các hệ thống, công cụ lập trình và sản phẩm thực tế đã phát triển",
         "en": "Systems software, developer tools, and real-world applications"
       },
-      "avatarUrl": "/project-node.svg"
+      "avatarUrl": "/project-node.svg",
+      "children": [
+        {
+          "id": "ai-embedded",
+          "kind": "branch",
+          "label": {
+            "vi": "AI & Engine nhúng",
+            "en": "AI & Embedded Engines"
+          },
+          "children": [
+            {
+              "id": "khoai-llm",
+              "kind": "branch",
+              "label": {
+                "vi": "khoai-llm",
+                "en": "khoai-llm"
+              },
+              "summary": {
+                "vi": "Lõi suy luận C++20 lượng tử hóa Q4_0 tối ưu dưới 500 MB RAM",
+                "en": "C++20 Q4_0 quantized inference engine targeting under 500 MB RAM"
+              },
+              "content": {
+                "vi": "Engine suy luận LLM viết bằng C++20, tách ra từ ý tưởng thiết bị học tập bỏ túi (khoai-slate-pocket-ai) chạy trên phần cứng giới hạn như Rockchip RK3566. Mục tiêu là gọn nhẹ, không ngốn RAM và chạy mượt offline.",
+                "en": "A lightweight C++20 LLM inference engine spun out of the pocket study assistant concept (khoai-slate-pocket-ai) targeting constrained hardware like Rockchip RK3566—built to stay lean and run smoothly offline."
+              },
+              "children": [
+                {
+                  "id": "khoai-cmd",
+                  "kind": "leaf",
+                  "label": {
+                    "vi": "khoai-cmd",
+                    "en": "khoai-cmd"
+                  },
+                  "summary": {
+                    "vi": "Trợ lý dòng lệnh offline cho Linux, Git và Docker",
+                    "en": "Offline CLI assistant for Linux, Git, and Docker"
+                  },
+                  "content": {
+                    "vi": "Ứng dụng đầu tiên ngồi trên lưng khoai-llm: tra cứu và gợi ý lệnh Linux, Git, Docker hoàn toàn offline dựa trên tldr-pages và Graph RAG nhỏ gọn.",
+                    "en": "The first app built on top of khoai-llm: an offline assistant for Linux, Git, and Docker commands powered by tldr-pages and a compact Graph RAG index."
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "tools-systems",
+          "kind": "branch",
+          "label": {
+            "vi": "Công cụ & Hệ thống",
+            "en": "Tools & Systems"
+          },
+          "children": [
+            {
+              "id": "khoai-featguard-mcp",
+              "kind": "leaf",
+              "label": {
+                "vi": "khoai-featguard-mcp",
+                "en": "khoai-featguard-mcp"
+              },
+              "summary": {
+                "vi": "MCP server viết bằng Go kiểm soát phụ thuộc tính năng cho AI code",
+                "en": "Go MCP server tracking feature dependencies for AI-assisted coding"
+              },
+              "content": {
+                "vi": "Sinh ra từ nỗi đau 'nhờ AI sửa 1 chỗ nó phá 3 chỗ khác'. Công cụ dùng Go theo dõi cây phụ thuộc trong .featguard/graph.json và đồng bộ luôn sơ đồ PlantUML (Use Case, Class, Activity).",
+                "en": "Born from the pain of AI breaking three features while fixing one. Built in Go to track feature dependencies in .featguard/graph.json and keep PlantUML diagrams in sync."
+              }
+            },
+            {
+              "id": "khoai-fish",
+              "kind": "leaf",
+              "label": {
+                "vi": "khoai-fish",
+                "en": "khoai-fish"
+              },
+              "summary": {
+                "vi": "Hồ cá ASCII/Unicode chạy nền xuyên nền tảng (Rust)",
+                "en": "Lightweight cross-platform ASCII/Unicode desktop aquarium (Rust)"
+              },
+              "content": {
+                "vi": "Một dự án làm cho vui nhưng lại được đánh bóng kỹ nhất: hồ cá bơi lượn ngay trên desktop Linux & Windows viết bằng Rust + egui, có đóng gói sẵn bản .exe và .deb. Đôi khi cũng đính kèm tiện ích nhỏ như khoai-screen-recorder cho điện thoại ở nhà.",
+                "en": "Started for fun and ended up as one of my most polished releases: a desktop aquarium overlay for Linux & Windows written in Rust + egui, packaged as both .exe and .deb."
+              }
+            },
+            {
+              "id": "healcode",
+              "kind": "leaf",
+              "label": {
+                "vi": "healcode",
+                "en": "healcode"
+              },
+              "summary": {
+                "vi": "Dịch vụ tự động phát hiện và vá lỗi mã nguồn",
+                "en": "Automated bug detection and LLM patching service"
+              },
+              "content": {
+                "vi": "Bản triển khai thực tế của đề tài NCKH-2026-22, dùng FastAPI, arq workers, PostgreSQL, Redis và Docker để theo dõi repository và tự đề xuất bản vá lỗi bằng LLM.",
+                "en": "The practical service behind research project NCKH-2026-22, built with FastAPI, arq workers, PostgreSQL, Redis, and Docker to monitor repos and generate LLM bug fixes."
+              }
+            }
+          ]
+        },
+        {
+          "id": "web-apps",
+          "kind": "branch",
+          "label": {
+            "vi": "Web & Ứng dụng",
+            "en": "Web & Apps"
+          },
+          "children": [
+            {
+              "id": "artbase",
+              "kind": "leaf",
+              "label": {
+                "vi": "artbase",
+                "en": "artbase"
+              },
+              "summary": {
+                "vi": "Dự án thương mại đầu tiên — nền tảng bán tranh/tác phẩm nghệ thuật dưới dạng NFT",
+                "en": "First commercial project — NFT art marketplace commissioned by the Ministry of Culture"
+              },
+              "content": {
+                "vi": "Dự án thương mại đầu tiên mình tham gia: nền tảng mua bán tranh và tác phẩm nghệ thuật dưới dạng NFT, được Bộ Văn hóa đặt hàng. Một cột mốc rất đáng nhớ từ làm đồ án sang làm sản phẩm cho khách hàng thật.",
+                "en": "My first commercial project: a platform for buying and selling paintings and artworks as NFTs, commissioned by the Ministry of Culture. A memorable leap from side projects to shipping for real clients."
+              },
+              "links": [
+                {
+                  "label": {
+                    "vi": "artbase.io",
+                    "en": "artbase.io"
+                  },
+                  "url": "https://artbase.io/"
+                }
+              ],
+              "avatarUrl": "https://artbase.io/favicon.ico?favicon.9166d841.ico"
+            },
+            {
+              "id": "khoai-me",
+              "kind": "leaf",
+              "label": {
+                "vi": "khoai-me",
+                "en": "khoai-me"
+              },
+              "summary": {
+                "vi": "Chính là trang blog đồ thị tương tác này",
+                "en": "This interactive radial knowledge-graph personal blog"
+              },
+              "content": {
+                "vi": "Trang web cá nhân bạn đang lướt xem đây: biến hồ sơ/blog tĩnh thành một đồ thị 360° có thể vuốt, bung nhánh và chỉnh sửa trực tiếp trong Dev Mode.",
+                "en": "The site you're exploring right now: a personal portfolio and blog designed as an interactive 360° radial graph with a built-in Dev Mode editor."
+              }
+            },
+            {
+              "id": "khoai-axiom",
+              "kind": "leaf",
+              "label": {
+                "vi": "khoai-axiom",
+                "en": "khoai-axiom"
+              },
+              "summary": {
+                "vi": "Dự án phần mềm học thuật (Python / Java)",
+                "en": "Academic software project (Python / Java)"
+              },
+              "content": {
+                "vi": "Một dự án phần mềm thực hiện trong quá trình học tập tại trường (bắt đầu bằng Python rồi chuyển backend sang Java).",
+                "en": "An academic software project built during university coursework, transitioning the backend from Python to Java."
+              }
+            },
+            {
+              "id": "khoai-earth",
+              "kind": "leaf",
+              "label": {
+                "vi": "khoai-earth",
+                "en": "khoai-earth"
+              },
+              "summary": {
+                "vi": "Hệ thống mô phỏng mạng cảm biến địa chấn (Python)",
+                "en": "Python seismic sensor network simulation codebase"
+              },
+              "content": {
+                "vi": "Codebase mô phỏng mạng cảm biến địa chấn bằng Python — cũng là một trong những repo thử nghiệm đầu tiên cho dịch vụ healcode.",
+                "en": "A Python simulation codebase for a seismic sensor network—also used as one of the testbed repositories for healcode."
+              }
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "research",
@@ -332,20 +584,181 @@
         "vi": "Các hướng nghiên cứu Toán ứng dụng, Bảo mật & Hình thức hóa",
         "en": "Applied mathematics, watermarking security, and formal verification"
       },
-      "color": "#FFFA70"
-    },
-    {
-      "id": "milestones",
-      "kind": "category",
-      "label": {
-        "vi": "Thành tích & Cuộc thi",
-        "en": "Achievements"
-      },
-      "summary": {
-        "vi": "Các cột mốc thi đấu học thuật và hackathon đã tham gia",
-        "en": "Academic olympiads and engineering hackathons"
-      },
-      "color": "#FF4242"
+      "color": "#FFFA70",
+      "children": [
+        {
+          "id": "math-cryptanalysis",
+          "kind": "branch",
+          "label": {
+            "vi": "Toán học & Mật mã",
+            "en": "Math & Cryptanalysis"
+          },
+          "children": [
+            {
+              "id": "riemann-hypothesis",
+              "kind": "branch",
+              "label": {
+                "vi": "Giả thuyết Riemann",
+                "en": "Riemann Hypothesis"
+              },
+              "children": [
+                {
+                  "id": "riemann-zeta-spectral",
+                  "kind": "leaf",
+                  "label": {
+                    "vi": "Khuếch đại phổ Riemann Zeta",
+                    "en": "Riemann Zeta Spectral Amplification"
+                  },
+                  "summary": {
+                    "vi": "Ứng dụng vào truy vết rò rỉ bản quyền (khoai-fingerprint-core + Lean 4)",
+                    "en": "Applied to traitor-tracing watermarking (khoai-fingerprint-core + Lean 4)"
+                  },
+                  "content": {
+                    "vi": "Ý tưởng kết hợp mã chống thông đồng Tardos, chấm điểm bằng Laplacian đồ thị và khuếch đại phổ Riemann Zeta để phát hiện kẻ phát tán nội dung lậu — đi kèm phần chứng minh hình thức đã biên dịch sạch trên Lean 4 (KhoaiProof.lean).",
+                    "en": "Combining Tardos anti-collusion codes, graph Laplacian batch scoring, and Riemann Zeta spectral amplification to catch content leakers—backed by formal proofs verified in Lean 4 (KhoaiProof.lean)."
+                  }
+                }
+              ]
+            },
+            {
+              "id": "rsa-factorization",
+              "kind": "leaf",
+              "label": {
+                "vi": "RSA",
+                "en": "RSA Cryptanalysis"
+              },
+              "summary": {
+                "vi": "Thử nghiệm AI hỗ trợ phân tích thừa số RSA (khoai-reflex-ai-core)",
+                "en": "AI-guided RSA semiprime factorization experiments (khoai-reflex-ai-core)"
+              },
+              "content": {
+                "vi": "Kết hợp chấm điểm vùng bằng mạng nơ-ron với chia thử C++/GMP và rút gọn mạng lưới Coppersmith LLL để xem AI có giúp thu hẹp không gian tìm kiếm được không.",
+                "en": "Combining neural region scoring with C++/GMP trial division and Coppersmith LLL lattice reduction to explore whether AI can help narrow down the search space."
+              }
+            },
+            {
+              "id": "blockchain-research",
+              "kind": "branch",
+              "label": {
+                "vi": "Blockchain",
+                "en": "Blockchain"
+              },
+              "children": [
+                {
+                  "id": "pharma-supply-chain",
+                  "kind": "leaf",
+                  "label": {
+                    "vi": "Quản lý chuỗi cung ứng thuốc",
+                    "en": "Pharma Supply Chain Traceability"
+                  },
+                  "summary": {
+                    "vi": "Đề xuất truy xuất nguồn gốc phi tập trung bằng Golang, MCP & P2P",
+                    "en": "Decentralized traceability proposal using Go, MCP, and P2P networking"
+                  },
+                  "content": {
+                    "vi": "Một hướng đề xuất cho hackathon: dùng kiến trúc phi tập trung kết hợp Golang, MCP và mạng P2P để minh bạch hóa chuỗi cung ứng thuốc và nhà máy.",
+                    "en": "A hackathon proposal leveraging decentralized architecture with Golang, MCP, and P2P networking to improve transparency across supply chains."
+                  }
+                }
+              ]
+            },
+            {
+              "id": "graph-theory",
+              "kind": "branch",
+              "label": {
+                "vi": "Đồ thị",
+                "en": "Graph Theory"
+              },
+              "children": [
+                {
+                  "id": "math-objects-graph",
+                  "kind": "leaf",
+                  "label": {
+                    "vi": "Xây dựng đồ thị các đối tượng trong toán học",
+                    "en": "Graphing Mathematical Objects"
+                  },
+                  "summary": {
+                    "vi": "Biểu diễn mối liên hệ giữa các đối tượng toán học dưới dạng đồ thị",
+                    "en": "Modeling relationships between mathematical objects as graphs"
+                  },
+                  "content": {
+                    "vi": "Hướng khám phá cá nhân nhằm trực quan hóa và tìm cấu trúc ẩn giữa các khái niệm, đối tượng trong toán học thông qua lăng kính lý thuyết đồ thị.",
+                    "en": "An independent exploration into visualizing and uncovering hidden structures across mathematical concepts through graph theory."
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ai-research",
+          "kind": "branch",
+          "label": {
+            "vi": "AI",
+            "en": "AI"
+          },
+          "children": [
+            {
+              "id": "bio-ml-hybrid",
+              "kind": "leaf",
+              "label": {
+                "vi": "Kết hợp sinh học với học máy",
+                "en": "Bio-inspired Machine Learning"
+              },
+              "summary": {
+                "vi": "Kiến trúc lai Connectome ruồi giấm & RL (khoai-robot)",
+                "en": "Hybrid Drosophila connectome + RL control framework (khoai-robot)"
+              },
+              "content": {
+                "vi": "Thử nghiệm lấy cảm hứng từ hệ thần kinh sinh học (Connectome) kết hợp Soft Actor-Critic (SAC) và luật điều khiển tham số hóa — từng mang đi thi DENSO Factory Hacks 2026.",
+                "en": "An experiment blending biological neural wiring (Drosophila connectome) with Soft Actor-Critic (SAC) and parameterized control laws—pitched at DENSO Factory Hacks 2026."
+              }
+            },
+            {
+              "id": "xgboost-chess",
+              "kind": "leaf",
+              "label": {
+                "vi": "Sử dụng XGBoost vào cờ vua",
+                "en": "XGBoost for Chess"
+              },
+              "summary": {
+                "vi": "Áp dụng gradient boosting vào đánh giá thế cờ",
+                "en": "Applying gradient boosting to chess position evaluation"
+              },
+              "content": {
+                "vi": "Một thử nghiệm kết hợp đúng hai thứ mình thích: cờ vua và học máy — xem XGBoost học và chấm điểm thế cờ tới đâu.",
+                "en": "A fun crossover of two things I love: chess and machine learning—testing how well XGBoost can evaluate board positions."
+              }
+            }
+          ]
+        },
+        {
+          "id": "automation-research",
+          "kind": "branch",
+          "label": {
+            "vi": "Tự động hóa",
+            "en": "Automation"
+          },
+          "children": [
+            {
+              "id": "auto-bug-fix",
+              "kind": "leaf",
+              "label": {
+                "vi": "Tự động phát hiện và sửa lỗi mã nguồn",
+                "en": "Automated Bug Detection & Repair"
+              },
+              "summary": {
+                "vi": "Đề tài NCKH-2026-22 tại Đại học Xây dựng Hà Nội (HUCE)",
+                "en": "Student research project NCKH-2026-22 at HUCE"
+              },
+              "content": {
+                "vi": "Nghiên cứu quy trình dùng AI phân tích mã nguồn, khoanh vùng lỗi và tự động sinh bản vá kiểm thử được — hiện thực hóa thành dịch vụ healcode bên nhánh Dự án.",
+                "en": "Researching pipelines that use AI to analyze source code, localize bugs, and generate testable patches—implemented as the healcode service under Projects."
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }

@@ -62,7 +62,7 @@
     "graph-exploration": {
       "id": "graph-exploration",
       "name": "Interactive radial tree exploration",
-      "description": "Renders the rooted radial tree with centered root, bounded target-camera panning, transient motion, and hover crowns. Node and orbit safe zones retain hover through bridge movement, and graph data changes explicitly wake the renderer so links and development authoring bubbles appear on first hover.",
+      "description": "Renders the rooted radial tree with centered root, bounded target-camera panning, transient motion, and hover crowns. Node and orbit safe zones retain hover through bridge movement, and graph data changes explicitly wake the renderer so links and development authoring bubbles appear on first hover. Each frame clears the complete canvas backing buffer before the graph is drawn.",
       "files": [
         "src/widgets/knowledge-graph/ui/GraphCanvas.tsx",
         "src/features/graph-filter/lib/filterGraph.ts"
@@ -109,7 +109,8 @@
         "Canvas labels fall back to the node ID when both localized labels are empty or omitted; incomplete draft links without URLs do not produce orbit bubbles.",
         "The first nonzero viewport centers the root before drawing; drag starts from the target camera and schedules render frames as pointer movement updates it.",
         "Unsupported draft node kinds render with leaf-sized canvas visuals, and invalid or inverted camera bounds fall back to the root center instead of producing NaN coordinates.",
-        "A node's hover crown and pointer state persist while the pointer is inside its hit radius or the surrounding orbit safe zone, including the bridge to a bubble. Graph data changes wake the renderer and request a motion frame so visitor links and development Add/Delete bubbles appear on first hover."
+        "A node's hover crown and pointer state persist while the pointer is inside its hit radius or the surrounding orbit safe zone, including the bridge to a bubble. Graph data changes wake the renderer and request a motion frame so visitor links and development Add/Delete bubbles appear on first hover.",
+        "Every visible canvas frame resets alpha and compositing, clears the full backing buffer under the identity transform, and restores the camera transform before drawing; node and intro draw helpers balance saved canvas state on every exit path."
       ]
     },
     "graph-model": {

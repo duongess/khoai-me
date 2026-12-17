@@ -9,6 +9,8 @@ repeat
   :Wait for a nonzero viewport and center the root camera;
 :Use leaf-sized visuals for unsupported draft node kinds;
 :Filter visible nodes and edges from cached full-tree coordinates;
+  :Reset canvas state and clear the full backing buffer before each frame;
+  :Draw nodes and intro cue with balanced saved canvas state;
   :Keep the camera still when bilingual-max boxes fit; otherwise pan minimally or zoom out;
   :Start new nodes at their parent's fixed coordinate with scale 0.25 and opacity 0.15;
   :Run 380 millisecond sprouts with 30 millisecond sibling stagger and retain deadlines across refreshes;

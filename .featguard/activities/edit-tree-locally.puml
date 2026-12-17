@@ -1,0 +1,53 @@
+@startuml
+title Edit Portfolio Tree Locally
+start
+:Run the site in development and enable Edit Mode;
+:Show authoring controls without a manual Recalculate Layout button;
+:Restore the graph.json handle from development-only IndexedDB;
+if (Stored handle permission granted?) then (yes)
+  :Show linked file status without a picker;
+else (no)
+  if (Permission prompt?) then (yes)
+    :Show linked-ready status and defer reauthorization until Save or Link;
+  else (no)
+    :Clear denied handle and allow picker or download fallback;
+  endif
+endif
+:Start a fresh page with root only unless a valid node deep link reveals ancestors;
+:Use the shared 220 millisecond click guard for every node including leaves;
+:Single click a collapsed node to show direct children without opening the editor;
+:Double click any node with children to reveal branch levels in a 160 millisecond breadth-first wave without opening the editor;
+:Double click a leaf to toggle its root-to-leaf highlight without opening the editor;
+:Single click an expanded node or leaf and wait for the guard to open the shared detail sidebar;
+:Place authoring bubbles on lower diagonals clear of the root's top child;
+repeat
+  :Edit bilingual fields, tags, links, avatars, orbit actions, CSS hex fallback color, optional Lucide icon name, or icon stroke color;
+  :Use synchronized native color picker and hex text field or reset to white;
+  :Update the in-memory tree and recompute full-tree coordinates from bilingual-max label boxes;
+  :Keep expanded branches and active selection, pruning only deleted IDs;
+  if (Add child or confirm deletion?) then (yes)
+    :Change the in-memory tree, recompute the full layout once, and filter visible nodes;
+  endif
+repeat while (Continue editing?) is (yes)
+:Validate only nonempty and unique node IDs; allow empty or omitted draft fields;
+:Close the sidebar with the same accessible slide and focus restoration when requested;
+:Serialize two-space JSON with a trailing newline;
+if (Save requested?) then (yes)
+  if (Linked graph.json handle available?) then (yes)
+    if (Write permission is prompt?) then (yes)
+      :Request permission without reopening the picker;
+    endif
+    :Attempt direct write through File System Access API;
+    if (Permission denied or write fails?) then (yes)
+      :Download graph.json fallback;
+    endif
+  else (no)
+    :Download graph.json fallback;
+  endif
+  :Keep expanded IDs and active selection through edits and saves while the page is open;
+endif
+if (Copy requested?) then (yes)
+  :Copy JSON with Clipboard API or textarea fallback;
+endif
+stop
+@enduml

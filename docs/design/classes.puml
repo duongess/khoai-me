@@ -1,0 +1,185 @@
+@startuml
+title Rooted Portfolio and Unified Authoring Sidebar
+class PortfolioTreeNode {
+  +id: string
+  +kind: root | category | branch | leaf
+  +label?: Partial<BilingualText>
+  +summary?: Partial<BilingualText>
+  +content?: Partial<BilingualText>
+  +avatarUrl?: string
+  +color?: CSS hex string = #FFFFFF
+  +tags?: string[]
+  +links?: PortfolioTreeLink[]
+  +orbitActions?: PortfolioOrbitAction[]
+  +children?: PortfolioTreeNode[]
+}
+class PortfolioTreeLink {
+  +label?: Partial<BilingualText>
+  +url?: string
+  +avatarUrl?: string
+}
+class WorldBounds {
+  +minX: number
+  +maxX: number
+  +minY: number
+  +maxY: number
+  +width: number
+  +height: number
+}
+class RadialLayout {
+  +nodes: RadialLayoutNode[]
+  +links: RadialLayoutLink[]
+  +worldBounds: WorldBounds
+}
+class TreeInspector {
+  +node: PortfolioTreeNode
+  +editContent?: ReactNode
+  +showNode()
+  +fallbackToNodeId()
+  +skipEmptyTextBlocks()
+  +showLinks()
+  +copyEndpoint()
+  +requestAnimatedClose()
+}
+class TreeEditor {
+  +linkFile()
+  +restoreStoredHandle()
+  +requestWritePermission()
+  +save()
+  +validateUniqueNonemptyNodeIds()
+  +downloadJson()
+  +copyJson()
+  +copyWithTextarea()
+  +editNode()
+  +editLinks()
+  +editNodeColor()
+  +requestDelete(id)
+}
+class GraphCanvas {
+  +targetCamera: Camera
+  +renderCamera: Camera
+  +panVelocity: Point
+  +cursor: grab | pointer | grabbing
+  +interpolateAndClampCamera()
+  +glideAfterPointerRelease()
+  +hitTestPointer(x, y)
+  +releaseCaptureAndRefreshHover()
+  +dismissOnCleanBackgroundClick()
+  +wakeRendererOnHighlightChange()
+  +renderNodeAvatar(id)
+  +renderSolidColorFallback(id)
+  +renderLinkAvatar(id)
+  +drawIntroCueOnlyWhileRootCollapsed()
+  +animateIntroPulse()
+  +animateNodeSproutAndLayoutMorph()
+  +startNewChildAtParentPosition()
+  +renderFinalSettledFrame()
+  +keepCameraWhenVisibleBoxesFit()
+  +clampCameraToWorldBounds()
+  +centerRootAfterViewportMeasurement()
+  +panFromTargetCamera()
+  +animateHoverRingAndOrbitPop()
+  +pauseRendererWhenIdle()
+  +renderPathAccentOrSlateEdges()
+  +renderHighlightedAncestorRings()
+  +forwardTreeNodeClick(id)
+  +forwardMovingNodeClick(id)
+  +openNodeOrbit(id)
+  +renderAlternatingCrownFan(id)
+  +disableCursorTooltip()
+  +requestAddChild(id)
+  +requestDelete(id)
+}
+class Home {
+  +root: PortfolioTreeNode
+  +expandedIds: Set
+  +clickTimers: Map<string, 220ms timer>
+  +waveTimersRef: Set<160ms level timers>
+  +highlightedLeafId: string?
+  +highlightedNodeIds: Set<string>
+  +highlightedEdgeKeys: Set<string>
+  +editMode: boolean
+  +editorSelectedId: string?
+  +pendingDeleteId: string?
+  +fullLayout: RadialLayout
+  +visibleLayout: RadialLayout
+  +initializeRootOnlyUnlessDeepLink()
+  +keepExpansionDuringActivePage()
+  +expandAll()
+  +expandSubtree(id)
+  +clearWaveTimers()
+  +handleCanvasNode(id)
+  +clearLeafHighlight()
+  +dismissCanvasBackground()
+  +confirmDeleteNode()
+}
+class FloatingControls {
+  +search()
+  +switchLanguage()
+  +enterWithSlideAndFade()
+}
+class CanvasMotionState {
+  +renderPosition: Point
+  +targetPosition: Point
+  +renderScale: number
+  +renderAlpha: number
+  +startTime: performance timestamp
+  +duration: milliseconds
+  +easeOutCubic(progress)
+}
+class Camera {
+  +x: number
+  +y: number
+  +zoom: number
+}
+class FileHandleStore {
+  +database: khoai-me-dev
+  +store: file-handles
+  +key: graph-json
+  +readStoredGraphHandle()
+  +storeGraphHandle(handle)
+  +clearStoredGraphHandle()
+}
+class UrlState {
+  +nodeId: string?
+  +language: vi | en
+}
+class RadialLayoutEngine {
+  +computeRadialLayout(root): RadialLayout
+  +filterVisibleLayout(fullLayout, expandedIds): RadialLayout
+  +nodeVisualBounds(node): Bounds
+  +visualNodeKind(kind): root | category | branch | leaf
+  +weightFullSubtrees()
+  +allocateAngularSectors()
+  +varyChildDistance()
+  +separateLabelBoxes()
+  +deriveWorldBoundsFromEnvelope()
+}
+class FileSystemFileHandle {
+  +queryPermission(readwrite)
+  +requestPermission(readwrite)
+  +createWritable()
+}
+PortfolioTreeNode *-- PortfolioTreeNode : children
+PortfolioTreeNode *-- PortfolioTreeLink : links on every node
+RadialLayout *-- WorldBounds : full-tree envelope plus 480px margin
+Home --> GraphCanvas
+Home --> FloatingControls : after root expansion or deep link
+Home --> UrlState : node and language only
+Home --> TreeEditor : development only
+Home --> TreeInspector : visitor details
+TreeEditor --> TreeInspector : editContent slot
+TreeEditor --> FileSystemFileHandle : explicit save
+TreeEditor --> FileHandleStore : restore and remember dev link
+TreeEditor --> Blob : download fallback
+Home --> RadialLayoutEngine
+GraphCanvas --> Home : add / delete requests
+GraphCanvas --> PortfolioTreeLink : hover orbit links
+GraphCanvas --> CanvasMotionState : transient rendering only
+GraphCanvas --> Camera : eased bounded pan
+GraphCanvas --> WorldBounds : zoom and pan limits
+TreeInspector --> PortfolioTreeLink : view
+TreeEditor --> PortfolioTreeLink : edit
+TreeEditor --> PortfolioTreeNode : edit fallback color
+RadialLayoutEngine --> PortfolioTreeNode : measure widest VI/EN label and circle
+@enduml

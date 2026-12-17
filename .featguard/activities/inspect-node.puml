@@ -1,16 +1,20 @@
 @startuml
-title Inspect a Node
+title Inspect a Tree Node
 start
-:Visitor selects a graph node or list item;
-:Focus graph camera on selected node;
+:Visitor single clicks a leaf or expanded node and waits 220 milliseconds, or selects an explicitly configured Inspect action;
+:Expand ancestors by filtering cached full-tree coordinates and focus the bounded camera on the target;
 :Write node ID to URL;
-:Open detail drawer;
-:Show localized details, links, tags, and related nodes;
-if (Related node selected?) then (yes)
-  :Select related node;
-  :Refresh drawer and camera focus;
+:Slide in the shared detail sidebar or mobile modal with a fading backdrop in read-only visitor mode;
+:Show localized breadcrumb or node ID fallback;
+:Show nonempty summary and content, available tags, and usable standard links;
+if (Visitor copies endpoint?) then (yes)
+  :Copy production node URL;
 endif
-:Visitor closes drawer;
+if (Visitor selects an ancestor?) then (yes)
+  :Select and focus that ancestor within the bounded world;
+endif
+:Visitor presses Escape, clicks close, or clicks the backdrop;
+:Restore focus outside the drawer and slide it out over about 240 milliseconds;
 :Clear selected node from URL;
 stop
 @enduml

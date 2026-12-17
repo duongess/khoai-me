@@ -1,0 +1,17 @@
+@startuml
+title Search and Reveal Tree Node
+start
+:Visitor focuses search with the slash key or pointer;
+:Search every node ID and available bilingual text including collapsed descendants;
+if (Results found?) then (yes)
+  :Show matching labels and ancestor paths;
+  :Visitor selects a result;
+  :Add all ancestors to expanded IDs;
+  :Filter cached full-tree nodes and links without recomputing coordinates;
+  :Fit visible nodes when possible and keep the selected node in view within world bounds;
+  :Open detail drawer and write node ID to URL;
+else (no)
+  :Show no results message;
+endif
+stop
+@enduml

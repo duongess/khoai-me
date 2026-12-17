@@ -1,0 +1,47 @@
+@startuml
+title Open Node Hover Crown
+start
+:Visitor moves the pointer onto a visible tree node;
+:Hit-test the rendered node immediately, including after a pan release;
+:Collect standard links and configured orbit actions for this node;
+if (Development edit mode?) then (yes)
+  :Place authoring actions on a separate lower diagonal arc clear of the root's top child;
+  :Show Add Child on every node;
+  if (Node is not root?) then (yes)
+    :Show Delete Node;
+  endif
+endif
+if (Any actions available?) then (yes)
+  :Place standard links first at top center then alternate right and left by tier;
+  :Pop bubbles outward in source order with 25 millisecond stagger;
+  :Keep bubbles in the upper or side arc clear of the node label;
+  if (A link has a loaded avatar?) then (yes)
+    :Clip the avatar inside its circular bubble;
+  else (no)
+    :Draw a crisp link icon fallback;
+  endif
+  :Disable the library cursor tooltip;
+  :Show pointer cursor over the node or orbit bubble;
+  :Scale the hovered node ring subtly without changing the current slate or selected-leaf path edge styling;
+  :Keep the current node and orbit open while the pointer crosses its node hit radius, safe bridge, or bubble ring;
+  :Wake the graph renderer and request a motion frame when orbit data changes;
+  if (Bubble selected?) then (yes)
+    if (Link action?) then (yes)
+      :Open URL in a new tab;
+    else (no)
+      :Inspect target, add child, or request deletion;
+      if (Delete requested?) then (yes)
+        :Open bilingual confirmation modal;
+        if (Maintainer confirms?) then (yes)
+          :Remove non-root subtree in memory;
+        endif
+      endif
+    endif
+  endif
+  :Begin retraction 200 milliseconds after leaving its safe radius;
+  :Retract bubbles smoothly toward their parent and then remove them;
+else (no)
+  :Show no orbit bubbles;
+endif
+stop
+@enduml

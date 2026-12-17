@@ -1,0 +1,37 @@
+/* Development authoring UI. Production replaces TreeEditor with an empty module. */
+.tree-edit-toggle{position:fixed;z-index:65;top:18px;left:18px;padding:8px 12px;border:1px solid #8CB28B88;border-radius:999px;background:#10252bdc;color:#D9F99D;box-shadow:0 12px 35px #02090c88;backdrop-filter:blur(14px);font-size:12px;font-weight:700}
+.tree-edit-toggle.active{background:#BEF264;color:#15251B;border-color:#BEF264}
+.tree-editor-toolbar{position:fixed;z-index:65;left:50%;bottom:18px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px;width:max-content;max-width:calc(100vw - 24px);padding:7px;border:1px solid #6F908078;border-radius:14px;background:#10242bef;box-shadow:0 20px 65px #02090caa;backdrop-filter:blur(20px);transform:translateX(-50%)}
+.tree-editor-toolbar button,.tree-editor-fields button,.tree-delete-actions button{border:1px solid #6D91846b;border-radius:8px;background:#203A3B;color:#D9F1DE;padding:8px 10px;font-size:11px}
+.tree-editor-toolbar button:hover,.tree-editor-fields button:hover,.tree-delete-actions button:hover{border-color:#BEF264}
+.tree-editor-toolbar button:focus-visible,.tree-editor-fields button:focus-visible,.tree-delete-actions button:focus-visible,.tree-edit-toggle:focus-visible{outline:2px solid #BEF264;outline-offset:2px}
+.tree-editor-toolbar button:last-of-type{border-color:#BEF26488;color:#D9F99D}
+.tree-editor-handle,.tree-editor-status{display:block;max-width:300px;color:#B6D2B6;font-size:11px;overflow-wrap:anywhere}
+.tree-editor-status{padding:6px 8px;border-radius:7px;background:#BEF26416}
+.tree-editor-fields{display:grid;gap:15px;margin-top:20px;padding-bottom:20px}
+.tree-inspector.is-editing .drawer-inner{padding-bottom:110px}
+.tree-editor-actions{display:flex;flex-wrap:wrap;gap:8px}
+.tree-editor-fields label{display:grid;gap:6px;color:#A8C2B8;font-size:11px}
+.tree-editor-fields input,.tree-editor-fields textarea,.tree-editor-fields select{width:100%;min-width:0;padding:10px;border:1px solid #69867b75;border-radius:8px;outline:0;background:#0B1C22;color:#E7F4EC;font-size:12px}
+.tree-editor-fields textarea{resize:vertical;line-height:1.5}
+.tree-editor-fields input:focus,.tree-editor-fields textarea:focus,.tree-editor-fields select:focus{border-color:#BEF264}
+.tree-editor-fields fieldset{display:grid;gap:10px;margin:0;padding:12px;border:1px solid #61807860;border-radius:10px}
+.tree-editor-fields legend{padding:0 5px;color:#D9F99D;font-size:11px}
+.tree-editor-link{display:grid;gap:8px;padding:10px;border:1px solid #61807860;border-radius:8px}
+.tree-editor-fields .tree-editor-add{border-color:#BEF264a6;background:#BEF26424;color:#E4F9C2}
+.tree-editor-fields .tree-editor-delete{border-color:#F59E9E80;color:#FBB4B4}
+.tree-editor-color{margin:0;padding:12px;border:1px solid #61807860;border-radius:10px}
+.tree-editor-color legend{padding:0 5px;color:#D9F99D;font-size:11px}
+.tree-editor-color>div{display:flex;align-items:center;gap:8px;margin-top:8px}
+.tree-editor-color input[type=color]{width:40px;height:38px;flex:none;padding:3px;border:1px solid #69867b75;border-radius:8px;background:#0B1C22;cursor:pointer}
+.tree-editor-color input[type=text]{min-width:0;flex:1;padding:10px;border:1px solid #69867b75;border-radius:8px;background:#0B1C22;color:#E7F4EC;font-size:12px}
+.tree-editor-color button{padding:8px 10px;border:1px solid #6D91846b;border-radius:8px;background:#203A3B;color:#D9F1DE;font-size:11px}
+.tree-delete-backdrop{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:16px;background:#02090bc9;backdrop-filter:blur(4px)}
+.tree-delete-dialog{width:min(420px,100%);padding:24px;border:1px solid #b27676a3;border-radius:17px;background:#12252bf5;box-shadow:0 30px 100px #000d}
+.tree-delete-kicker{color:#FBB4B4;font:700 10px 'Space Grotesk',sans-serif;letter-spacing:1.5px;text-transform:uppercase}
+.tree-delete-dialog h2{margin:10px 0 16px;color:#F2F7EE;font:600 23px 'Space Grotesk',sans-serif}
+.tree-delete-dialog p{color:#C9D8D1;font-size:13px;line-height:1.6}
+.tree-delete-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:24px}
+.tree-delete-actions .tree-delete-confirm{border-color:#EAA5A5;background:#823b3b;color:#fff}
+@media(max-width:900px){.tree-edit-toggle{top:auto;bottom:12px;left:12px}}
+@media(max-width:700px){.tree-editor-toolbar{bottom:58px;width:calc(100vw - 24px)}.tree-editor-toolbar button{flex:1 1 auto}}

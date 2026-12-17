@@ -1,65 +1,249 @@
 @startuml
-title Portfolio Data and UI Structures
-class ProfileInfo {
+title Portfolio Tree and View Structures
+class BilingualText {
+  +vi: string
+  +en: string
+}
+class PortfolioTreeNode {
   +id: string
-  +name: string
-  +role: BilingualText
-  +bio: BilingualText
-  +socialLinks: SocialLink[]
-  +milestones: Milestone[]
+  +kind: root | category | branch | leaf
+  +label?: Partial<BilingualText>
+  +summary?: Partial<BilingualText>
+  +content?: Partial<BilingualText>
+  +tags?: string[]
+  +links?: PortfolioTreeLink[]
+  +avatarUrl?: string
+  +color?: CSS hex = #FFFFFF
+  +icon?: Lucide icon name
+  +iconColor?: CSS color
+  +orbitActions?: PortfolioOrbitAction[]
+  +children?: PortfolioTreeNode[]
 }
-class ProjectItem {
+class PortfolioTreeLink {
+  +label?: Partial<BilingualText>
+  +url?: string
+  +avatarUrl?: string
+}
+class PortfolioOrbitAction {
   +id: string
-  +name: string
-  +summary: BilingualText
-  +description: BilingualText
-  +tags: string[]
-  +links: SocialLink[]
+  +label?: Partial<BilingualText>
+  +icon?: string
+  +url?: string
+  +actionType?: link | inspect
 }
-class GraphNode {
+class RadialLayoutNode {
   +id: string
-  +kind: GraphNodeKind
-  +label: string
-  +project?: ProjectItem
-  +profile?: ProfileInfo
+  +parentId: string?
+  +depth: number
+  +angle: number
+  +radius: number
+  +x: number
+  +y: number
 }
-class GraphEdge {
-  +source: string
-  +target: string
+class RadialLayout {
+  +nodes: RadialLayoutNode[]
+  +links: RadialLayoutLink[]
+  +worldBounds: WorldBounds
 }
-class GraphData {
-  +nodes: GraphNode[]
-  +edges: GraphEdge[]
+class NextBuildConfig {
+  +developmentDir: .next-dev
+  +productionDir: .next
+  +staticExportDir: out
+}
+class WorldBounds {
+  +minX: number
+  +maxX: number
+  +minY: number
+  +maxY: number
+  +width: number
+  +height: number
+}
+class RadialLayoutEngine {
+  +computeRadialLayout(root): RadialLayout
+  +nodeVisualBounds(node): Bounds
+  +visualNodeKind(kind): root | category | branch | leaf
+  -weightFullSubtrees(): void
+  -allocateEvenRootSlots(): void
+  -allocateWeightedDescendantSectors(): void
+  -widenFirstDescendantFanTo180Degrees(): void
+  -separateLabelBoxes(): void
+  -deriveWorldBoundsFromEnvelope(): WorldBounds
+  +filterVisibleLayout(fullLayout, expandedIds): RadialLayout
+  +getAncestorPath(root, targetId): PortfolioTreeNode[]
+}
+class TreeSearch {
+  +flattenTree(root): PortfolioTreeNode[]
+  +searchTree(root, query, language): PortfolioTreeNode[]
+}
+class Home {
+  +expandedIds: Set
+  +selectedId: string?
+  +editMode: boolean
+  +editorSelectedId: string?
+  +pendingDeleteId: string?
+  +fullLayout: RadialLayout
+  +visibleLayout: RadialLayout
+  +revealNode(id)
+  +handleCanvasNode(id)
+  +expandAll()
+  +expandSubtree(id)
+  +clearWaveTimers()
+  +clickTimers: Map<string, 220ms timer>
+  +waveTimersRef: Set<160ms level timers>
+  +highlightedLeafId: string?
+  +highlightedNodeIds: Set<string>
+  +highlightedEdgeKeys: Set<string>
+  +clearLeafHighlight()
+  +dismissCanvasBackground()
+  +initializeRootOnlyUnlessDeepLink()
+  +keepExpansionDuringActivePage()
+}
+class CanvasMotionState {
+  +renderPosition: Point
+  +targetPosition: Point
+  +renderScale: number
+  +renderAlpha: number
+  +startTime: performance timestamp
+  +duration: milliseconds
+  +easeOutCubic(progress)
+}
+class Camera {
+  +x: number
+  +y: number
+  +zoom: number
+}
+class FileHandleStore {
+  +database: khoai-me-dev
+  +store: file-handles
+  +key: graph-json
+  +readStoredGraphHandle()
+  +storeGraphHandle(handle)
+  +clearStoredGraphHandle()
+}
+class GraphCanvas {
+  +targetCamera: Camera
+  +renderCamera: Camera
+  +panVelocity: Point
+  +cursor: grab | pointer | grabbing
+  +interpolateAndClampCamera()
+  +glideAfterPointerRelease()
+  +hitTestPointer(x, y)
+  +isInsideOrbitSafeZone(x, y, parentId)
+  +releaseCaptureAndRefreshHover()
+  +dismissOnCleanBackgroundClick()
+  +resolveCleanPointerGesture()
+  +wakeRendererOnHighlightChange()
+  +renderFixedNodes()
+  +fallbackToNodeIdForEmptyLabels()
+  +forwardMovingNodeClick(id)
+  +drawIntroCueOnlyWhileRootCollapsed()
+  +animateIntroPulse()
+  +animateNodeSproutAndLayoutMorph()
+  +startNewChildAtParentPosition()
+  +renderFinalSettledFrame()
+  +snapCompletedNodesToTargets()
+  +animateHoverRingAndOrbitPop()
+  +pauseRendererWhenIdle()
+  +renderPathAccentOrSlateEdges()
+  +renderHighlightedAncestorRings()
+  +fitVisibleNodes()
+  +keepCameraWhenVisibleBoxesFit()
+  +clampCameraToWorldBounds()
+  +centerRootAfterViewportMeasurement()
+  +panFromTargetCamera()
+  +scheduleGuardedCameraCorrection()
+  +focusNode(id)
+  +openNodeOrbit(id)
+  +renderAlternatingCrownFan(id)
+  +disableCursorTooltip()
+  +renderNodeAvatar(id)
+  +renderCachedLucideIcon(id)
+  +renderSolidColorFallback(id)
+  +renderLinkAvatar(id)
+  +activateOrbitAction(id)
+}
+class TreeEditor {
+  +restoreStoredHandle()
+  +requestWritePermission()
+  +linkFile()
+  +save()
+  +downloadJson()
+  +copyJson()
+  +copyWithTextarea()
+  +editNode()
+  +editAvatarUrl()
+  +editNodeColor()
+  +editNodeIcon()
+  +editLinkAvatarUrl()
+  +editOrbitActions()
+  +requestDelete(id)
+  +confirmDelete()
+}
+class TreeEdits {
+  +updateTreeNode(root, id, change)
+  +removeTreeNode(root, id)
+  +validateTreeForSave(root): empty or duplicate node ID
+}
+class FileSystemFileHandle {
+  +queryPermission(readwrite)
+  +requestPermission(readwrite)
+  +createWritable()
+}
+class FloatingControls {
+  +search()
+  +switchLanguage()
+  +enterWithSlideAndFade()
+}
+class TreeInspector {
+  +showNode()
+  +skipEmptySummaryAndContent()
+  +showLinks()
+  +editContent?: ReactNode
+  +onColorChange?: callback
+  +copyEndpoint()
+  +requestAnimatedClose()
+}
+class TreeListView {
+  +renderNestedTree()
 }
 class UrlState {
   +nodeId: string?
-  +language: Language
-  +view: ViewMode
+  +language: vi | en
 }
-class GraphBuilder {
-  +buildGraph(profile, projects): GraphData
+class LegacyGraphData {
+  +nodes: GraphNode[]
+  +edges: GraphEdge[]
 }
-class GraphCanvas {
-  +pan()
-  +zoom()
-  +dragNode()
-  +focusNode()
-}
-class NodeInspector {
-  +showDetails()
-  +selectRelatedNode()
-}
-class ClassicCvView {
-  +showProjects()
-  +showTechnologies()
-}
-ProfileInfo "1" --> "*" ProjectItem : portfolio
-GraphData *-- GraphNode
-GraphData *-- GraphEdge
-GraphNode --> ProjectItem
-GraphNode --> ProfileInfo
-GraphBuilder ..> GraphData : creates
-GraphCanvas ..> GraphData : renders
-NodeInspector ..> GraphData : reads
-ClassicCvView ..> ProjectItem : displays
+PortfolioTreeNode *-- PortfolioTreeNode : children
+PortfolioTreeNode *-- PortfolioTreeLink
+PortfolioTreeNode *-- PortfolioOrbitAction
+RadialLayout *-- RadialLayoutNode
+RadialLayout *-- WorldBounds
+RadialLayoutNode --> PortfolioTreeNode : data
+RadialLayoutEngine ..> WorldBounds : derives envelope
+GraphCanvas ..> WorldBounds : bounds camera
+RadialLayoutEngine ..> PortfolioTreeNode : reads
+RadialLayoutEngine ..> RadialLayout : creates
+TreeSearch ..> PortfolioTreeNode : traverses
+Home ..> NextBuildConfig : compiled by
+Home ..> RadialLayoutEngine
+Home ..> TreeSearch
+Home ..> UrlState
+Home ..> GraphCanvas
+Home ..> TreeEditor : development only
+TreeEditor ..> TreeInspector : inline edit content
+GraphCanvas ..> Home : add/delete requests
+TreeEditor ..> TreeEdits
+TreeEditor ..> FileSystemFileHandle : writes JSON
+TreeEditor ..> FileHandleStore : remembers dev link
+TreeEditor ..> Blob : downloads JSON fallback
+TreeEdits ..> PortfolioTreeNode : updates
+Home ..> FloatingControls
+Home ..> TreeInspector
+GraphCanvas ..> CanvasMotionState : transient rendering only
+GraphCanvas ..> Camera : bounded eased pan
+GraphCanvas ..> RadialLayout : renders
+GraphCanvas ..> PortfolioTreeLink : hover orbit
+TreeInspector ..> PortfolioTreeNode : details
+TreeListView ..> PortfolioTreeNode : legacy nested list
 @enduml

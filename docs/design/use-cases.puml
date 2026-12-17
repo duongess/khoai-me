@@ -1,0 +1,138 @@
+@startuml
+left to right direction
+title Portfolio Browsing and Local Authoring
+actor Visitor
+actor Maintainer
+rectangle "Static portfolio" {
+  usecase "Explore radial tree" as Explore
+  usecase "Open root-only landing" as Intro
+  usecase "Reload to root-only intro without a deep link" as FreshLoad
+  usecase "Expand direct children on single click" as Expand
+  usecase "Expand subtree by depth on double click" as ExpandSubtree
+  usecase "Toggle root-to-leaf highlight on leaf double click" as HighlightPath
+  usecase "Precompute full-tree coordinates for both languages" as Layout
+  usecase "Pan with bounded inertial glide" as WorldPan
+  usecase "Use grab, pointer, and grabbing cursors" as Cursor
+  usecase "Show node avatar or solid color fallback" as Avatar
+  usecase "Expand entire tree in waves by double-clicking root" as ExpandAll
+  usecase "Inspect node in detail sidebar" as Inspect
+  usecase "Open link or action in hover crown" as Orbit
+  usecase "Watch intro pulse and pointer cue" as IntroMotion
+  usecase "Watch branches sprout and layout morph" as LayoutMotion
+  usecase "Watch orbit bubbles pop in order" as OrbitMotion
+  usecase "Open and close animated detail sidebar" as DrawerMotion
+  usecase "Search all nodes" as Search
+  usecase "Switch VI / EN" as Language
+}
+rectangle "Development authoring" {
+  usecase "Enable Edit Mode" as EditMode
+  usecase "Edit node in detail sidebar" as Edit
+  usecase "Edit node links" as EditLinks
+  usecase "Choose node fallback color" as EditColor
+  usecase "Add child from sidebar or orbit" as Add
+  usecase "Confirm subtree deletion" as Delete
+  usecase "Link graph.json" as Link
+  usecase "Restore linked graph.json after reload" as RestoreLink
+  usecase "Keep expanded editor view during edits and saves" as PreserveView
+  usecase "Save or copy draft JSON" as Save
+  usecase "Download graph.json fallback" as Download
+}
+Visitor --> Explore
+Visitor --> Intro
+Visitor --> FreshLoad
+Visitor --> Expand
+Visitor --> ExpandSubtree
+Visitor --> HighlightPath
+Visitor --> Layout
+Visitor --> WorldPan
+Visitor --> Cursor
+Visitor --> Avatar
+Visitor --> ExpandAll
+Visitor --> Inspect
+Visitor --> Orbit
+Visitor --> IntroMotion
+Visitor --> LayoutMotion
+Visitor --> OrbitMotion
+Visitor --> DrawerMotion
+Visitor --> Search
+Visitor --> Language
+Maintainer --> EditMode
+Maintainer --> Expand
+Maintainer --> ExpandSubtree
+Maintainer --> HighlightPath
+Maintainer --> Edit
+Maintainer --> EditLinks
+Maintainer --> EditColor
+Maintainer --> Add
+Maintainer --> Delete
+Maintainer --> Link
+Maintainer --> RestoreLink
+Maintainer --> PreserveView
+Maintainer --> Save
+Maintainer --> Download
+Intro ..> Explore : starts at root
+FreshLoad ..> Intro : resets only on page load
+IntroMotion ..> Intro : cue ends when root expands
+Expand ..> Intro : delayed root single click
+ExpandAll ..> Intro : root double click
+Expand ..> Explore : collapsed node after 220 ms
+ExpandSubtree ..> Explore : any node with children
+HighlightPath ..> Explore : leaf double click; no sidebar
+ExpandAll ..> ExpandSubtree : root case
+note right of ExpandSubtree
+  Open branch levels breadth first, starting at 0 ms.
+  Delay each unopened level by another 160 ms.
+  Already open levels add no delay. A fresh wave,
+  tree change, URL reset, or unmount clears timers.
+  Branch double clicks never open the sidebar.
+end note
+Layout ..> Explore : cache on tree change; filter visible nodes on clicks
+WorldPan ..> Layout : envelope plus 480px margin; 2200x1400 minimum
+Cursor ..> WorldPan : grabbing during drag
+Cursor ..> Orbit : pointer over nodes and actions
+LayoutMotion ..> Expand : rendering only
+OrbitMotion ..> Orbit : top-centered stagger
+DrawerMotion ..> Inspect : accessible transition
+Avatar ..> Explore : avatar loading or absent
+Inspect ..> Explore : expanded or leaf single click after 220 ms
+Edit ..> EditMode : requires
+EditLinks ..> Edit : uses shared sidebar
+EditColor ..> Edit : uses shared sidebar
+Add ..> EditMode : requires
+Delete ..> EditMode : requires
+Save ..> Link : file write requires
+RestoreLink ..> Link : IndexedDB handle and permission
+Save ..> RestoreLink : direct write after reauthorization
+PreserveView ..> Save : in-memory view survives save
+Save ..> Download : when unlinked or direct write fails
+note right of Save
+  Draft labels, summaries, content, tags, links,
+  and actions may be empty or omitted.
+  Only empty or duplicate node IDs block saving.
+end note
+note right of OrbitMotion
+  Edges remain subtle slate except the selected
+  leaf's ancestor path, which uses an accent stroke.
+end note
+note right of HighlightPath
+  Double clicking another leaf switches the path;
+  a second double click on the same leaf toggles it off.
+  A clean empty canvas click under 5 px movement
+  clears the path and closes detail selection.
+  Dragging preserves the path. Escape clears it
+  when no drawer is open. Every change wakes the canvas.
+end note
+note right of WorldPan
+  The camera eases toward a bounded target.
+  Drag velocity decays by 0.88 per frame after release.
+  The loop stops when motion settles.
+end note
+note right of FreshLoad
+  Tab visibility changes do not reset expanded nodes.
+  A valid node deep link reveals its ancestors.
+end note
+note right of Cursor
+  Hit-test on pointer movement and after pan release.
+  Release capture on up, cancel, or window blur.
+end note
+@enduml

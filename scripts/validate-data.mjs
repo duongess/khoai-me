@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import dynamicIconImports from "lucide-react/dynamicIconImports.js";
 
 const errors = [];
 
@@ -55,8 +56,14 @@ function validateAllLocalizedObjects(value, path) {
 
 const profile = readJson("src/shared/data/profile.json");
 const projects = readJson("src/shared/data/projects.json");
+const tree = readJson("src/data/graph.json");
 const nodeIds = new Map();
 const technologyIds = new Map();
+const treeNodeIds = new Map();
+const lucideNames = new Set(Object.keys(dynamicIconImports).flatMap((name) => [
+  name,
+  name.split("-").map((part) => part[0].toUpperCase() + part.slice(1)).join(""),
+]));
 
 function registerNode(id, path) {
   if (typeof id !== "string" || !id.trim()) return;
@@ -109,9 +116,32 @@ for (const [id, tag] of technologyIds) registerNode(id, `technology tag ${JSON.s
 if (profile !== null) validateAllLocalizedObjects(profile, "profile");
 if (projects !== null) validateAllLocalizedObjects(projects, "projects");
 
+function validateTreeNode(node, path) {
+  if (!isRecord(node)) { errors.push(`${path} must be an object`); return; }
+  requiredText(node.id, `${path}.id`);
+  if (node.icon !== undefined && (typeof node.icon !== "string" || !lucideNames.has(node.icon))) {
+    errors.push(`${path}.icon must be a lucide-react PascalCase or kebab-case icon name`);
+  }
+  if (node.iconColor !== undefined && (typeof node.iconColor !== "string" || !node.iconColor.trim())) {
+    errors.push(`${path}.iconColor must be a non-empty CSS color string`);
+  }
+  if (typeof node.id === "string" && node.id.trim()) {
+    const previous = treeNodeIds.get(node.id);
+    if (previous) errors.push(`${path}.id duplicates tree node ID ${JSON.stringify(node.id)} from ${previous}`);
+    else treeNodeIds.set(node.id, `${path}.id`);
+  }
+  if (node.children !== undefined) array(node.children, `${path}.children`, validateTreeNode);
+}
+
+if (tree === null) {
+  if (!errors.some((error) => error.startsWith("src/data/graph.json:"))) errors.push("graph must contain a tree node object");
+} else {
+  validateTreeNode(tree, "graph");
+}
+
 if (errors.length) {
   for (const error of [...new Set(errors)]) console.error(`Data validation: ${error}`);
   process.exitCode = 1;
 } else {
-  console.log(`Data valid: ${nodeIds.size} unique graph nodes across profile and projects.`);
+  console.log(`Data valid: ${treeNodeIds.size} unique tree nodes and ${nodeIds.size} legacy graph nodes.`);
 }

@@ -1,15 +1,22 @@
 @startuml
 title Change Language and Open Deep Link
 start
-:Read node, language, and view from URL;
+:Read node and language from URL;
 if (Language missing?) then (yes)
   :Read saved local preference or use Vietnamese;
 endif
-:Render localized text and selected view;
 if (Valid node ID present?) then (yes)
-  :Select node and focus graph;
+  :Expand its ancestors and select the node;
+  :Show search and language controls;
+  :Adjust the bounded camera and keep the node in view;
+  :Open its drawer;
+else (no)
+  :Keep the root-only intro state until root is clicked;
 endif
-:Visitor changes language, view, or node;
+:Visitor changes language when controls are visible;
+:Preserve selected node and fixed coordinates while redrawing localized text;
+:Keep the bounded camera still when all visible bilingual-max boxes fit;
 :Update URL query and save language locally;
+:Remove obsolete view parameter;
 stop
 @enduml

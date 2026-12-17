@@ -1,0 +1,28 @@
+@startuml
+title Toggle a Leaf Ancestor Path Highlight
+start
+:Receive a canvas click on a leaf in visitor or Edit Mode;
+:Start its 220 millisecond per-node click timer;
+if (Second click on the same leaf within 220 milliseconds?) then (yes)
+  :Cancel the pending single click;
+  :Keep the detail or editor drawer closed;
+  :Resolve the root-to-leaf ancestor path from the in-memory tree;
+  if (This leaf is already highlighted?) then (yes)
+    :Clear the highlight;
+  else (no)
+    :Replace any previous highlighted leaf ID in transient page state;
+    :Accent only path edges and ancestor rings;
+  endif
+else (no)
+  :Open leaf details after the timer expires;
+endif
+if (Clean empty-canvas click under 5px travel?) then (yes)
+  :Cancel pending node clicks, clear the path, and close detail selection;
+else (no)
+  if (Escape with no drawer open?) then (yes)
+    :Clear the highlighted leaf ID;
+  endif
+endif
+:Wake the idle canvas renderer and repaint accent or slate edges on the next frame;
+stop
+@enduml

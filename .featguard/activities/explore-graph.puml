@@ -1,12 +1,67 @@
 @startuml
-title Explore Knowledge Graph
+title Explore Root First Radial Tree
 start
-:Load static profile and projects;
-:Build profile, project, and technology nodes;
-:Render canvas and run limited force simulation;
+:Load rooted bilingual portfolio tree;
+:On a fresh page load without a valid node deep link, start with empty expanded IDs and show only root with breathing glow and bobbing click cue;
+:Do not restore expanded IDs from browser storage or reset them on tab visibility changes;
+:Hide floating controls and breadcrumb;
 repeat
-  :Visitor pans, zooms, drags, or hovers;
-  :Redraw graph and highlight neighbors;
+  :Wait for a nonzero viewport and center the root camera;
+:Use leaf-sized visuals for unsupported draft node kinds;
+:Filter visible nodes and edges from cached full-tree coordinates;
+  :Reset canvas state and clear the full backing buffer before each frame;
+  :Draw nodes and intro cue with balanced saved canvas state;
+  :Keep the camera still when bilingual-max boxes fit; otherwise pan minimally or zoom out;
+  :Start new nodes at their parent's fixed coordinate with scale 0.25 and opacity 0.15;
+  :Run 380 millisecond sprouts with 30 millisecond sibling stagger and retain deadlines across refreshes;
+  :Animate new children from fixed parent coordinates; morph existing nodes only after tree data changes;
+  :Snap completed nodes to exact target positions, full scale, and full opacity;
+  :Render one final settled frame before pausing;
+  :Suppress the graph library's default center mark;
+  :Draw clipped avatars first, otherwise cached Lucide icons on solid hex colors or clean circles with white default and no initials;
+:Draw a node ID when both localized labels are empty;
+  :Use grab on empty canvas, pointer over nodes or orbit bubbles, and grabbing during pan;
+  :Hit-test rendered nodes, orbit bubbles, and the current node's safe bridge on every pointer movement outside pan;
+  :Wake the renderer immediately when the hover target changes;
+  :Visitor drags empty canvas to update a finite bounded target camera and request each render frame;
+  :On pointer up, cancel, or blur, release pointer capture and clear panning;
+  :Hit-test again immediately after pointer up;
+  :Track recent pointer velocity and glide after release with 0.88 friction;
+  :Ease rendered camera toward target and stop within 0.05px;
+  :Visitor zooms, hovers, or selects without a cursor tooltip;
+  :Clamp target and rendered camera within dynamic worldBounds;
+  :Guard the correction against recursive zoom callbacks;
+  :Keep viewport edges inside dynamic full-tree worldBounds with comfort pan margin;
+  :On each primary pointerdown, clear prior drag state and record the hit target;
+  :On pointerup, route one clean gesture to its node, orbit action, or empty background;
+  :Keep node and background dispatch mutually exclusive; recover recent moving-node clicks;
+  :Start or find this node's 220 millisecond timer;
+  if (Same node clicked again within 220 milliseconds?) then (yes)
+    :Cancel its single-click timer;
+    if (Leaf?) then (yes)
+      :Toggle its root-to-leaf ancestor highlight;
+      :Keep the detail or editor drawer closed;
+    else (no)
+      :Cancel pending timers from any older expansion wave;
+      :Collect descendant branch IDs by breadth-first depth;
+      :Open the clicked branch immediately;
+      :Open each deeper unopened branch level after another 160 milliseconds;
+      :Skip delay for levels already fully expanded;
+      :Keep details closed and clear wave timers on tree change, URL reset, or unmount;
+      :Reveal controls;
+    endif
+  else (no)
+    if (Leaf or already expanded branch?) then (yes)
+      :Open its details after the guard;
+    else (no)
+      :Expand only direct children without opening details;
+      :Reveal controls and stop drawing the intro cue if root expanded;
+    endif
+  endif
+  :On a clean empty-canvas click under 5px total travel, cancel pending clicks, clear the leaf highlight, and close detail selection;
+  :Preserve both on a drag; Escape clears the path when no drawer is open;
+  :Wake the idle renderer whenever the highlighted path changes;
+  :Draw highlighted ancestor edges and rings with accent; keep all other edges slate;
 repeat while (Continue exploring?) is (yes)
 stop
 @enduml

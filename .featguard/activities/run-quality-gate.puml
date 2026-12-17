@@ -2,20 +2,16 @@
 title Run Quality Gate
 start
 :Push to main or open a pull request targeting main;
-:Check out the repository with two commits of history;
-:Set up pnpm 9.15.0 and Node.js 20;
-:Install dependencies from the frozen lockfile;
-:Validate static profile and project data;
+:Check out repository and set up pnpm 9.15.0 and Node.js 20;
+:Install dependencies from frozen lockfile;
+:Validate legacy data and rooted draft tree structure with nonempty unique node IDs;
+:Validate provided optional Lucide icon names and nonempty icon color text;
 :Run ESLint and TypeScript checks;
+:Use .next for production compilation, separate from the active .next-dev server;
 :Build the static site into out/;
 if (All checks pass?) then (yes)
-  :Read current package version;
-  if (Previous package.json exists?) then (yes)
-    :Compare its version with the current version;
-    :Output version_changed and new_version;
-  else (no)
-    :Output version_changed as false and new_version;
-  endif
+  :Compare current and previous package versions when previous package.json exists;
+  :Output version_changed and new_version;
 else (no)
   :Fail the CI job;
 endif

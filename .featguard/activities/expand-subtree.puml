@@ -1,0 +1,26 @@
+@startuml
+title Expand a Subtree in Breadth-First Waves
+start
+:Receive a second click on the same branch within 220 milliseconds;
+:Cancel the pending single click and any older wave timers;
+:Keep visitor and editor detail sidebars closed;
+:Collect descendant branch IDs by depth from the clicked node;
+:Read the currently expanded branch IDs;
+:Reveal missing ancestors if needed;
+:Start with zero delay;
+repeat
+  :Read the next branch level;
+  if (Every branch in this level is already expanded?) then (yes)
+    :Leave the accumulated delay unchanged;
+  else (no)
+    if (Accumulated delay is zero?) then (yes)
+      :Add missing branch IDs immediately;
+    else (no)
+      :Schedule their addition after the accumulated delay;
+    endif
+    :Add 160 milliseconds to the delay for the next unopened level;
+  endif
+repeat while (More branch levels?) is (yes)
+:Clear pending timers on a fresh wave, tree change, URL reset, or unmount;
+stop
+@enduml

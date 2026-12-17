@@ -4,7 +4,7 @@
     "application-shell": {
       "id": "application-shell",
       "name": "Static portfolio application",
-      "description": "Composes graph and list experiences with the navbar, keyboard search focus, styles, metadata, pnpm tooling, static Next.js export configuration, and Vercel Git Integration release instructions.",
+      "description": "Composes the static root-first graph, search, URL state, and development editor. Draft node IDs appear in breadcrumbs and search controls when localized labels are empty; design diagrams describe draft saving.",
       "files": [
         "README.md",
         "AGENTS.md",
@@ -20,61 +20,141 @@
         "src/app/layout.tsx",
         "src/app/page.tsx",
         "src/app/globals.css",
-        "src/widgets/top-navbar/ui/TopNavbar.tsx"
+        "src/widgets/top-navbar/ui/TopNavbar.tsx",
+        "src/widgets/floating-controls/ui/FloatingControls.tsx",
+        "docs/design/use-cases.puml",
+        "docs/design/classes.puml"
       ],
       "dependsOn": [
         "portfolio-content",
         "graph-model",
+        "tree-search",
         "graph-exploration",
         "portfolio-views",
-        "url-state"
+        "url-state",
+        "tree-editor"
       ],
       "invariants": [
         "The application exports as a static site with unoptimized images and no runtime backend.",
         "The Next.js App Router lives in src/app and no src/pages directory is created.",
-        "The application supports both graph and list views and the VI/EN toggle.",
-        "Project dependencies install from pnpm-lock.yaml with pnpm 9.15.0."
+        "The active visitor page uses only the graph view, with no list switcher or list URL mode.",
+        "Project dependencies install from pnpm-lock.yaml with pnpm 9.15.0.",
+        "Without a valid node deep link, the initial visitor state has an empty expanded ID set, only a centered root node, and no floating controls or breadcrumb.",
+        "Every canvas tree node, including leaves, uses its own 220ms click timer. A single click on a collapsed branch expands only direct children; a single click on an expanded branch or a leaf opens details after the window.",
+        "A second click on the same node within 220ms cancels its pending single click and never opens details. A branch double click reveals descendant branch levels breadth first, starting with the clicked branch immediately and spacing newly opened levels by 160ms; already fully expanded levels add no delay. A leaf double click toggles the selected root-to-leaf path highlight. Pending wave timers clear on a fresh wave, tree change, URL reset, or unmount.",
+        "A valid node deep link reveals ancestors, shows the search and language controls, and opens its detail drawer.",
+        "A clean empty-canvas click with under 5px total pointer travel cancels pending node clicks, clears the selected leaf path highlight, and closes visitor or editor detail selection without collapsing expanded branches. Dragging does not dismiss them. Escape clears the path when no drawer is open.",
+        "The graph canvas stays within the viewport without page scrollbars, and camera zoom and pan never expose space outside the full-tree worldBounds.",
+        "Changing browser tab or window visibility does not reset expanded IDs or selection; only a page load initializes the root-only view when no valid node deep link is present.",
+        "After expansion or deep link, the floating controls and deeper ancestor breadcrumb share a compact top-centered stack without obscuring the root node.",
+        "FloatingControls contains only global tree search and the VI/EN language toggle.",
+        "The development Edit Mode toolbar has no Recalculate Layout control; changing in-memory tree data automatically recomputes the full-tree coordinate cache, while expansion and language changes never recalculate it.",
+        "The local editor can be activated only in development; the exported production assets exclude its file picker and authoring UI.",
+        "Development deletion requests from the canvas or sidebar open the same confirmation dialog before changing the in-memory tree.",
+        "Local .env files remain ignored by Git.",
+        "Visible circle and widest-bilingual-label boxes fit with top-control clearance when world zoom bounds permit; the current camera stays still when they already fit, and explicit focus keeps the selected branch in view otherwise.",
+        "Development saves and tree field edits preserve expanded IDs and the active visitor or editor selection while the page remains open; deletion prunes IDs absent from the changed tree. A fresh page load without a valid node deep link starts with empty expanded IDs, including in development, and no expanded IDs are persisted in sessionStorage or localStorage.",
+        "Development builds use .next-dev while production static builds use .next, so running pnpm build cannot corrupt an active development Webpack module cache.",
+        "Floating controls and newly shown breadcrumbs enter with a 260ms downward slide and fade without moving the fixed canvas or changing search and language behavior.",
+        "Application breadcrumbs and search results fall back to node IDs for draft nodes with empty localized labels."
       ]
     },
     "graph-exploration": {
       "id": "graph-exploration",
-      "name": "Interactive graph exploration",
-      "description": "Renders the canvas force graph with pan, zoom, dragging, focus, neighbor highlighting, keyword and tag search, and category filtering.",
+      "name": "Interactive radial tree exploration",
+      "description": "Renders the rooted radial tree with centered root, bounded target-camera panning, transient motion, and hover crowns. Node and orbit safe zones retain hover through bridge movement, and graph data changes explicitly wake the renderer so links and development authoring bubbles appear on first hover. Each frame clears the complete canvas backing buffer before the graph is drawn. Nodes can show cached Lucide icons when no avatar URL is configured, and the default graph node mark is suppressed.",
       "files": [
         "src/widgets/knowledge-graph/ui/GraphCanvas.tsx",
         "src/features/graph-filter/lib/filterGraph.ts"
       ],
       "dependsOn": [
-        "graph-model"
+        "graph-model",
+        "portfolio-content"
       ],
       "invariants": [
-        "Canvas interaction never changes source graph data.",
-        "The force simulation cools after a fixed number of ticks.",
-        "Filtering dims unrelated nodes without deleting their relationships."
+        "Browsing canvas interactions never change stored tree data.",
+        "The radial canvas keeps computed node coordinates fixed with zero force simulation cooldown ticks and no decorative guide rings.",
+        "With no expanded IDs, only the root at the origin is visible and a world-space click click me cue points to it.",
+        "Every canvas tree node uses a 220ms per-node guard. A collapsed branch single click expands direct children, while an expanded branch or leaf single click opens details only after the guard; a branch double click reveals its full subtree level by level at 160ms per newly opened depth, skipping delay for already open levels, and a leaf double click toggles its ancestor path without opening details.",
+        "Root, category, branch, and leaf clicks use the same 220ms guard in visitor and Edit Mode; no canvas click collapses children.",
+        "Setting, switching, or clearing the highlighted path explicitly wakes the idle canvas renderer and repaints on the next frame.",
+        "With no highlighted leaf, every visible graph edge and orbit connector uses the same subtle slate stroke. When a leaf is highlighted, only its visible ancestor edges gain a 2.2px emerald accent and ancestor nodes gain a matching ring; all other edges remain slate.",
+        "Each primary pointerdown clears prior drag and click state and records the initial hit. One clean gesture dispatches exactly one tree-node click, orbit action, or empty-background click from pointerup; a node gesture never also dismisses the background. During active node or camera motion, a recent nearby pointer target recovers a missed node hit within the double-click window.",
+        "A clean empty-canvas click with under 5px total pointer travel clears the leaf path highlight and detail selection; a drag does neither. Escape clears the highlight when no detail or editor drawer is open.",
+        "The viewport minimum zoom is the greater of viewport width divided by worldBounds.width and viewport height divided by worldBounds.height; maximum zoom is at least 2.5.",
+        "Camera pan keeps all viewport edges inside the full-tree worldBounds at every zoom level, retaining the envelope's comfort margin around outer nodes.",
+        "On visible-layout or viewport changes, the bounded camera target keeps its current view when all bilingual-max label and circle boxes fit with control clearance; otherwise it pans minimally or zooms out to prevent clipping, and rendered camera motion eases toward the target.",
+        "The graph library's direct pan is disabled. Empty-canvas pointer drags update a world-bounded target camera; recent screen velocity glides after release with 0.88 friction per frame and stops below 0.15px per frame. The rendered camera interpolates toward the target without exposing space beyond worldBounds.",
+        "Canvas cursor priority is grabbing during active pan, pointer over a tree node or orbit bubble, then grab on empty idle canvas. Pointer up, cancellation, and window blur clear active pan and safely release pointer capture.",
+        "Pointer movement when not panning hit-tests rendered tree nodes and orbit bubbles directly. A changed hover target updates the cursor and wakes the renderer immediately; pointer release repeats hit-testing so hover rings and orbit actions work without a click after panning.",
+        "The graph library nodeLabel returns an empty string, so nodes and orbit bubbles have no floating cursor tooltip.",
+        "Browsing hover shows only configured orbit actions and standard links; a node without configured actions shows no orbit bubble, and no Inspect action is generated automatically.",
+        "Orbit bubbles start above the node and alternate right then left by tier within the upper or side arc, clear of the label below.",
+        "Configured orbit actions retain a safe pointer radius and a 200 millisecond close delay.",
+        "Root links use the same orbit logic as other node links; Edit Mode also shows Add Child on every node and Delete Node only on non-root nodes on a separate lower diagonal arc clear of the root's top child.",
+        "Delete orbit actions request confirmation and never remove a node immediately.",
+        "Collapsed tree nodes show a visual expansion indicator, and node dragging is disabled.",
+        "Link orbit bubbles clip loaded link avatar images to their circles and show a readable link icon while an avatar is absent, loading, or unavailable.",
+        "Node labels use fixed world-space font sizes and scale with canvas zoom; no fallback initials are drawn inside tree nodes.",
+        "Loaded node avatars display as clipped circles. A missing, loading, or broken avatar otherwise shows a solid node color with a matching subtle border and glow; the default is #FFFFFF.",
+        "The camera fit measures each visible node's widest Vietnamese or English label and circle box plus control clearance; switching language repaints labels without changing node coordinates or refitting the camera.",
+        "Programmatic camera writes guard against reentrant zoom callbacks; wheel zoom adopts the observed camera and eases any out-of-bounds correction toward a clamped target.",
+        "The root-only intro uses a gentle breathing glow and bobbing world-space pointer; the cue draws only while root is unexpanded, and root expansion wakes the graph renderer for an immediate clear frame.",
+        "New children start at their parent's fixed precomputed coordinate, or the origin for root, with scale 0.25 and opacity 0.15. They sprout with ease-out interpolation over about 380ms and 30ms sibling stagger, while connecting edges stretch with rendered positions.",
+        "Existing visible nodes keep their fixed world coordinates across expansion and language changes. They morph only when changed in-memory tree data produces new deterministic targets; completed nodes snap to exact target position, scale 1, and opacity 1.",
+        "Hovered node outer rings grow subtly to 1.08 over about 160ms; this hover motion does not change edge colors.",
+        "Configured orbit bubbles pop outward in source order with 25ms stagger and retract on hover exit without changing orbit link contracts.",
+        "The canvas animation loop runs during intro motion, active render transitions, bounded camera interpolation or momentum, or pointer activity; it snaps within 0.05px of the target and pauses after a settled frame with zero continuous physics ticks. Cancelled animation-frame refs are cleared so development effect replay cannot stall motion.",
+        "Reduced-motion preferences skip JavaScript interpolation and continuous intro motion.",
+        "Canvas labels fall back to the node ID when both localized labels are empty or omitted; incomplete draft links without URLs do not produce orbit bubbles.",
+        "The first nonzero viewport centers the root before drawing; drag starts from the target camera and schedules render frames as pointer movement updates it.",
+        "Unsupported draft node kinds render with leaf-sized canvas visuals, and invalid or inverted camera bounds fall back to the root center instead of producing NaN coordinates.",
+        "A node's hover crown and pointer state persist while the pointer is inside its hit radius or the surrounding orbit safe zone, including the bridge to a bubble. Graph data changes wake the renderer and request a motion frame so visitor links and development Add/Delete bubbles appear on first hover.",
+        "Every visible canvas frame resets alpha and compositing, clears the full backing buffer under the identity transform, and restores the camera transform before drawing; node and intro draw helpers balance saved canvas state on every exit path.",
+        "Nodes with neither an avatar URL nor a valid icon render as clean solid circles without a default center dot.",
+        "When avatarUrl is absent, a valid Lucide icon is drawn from a cached SVG image over the unchanged node background color; iconColor overrides the readable contrasting default."
       ]
     },
     "graph-model": {
       "id": "graph-model",
-      "name": "Knowledge graph model",
-      "description": "Builds profile, project, and shared technology nodes with edges derived from static project tags.",
+      "name": "Knowledge graph and rooted portfolio tree model",
+      "description": "Defines the rooted portfolio tree and deterministic full-tree radial layout. Root children remain evenly spaced across 360 degrees; a root child with at least three direct branches gets a 180 degree first descendant fan, while deeper weighted sectors, bounded steps, bilingual-max labels, and dynamic world bounds remain in memory. Optional node icon names and icon stroke colors are part of the in-memory tree data format.",
       "files": [
         "src/entities/graph/model/types.ts",
         "src/entities/graph/lib/buildGraph.ts",
-        "src/shared/config/theme.ts"
+        "src/entities/graph/lib/computeRadialLayout.ts",
+        "src/data/graph.json",
+        "src/shared/config/theme.ts",
+        "public/project-node.svg"
       ],
       "dependsOn": [
         "portfolio-content"
       ],
       "invariants": [
-        "The profile is the root node and links to every project.",
-        "Each project links to a shared technology node for each tag.",
-        "Graph construction is a pure function over static content."
+        "The rooted portfolio data has one root and unique nonempty node IDs; draft node labels and other localized text may be empty or omitted.",
+        "The full-tree radial layout contains every node and edge; a linear visibility filter returns only the root and descendants whose parent path is expanded without changing precomputed coordinates.",
+        "The radial layout is deterministic, locks the root at the origin, and points the first visible branch upward.",
+        "Portfolio tree nodes do not store manual fx or fy coordinates.",
+        "Coordinates are computed only when in-memory tree data changes and are never saved into src/data/graph.json; expansion and language changes only filter or redraw the cached layout.",
+        "Every node, including root, stores external links only in the standard bilingual links array; the rooted tree has no socials field.",
+        "Per-node avatar URLs and orbit action labels are optional; draft orbit action labels may have empty or omitted Vietnamese and English text.",
+        "The legacy flat graph builder remains pure and shares technology nodes by tag.",
+        "Standard links may carry optional avatar URLs; draft link labels and URLs may be empty or omitted until completed.",
+        "Each node box includes its circle and label below, with world-space label width estimated from the widest available localized label or the node ID and capped to the canvas label width.",
+        "Top-level root children occupy evenly spaced angular slots across the full 2π circle in source order, with the first child upward; descendants use full-tree angular weights combining their own bilingual-max label box width and all descendant weights.",
+        "Child distances start at 165px, adapt for at least 125px sibling center clearance, and cap at 420px before separation; deeper sectors follow the parent's outward direction and are limited to 210 degrees.",
+        "A deterministic iterative pass separates intersecting padded circle and bilingual-max label boxes without clamping node coordinates to a fixed frame.",
+        "The full-tree RadialLayout returns worldBounds from the four extrema of every final circle and bilingual-max label box, expanded by 480px on each side and floored to a centered 2200 by 1400 minimum span. Visibility filtering preserves these full-tree bounds.",
+        "A node may have an optional CSS hex color selected by the editor; absent or unusable colors resolve to #FFFFFF in the canvas.",
+        "Unsupported draft node kinds use leaf geometry for visual layout bounds without rewriting their stored kind; resulting coordinates and world bounds stay finite.",
+        "A depth-one node with at least three direct children expands its first descendant fan to at least 180 degrees, capped at 210 degrees; deeper sectors retain weighted outward allocation and the existing 165px to 420px step rules.",
+        "Optional node icon and iconColor fields may be omitted; icon names identify installed Lucide icons in PascalCase or kebab-case, and iconColor is a CSS color string."
       ]
     },
     "portfolio-content": {
       "id": "portfolio-content",
-      "name": "Bilingual portfolio content",
-      "description": "Provides the profile, project records, localized text, and language copy used by every portfolio view.",
+      "name": "Bilingual portfolio copy and legacy content",
+      "description": "Provides shared Vietnamese and English copy, localized text types, and legacy static profile and project data. Localized text lookup tolerates missing draft values while legacy content remains validated.",
       "files": [
         "src/entities/profile/model/types.ts",
         "src/shared/data/profile.json",
@@ -85,31 +165,94 @@
       "invariants": [
         "Localized portfolio fields provide both Vietnamese and English text.",
         "Profile and project records are static JSON and require no runtime backend.",
-        "Project IDs are unique and stable for deep links."
+        "Legacy project IDs remain unique and stable.",
+        "Localized text lookup returns an empty string for omitted draft text; legacy profile and project records retain their bilingual requirements."
       ]
     },
     "portfolio-views": {
       "id": "portfolio-views",
-      "name": "Portfolio detail and list views",
-      "description": "Shows selected node details, connected nodes, links, and a mobile friendly list and CV view of the same content.",
+      "name": "Portfolio detail and legacy list components",
+      "description": "Shows rooted tree details in a shareable sidebar, including draft-safe node ID titles and omission of empty summary and content blocks. Retains editable development content and accessible drawer motion.",
       "files": [
         "src/widgets/node-inspector/ui/NodeInspector.tsx",
-        "src/widgets/classic-cv-view/ui/ClassicCvView.tsx"
+        "src/widgets/classic-cv-view/ui/ClassicCvView.tsx",
+        "src/widgets/tree-inspector/ui/TreeInspector.tsx",
+        "src/widgets/tree-list-view/ui/TreeListView.tsx"
       ],
       "dependsOn": [
         "portfolio-content",
         "graph-model"
       ],
       "invariants": [
-        "The inspector stays within the page when a node is selected.",
-        "The list and graph views use the same static profile and project data.",
-        "External links open safely in a new tab."
+        "The active tree node opens in a page-local drawer or mobile modal with its ancestor path.",
+        "Development editing uses the same detail sidebar shell with editable content; visitor details remain read-only.",
+        "The active visitor flow uses the rooted graph; the legacy hierarchical list component is not mounted by the application shell.",
+        "Every node, including root, displays its external links from the same localized links array.",
+        "External links open safely in a new tab.",
+        "A share control copies a production deep link for the active node.",
+        "The shared sidebar exposes a native color picker, synchronized hex text input, and reset-to-white action only for development editing.",
+        "The shared detail sidebar opens and closes with a roughly 240ms slide and backdrop fade, handles Escape, and restores focus outside the drawer before it becomes hidden.",
+        "The tree inspector uses the node ID when localized labels are empty and omits empty summary and content blocks. Incomplete links without URLs are hidden from visitor details."
+      ]
+    },
+    "tree-editor": {
+      "id": "tree-editor",
+      "name": "Local visual tree editor",
+      "description": "Provides development-only local tree authoring. Save, Copy, and Download serialize draft nodes with optional localized text, tags, links, avatars, actions, and colors; only empty or duplicate node IDs block serialization. File handle persistence, layout refresh, and editor view state remain unchanged. The development sidebar also edits optional node icon names and icon stroke colors.",
+      "files": [
+        "src/features/tree-editor/lib/treeEdits.ts",
+        "src/features/tree-editor/lib/fileHandleStore.ts",
+        "src/features/tree-editor/ui/TreeEditor.tsx",
+        "src/features/tree-editor/ui/TreeEditor.production.tsx",
+        "src/features/tree-editor/ui/tree-editor.css"
+      ],
+      "dependsOn": [
+        "graph-model",
+        "graph-exploration",
+        "portfolio-views"
+      ],
+      "invariants": [
+        "The editor mounts only in development and its file picker code and styles are absent from the static production export.",
+        "The default visitor view has no authoring controls, and the old standalone editor panel is absent.",
+        "The Edit Mode toolbar does not expose Recalculate Layout; in-memory tree edits automatically recompute full-tree coordinates without storing coordinates in graph.json.",
+        "Edit Mode canvas clicks use the shared 220ms guard for all nodes: a collapsed branch single click expands direct children, an expanded branch or leaf single click opens the shared editor sidebar after the guard, a branch double click expands its full subtree in a 160ms-per-new-level breadth-first wave, and a leaf double click toggles the ancestor highlight without opening the editor.",
+        "Root and non-root external links are edited through the same bilingual links fields.",
+        "Editor changes remain in memory until the maintainer explicitly saves them to a linked graph.json file.",
+        "The development-only IndexedDB database khoai-me-dev stores the graph.json FileSystemFileHandle under file-handles/graph-json. On mount, granted permission restores Linked status; prompt permission shows a linked-ready status; denied permission clears the stored handle and allows picker or download fallback.",
+        "Editing and saving keep existing expanded branches and active selection while the page remains open; deleting nodes prunes only removed IDs. A fresh reload without a valid node deep link resets expansion to root-only, while the linked graph.json file handle remains restorable from IndexedDB.",
+        "Saving validates and serializes the full rooted tree as two-space JSON with a trailing newline. A linked graph.json handle with granted write permission is written directly; a remembered prompt-state handle requests permission on Save or Link without reopening the picker; an unlinked, denied, or failed direct write downloads graph.json.",
+        "The editor keeps the root node fixed in the UI; Save, Copy, and Download block only empty or duplicate node IDs. Draft localized fields may be empty or omitted.",
+        "Nodes contain no manual coordinates, and adding or deleting a node recomputes the full in-memory tree layout and its dynamic worldBounds once from the changed tree.",
+        "Deleting a non-root node or subtree requires explicit confirmation in a bilingual modal.",
+        "Copy JSON uses the Clipboard API when available and falls back to a temporary textarea and document copy command when it is unavailable or denied.",
+        "The shared link editor accepts an optional avatar URL for root and non-root links; incomplete links do not block draft saves.",
+        "The development sidebar edits a node's optional CSS hex fallback color live through a picker and text field; reset removes the field so the canvas uses #FFFFFF.",
+        "The color picker accepts CSS hex colors for live editing; draft saving does not block on a node color.",
+        "The development editor uses the same accessible animated sidebar close behavior without changing in-memory save semantics.",
+        "The development sidebar exposes optional node icon and iconColor inputs; leaving either blank omits that field from draft nodes."
+      ]
+    },
+    "tree-search": {
+      "id": "tree-search",
+      "name": "Rooted tree search",
+      "description": "Searches the full rooted tree, including draft nodes with omitted localized labels, by ID and any available bilingual text, content, and tags.",
+      "files": [
+        "src/features/node-search/lib/searchTree.ts"
+      ],
+      "dependsOn": [
+        "graph-model",
+        "portfolio-content"
+      ],
+      "invariants": [
+        "Search traverses the full tree regardless of visible expansion state.",
+        "Search checks both languages, node IDs, content, and tags without mutating the tree.",
+        "Search tolerates omitted draft labels and still matches node IDs."
       ]
     },
     "url-state": {
       "id": "url-state",
       "name": "Deep link and language state",
-      "description": "Reads and writes selected node, language, and view mode in URL parameters, with local language persistence.",
+      "description": "Reads and writes selected node and language URL parameters, with local language persistence. The active application is graph-only and strips obsolete view parameters.",
       "files": [
         "src/features/url-state-sync/lib/urlState.ts"
       ],
@@ -119,14 +262,15 @@
       ],
       "invariants": [
         "Language uses vi or en without duplicated routes.",
-        "Selected nodes and view mode can be restored from URL query parameters.",
+        "Selected nodes can be restored from URL query parameters, revealing their ancestors and opening details.",
+        "The obsolete view query parameter is ignored and removed when URL state is written; the active application remains in graph mode.",
         "Language preference persists locally when no language parameter is present."
       ]
     },
     "versioned-release-pipeline": {
       "id": "versioned-release-pipeline",
       "name": "Version driven release pipeline",
-      "description": "Validates static portfolio data and runs a pnpm quality gate for main pushes and pull requests; creates a GitHub Release after a version-changing main push while Vercel Git Integration independently controls production deployment through its Ignored Build Step.",
+      "description": "Validates legacy portfolio content and rooted graph JSON, then runs lint, TypeScript, and static export in CI. Rooted graph validation blocks malformed tree structure and empty or duplicate node IDs while accepting incomplete draft fields. Validation checks optional node Lucide icon names and nonempty icon color text.",
       "files": [
         "scripts/validate-data.mjs",
         ".github/workflows/pipeline.yml",
@@ -134,15 +278,20 @@
       ],
       "dependsOn": [
         "application-shell",
-        "portfolio-content"
+        "portfolio-content",
+        "graph-model"
       ],
       "invariants": [
-        "Data validation rejects duplicate generated graph node IDs, missing required fields, and empty Vietnamese or English localized text.",
+        "Legacy profile and project validation retains required fields, localized text, and generated ID checks; rooted tree validation rejects malformed tree structure and empty or duplicate node IDs.",
+        "Rooted tree validation permits incomplete labels, summaries, content, tags, links, avatars, colors, and orbit actions in draft nodes.",
         "CI runs validation, lint, TypeScript checking, and static export on every main push and pull request.",
         "GitHub Release creation requires a successful CI job and a package version change on a main push.",
         "The first commit or a commit without a previous package.json does not fail version detection.",
         "GitHub Actions does not deploy or transfer static build artifacts.",
-        "Vercel Git Integration builds a production main commit when the configured Ignored Build Step detects a changed package version line."
+        "Vercel Git Integration builds a production main commit when the configured Ignored Build Step detects a changed package version line.",
+        "Draft tree validation does not reject empty or omitted standard link avatar URLs.",
+        "Draft tree validation does not reject optional node color values; the editor color control emits CSS hex values.",
+        "Missing node icon and iconColor remain valid draft data; provided icon names must match an installed Lucide icon in PascalCase or kebab-case, and provided iconColor must be a nonempty string."
       ]
     }
   }

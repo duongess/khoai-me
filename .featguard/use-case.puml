@@ -6,36 +6,164 @@ actor Maintainer
 actor "GitHub Actions" as CI
 actor "Vercel Git Integration" as Vercel
 rectangle "Static Portfolio" {
-  usecase "Explore knowledge graph" as Explore
-  usecase "Search and filter nodes" as Filter
-  usecase "Inspect a node" as Inspect
-  usecase "Browse list and CV" as List
+  usecase "Explore radial tree" as Explore
+  usecase "Single click to expand or inspect" as Expand
+  usecase "Double click to expand a subtree in waves" as ExpandSubtree
+  usecase "Double click a leaf to toggle its ancestor path" as HighlightPath
+  usecase "Search all tree nodes" as Search
+  usecase "Inspect tree node" as Inspect
+  usecase "Open root-only intro" as Intro
+  usecase "Reload to root-only intro without a deep link" as FreshLoad
+  usecase "Expand entire tree from root" as ExpandAll
   usecase "Switch language" as Language
   usecase "Open a deep link" as DeepLink
+  usecase "Open link or action in hover crown" as Orbit
+  usecase "Fit widest bilingual label boxes" as FitBoxes
+  usecase "Pan with bounded inertial glide" as PanEnvelope
+  usecase "Use grab, pointer, and grabbing cursors" as Cursor
+  usecase "Cache full-tree coordinates" as Precompute
+  usecase "Show solid node color fallback" as ColorFallback
+  usecase "Show optional Lucide node icon" as NodeIcon
+  usecase "Watch intro and branch motion" as GraphMotion
+  usecase "Watch sequential hover crown pop" as OrbitMotion
+  usecase "Open and close animated detail sidebar" as DrawerMotion
 }
 rectangle "Repository Delivery" {
+  usecase "Maintain rooted portfolio data" as TreeData
+  usecase "Edit tree in detail sidebar" as EditTree
+  usecase "Edit node link avatars" as LinkAvatars
+  usecase "Choose node fallback color" as EditColor
+  usecase "Choose node icon and stroke color" as EditIcon
+  usecase "Confirm subtree deletion" as ConfirmDelete
+  usecase "Save draft graph.json" as SaveTree
+  usecase "Link graph.json" as LinkTree
+  usecase "Restore linked graph.json after reload" as RestoreLink
+  usecase "Keep expanded editor view during edits and saves" as PreserveView
+  usecase "Download graph.json fallback" as DownloadTree
   usecase "Bump package version" as Bump
-  usecase "Validate portfolio data" as Validate
+  usecase "Validate portfolio and draft tree data" as Validate
   usecase "Run quality gate" as Quality
   usecase "Create GitHub release" as Release
   usecase "Deploy versioned site" as Deploy
 }
 Visitor --> Explore
-Visitor --> Filter
+Visitor --> Expand
+Visitor --> ExpandSubtree
+Visitor --> HighlightPath
+Visitor --> Search
 Visitor --> Inspect
-Visitor --> List
+Visitor --> Intro
+Visitor --> FreshLoad
+Visitor --> ExpandAll
 Visitor --> Language
 Visitor --> DeepLink
-Filter ..> Explore : extends
-Inspect ..> Explore : extends
-DeepLink ..> Inspect : may select node
+Visitor --> Orbit
+Visitor --> FitBoxes
+Visitor --> PanEnvelope
+Visitor --> Cursor
+Visitor --> ColorFallback
+Visitor --> NodeIcon
+Visitor --> GraphMotion
+Visitor --> OrbitMotion
+Visitor --> DrawerMotion
+Maintainer --> Expand
+Maintainer --> ExpandSubtree
+Maintainer --> HighlightPath
+Intro ..> Explore : starts at root
+FreshLoad ..> Intro : resets only on page load
+ExpandAll ..> ExpandSubtree : root case
+Expand ..> Explore : 220ms guard on every node
+ExpandSubtree ..> Explore : any node with children
+note right of ExpandSubtree
+  Expand branch IDs breadth first at each depth.
+  Start at 0 ms and wait 160 ms per unopened level.
+  Already open levels add no delay.
+  Clear pending timers on a new wave, tree change,
+  URL reset, or unmount. Never open the sidebar.
+end note
+HighlightPath ..> Explore : leaf double click; no drawer
+HighlightPath ..> Inspect : clean background click closes details
+Search ..> Inspect : reveals result
+DeepLink ..> Inspect : opens node
+Orbit ..> Explore : extends
+Maintainer --> TreeData
+Maintainer --> EditTree
+Maintainer --> LinkAvatars
+Maintainer --> EditColor
+Maintainer --> EditIcon
+Maintainer --> ConfirmDelete
+Maintainer --> SaveTree
+Maintainer --> LinkTree
+Maintainer --> RestoreLink
+Maintainer --> PreserveView
+Maintainer --> DownloadTree
+EditTree ..> TreeData : updates in memory
+LinkAvatars ..> EditTree : uses shared editor
+EditColor ..> EditTree : uses shared sidebar
+EditIcon ..> EditTree : uses shared sidebar
+NodeIcon ..> Explore : cached SVG when avatar URL is absent
+FitBoxes ..> Explore : bilingual max clearance
+PanEnvelope ..> Explore : bounded target and damped momentum
+Cursor ..> PanEnvelope : grabbing during drag
+Cursor ..> Orbit : pointer over targets
+PanEnvelope ..> Precompute : uses cached worldBounds
+Precompute ..> Explore : cache on tree change
+EditTree ..> Precompute : edits refresh cache
+Language ..> Explore : redraw labels without layout
+ColorFallback ..> Explore : missing avatar
+GraphMotion ..> Explore : transient render positions
+OrbitMotion ..> Orbit : ordered pop and retract
+DrawerMotion ..> Inspect : accessible close
+ConfirmDelete ..> EditTree : removes non-root subtree
+SaveTree ..> EditTree : follows
+SaveTree ..> Validate : checks unique nonempty node IDs
+note right of SaveTree
+  Draft node text, tags, links, actions, avatars,
+  colors, icons, and icon colors may be omitted.
+  Only empty or duplicate node IDs block Save,
+  Download, and Copy.
+end note
+SaveTree ..> LinkTree : optional direct write
+RestoreLink ..> LinkTree : IndexedDB handle and permission
+SaveTree ..> RestoreLink : reauthorize if prompted
+PreserveView ..> SaveTree : in-memory view survives save
+SaveTree ..> DownloadTree : unlinked or write failed
 Maintainer --> Bump
 Maintainer --> Quality
 CI --> Quality
 CI --> Release
 Vercel --> Deploy
+TreeData ..> Validate : checked by
 Quality ..> Validate : includes
 Release ..> Quality : requires success
 Release ..> Bump : requires version change
 Deploy ..> Bump : checks version line
+note right of HighlightPath
+  Double clicking another leaf switches the path;
+  double clicking the same leaf again clears it.
+  A clean empty-canvas click under 5px travel
+  clears the highlight and detail selection.
+  Dragging preserves them. Highlight changes wake
+  the idle canvas for a next-frame repaint.
+end note
+note right of OrbitMotion
+  Non-path graph edges remain subtle slate.
+  A selected leaf path uses a luminous accent.
+end note
+note right of PanEnvelope
+  Circle and bilingual-max label envelope plus 480px margin.
+  Minimum span is 2200 by 1400 centered on the root.
+end note
+note right of PanEnvelope
+  Release velocity decays by 0.88 per frame.
+  Rendered camera settles inside full-tree worldBounds.
+end note
+note right of FreshLoad
+  Tab visibility changes do not reset expanded nodes.
+  A valid node deep link reveals its ancestors.
+end note
+note right of Cursor
+  Hit-test on pointer movement and after pan release.
+  Release capture on up, cancel, or window blur.
+end note
 @enduml

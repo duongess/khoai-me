@@ -1,0 +1,25 @@
+@startuml
+title Restore a Development Linked Graph File
+start
+:Mount the development-only TreeEditor;
+:Read file-handles/graph-json from khoai-me-dev IndexedDB;
+if (A stored graph.json handle exists?) then (yes)
+  :Query readwrite permission;
+  if (Granted?) then (yes)
+    :Show Linked graph.json without prompting;
+  else (no)
+    if (Prompt?) then (yes)
+      :Show linked-ready status;
+      :Request permission on Save or Link without a picker;
+    else (no)
+      :Clear the denied stored handle;
+      :Offer explicit picker or download fallback;
+    endif
+  endif
+else (no)
+  :Offer explicit picker or download fallback;
+endif
+:Check nonempty unique node IDs before Save;
+:Write directly when permission is granted;
+stop
+@enduml

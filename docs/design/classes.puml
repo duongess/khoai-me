@@ -89,6 +89,7 @@ class Home {
   +root: PortfolioTreeNode
   +expandedIds: Set
   +clickTimers: Map<string, 220ms timer>
+  +waveTimersRef: Set<160ms level timers>
   +highlightedLeafId: string?
   +highlightedNodeIds: Set<string>
   +highlightedEdgeKeys: Set<string>
@@ -101,6 +102,7 @@ class Home {
   +keepExpansionDuringActivePage()
   +expandAll()
   +expandSubtree(id)
+  +clearWaveTimers()
   +handleCanvasNode(id)
   +clearLeafHighlight()
   +dismissCanvasBackground()

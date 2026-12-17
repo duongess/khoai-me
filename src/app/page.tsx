@@ -17,6 +17,7 @@ import { TreeInspector } from "@/widgets/tree-inspector/ui/TreeInspector";
 
 const GraphCanvas = dynamic(() => import("@/widgets/knowledge-graph/ui/GraphCanvas"), { ssr: false });
 const initialTree = treeJson as PortfolioTreeNode;
+const WAVE_DELAY_MS = 160;
 
 function descendantsOf(node: PortfolioTreeNode): string[] {
   return (node.children ?? []).flatMap((child) => [child.id, ...descendantsOf(child)]);
@@ -38,12 +39,17 @@ export default function Home() {
   const [Editor, setEditor] = useState<ComponentType<TreeEditorProps> | null>(null);
   const treeRef = useRef(root);
   const clickTimersRef = useRef(new Map<string, ReturnType<typeof setTimeout>>());
+  const waveTimersRef = useRef(new Set<ReturnType<typeof setTimeout>>());
   const expandedIdsRef = useRef(expandedIds);
   treeRef.current = root;
   expandedIdsRef.current = expandedIds;
   const clearClickTimers = useCallback(() => {
     for (const timer of clickTimersRef.current.values()) clearTimeout(timer);
     clickTimersRef.current.clear();
+  }, []);
+  const clearWaveTimers = useCallback(() => {
+    for (const timer of waveTimersRef.current) clearTimeout(timer);
+    waveTimersRef.current.clear();
   }, []);
   const byId = useMemo(() => new Map(flattenTree(root).map((node) => [node.id, node])), [root]);
 
@@ -68,6 +74,8 @@ export default function Home() {
     if (new URLSearchParams(window.location.search).get("edit") === "1") setEditMode(true);
   }, []);
   useEffect(() => () => clearClickTimers(), [clearClickTimers]);
+  useEffect(() => () => clearWaveTimers(), [clearWaveTimers]);
+  useEffect(() => clearWaveTimers(), [root, clearWaveTimers]);
   useEffect(() => {
     const clearHighlightOnEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape" && selectedId === null && (!editMode || editorSelectedId === null) && pendingDeleteId === null) {
@@ -170,8 +178,35 @@ export default function Home() {
   }
 
   function expandSubtree(node: PortfolioTreeNode) {
-    const ancestors = getAncestorPath(root, node.id).map((ancestor) => ancestor.id);
-    setExpandedIds((current) => new Set([...current, ...ancestors, ...descendantsOf(node)]));
+    clearWaveTimers();
+    const ancestors = getAncestorPath(root, node.id).slice(0, -1).map((ancestor) => ancestor.id);
+    const levels: string[][] = [];
+    let frontier: PortfolioTreeNode[] = [node];
+    while (frontier.length) {
+      const branchIds = frontier.filter((item) => item.children?.length).map((item) => item.id);
+      if (branchIds.length) levels.push(branchIds);
+      frontier = frontier.flatMap((item) => item.children ?? []);
+    }
+
+    const alreadyExpanded = expandedIdsRef.current;
+    if (ancestors.some((id) => !alreadyExpanded.has(id))) {
+      setExpandedIds((current) => new Set([...current, ...ancestors]));
+    }
+    let delay = 0;
+    for (const ids of levels) {
+      const missing = ids.filter((id) => !alreadyExpanded.has(id));
+      if (!missing.length) continue;
+      if (delay === 0) {
+        setExpandedIds((current) => new Set([...current, ...missing]));
+      } else {
+        const timer = setTimeout(() => {
+          waveTimersRef.current.delete(timer);
+          setExpandedIds((current) => new Set([...current, ...missing]));
+        }, delay);
+        waveTimersRef.current.add(timer);
+      }
+      delay += WAVE_DELAY_MS;
+    }
     setSelectedId(null);
     setEditorSelectedId(null);
     setActiveBranchId(node.id);
@@ -231,6 +266,7 @@ export default function Home() {
   useEffect(() => {
     const syncFromUrl = (initial: boolean) => {
       clearClickTimers();
+      clearWaveTimers();
       const state = readUrlState();
       const currentTree = treeRef.current;
       const ids = new Set(flattenTree(currentTree).map((node) => node.id));
@@ -248,7 +284,7 @@ export default function Home() {
     const onPopState = () => syncFromUrl(false);
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
-  }, [clearClickTimers]);
+  }, [clearClickTimers, clearWaveTimers]);
 
   useEffect(() => { if (hydrated) writeUrlState({ nodeId: selectedId, language }); }, [selectedId, language, hydrated]);
   useEffect(() => { document.documentElement.lang = language; }, [language]);

@@ -16,7 +16,7 @@ endif
 :Start a fresh page with root only unless a valid node deep link reveals ancestors;
 :Use the shared 220 millisecond click guard for every node including leaves;
 :Single click a collapsed node to show direct children without opening the editor;
-:Double click any node with children to reveal its full subtree without opening the editor;
+:Double click any node with children to reveal branch levels in a 160 millisecond breadth-first wave without opening the editor;
 :Double click a leaf to toggle its root-to-leaf highlight without opening the editor;
 :Single click an expanded node or leaf and wait for the guard to open the shared detail sidebar;
 :Place authoring bubbles on lower diagonals clear of the root's top child;

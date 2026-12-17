@@ -4,7 +4,7 @@
     "application-shell": {
       "id": "application-shell",
       "name": "Static portfolio application",
-      "description": "Composes the root-only graph landing, unified per-node 220ms click guard including leaves and a toggleable leaf ancestor highlight, full-tree in-memory coordinate cache derived only from tree data, linear visible-node filtering, bilingual-max layout clearance, dynamic tree-envelope canvas, search and language controls, URL node state, static export, and a development-only local editor that keeps expanded branches and selection during active-page edits and saves while a fresh load starts at root unless a valid node deep link is present. Development and production use separate Next.js build directories. Clean canvas background clicks dismiss path highlights and detail selection while preserving expansion.",
+      "description": "Composes the root-only graph landing, unified per-node 220ms click guard including leaves, breadth-first 160ms subtree expansion waves, and a toggleable leaf ancestor highlight, full-tree in-memory coordinate cache derived only from tree data, linear visible-node filtering, bilingual-max layout clearance, dynamic tree-envelope canvas, search and language controls, URL node state, static export, and a development-only local editor that keeps expanded branches and selection during active-page edits and saves while a fresh load starts at root unless a valid node deep link is present. Development and production use separate Next.js build directories. Clean canvas background clicks dismiss path highlights and detail selection while preserving expansion.",
       "files": [
         "README.md",
         "AGENTS.md",
@@ -41,7 +41,7 @@
         "Project dependencies install from pnpm-lock.yaml with pnpm 9.15.0.",
         "Without a valid node deep link, the initial visitor state has an empty expanded ID set, only a centered root node, and no floating controls or breadcrumb.",
         "Every canvas tree node, including leaves, uses its own 220ms click timer. A single click on a collapsed branch expands only direct children; a single click on an expanded branch or a leaf opens details after the window.",
-        "A second click on the same node within 220ms cancels its pending single click and never opens details. Branches expand their full subtree; leaves toggle the selected root-to-leaf path highlight.",
+        "A second click on the same node within 220ms cancels its pending single click and never opens details. A branch double click reveals descendant branch levels breadth first, starting with the clicked branch immediately and spacing newly opened levels by 160ms; already fully expanded levels add no delay. A leaf double click toggles the selected root-to-leaf path highlight. Pending wave timers clear on a fresh wave, tree change, URL reset, or unmount.",
         "A valid node deep link reveals ancestors, shows the search and language controls, and opens its detail drawer.",
         "A clean empty-canvas click with under 5px total pointer travel cancels pending node clicks, clears the selected leaf path highlight, and closes visitor or editor detail selection without collapsing expanded branches. Dragging does not dismiss them. Escape clears the path when no drawer is open.",
         "The graph canvas stays within the viewport without page scrollbars, and camera zoom and pan never expose space outside the full-tree worldBounds.",
@@ -61,7 +61,7 @@
     "graph-exploration": {
       "id": "graph-exploration",
       "name": "Interactive radial tree exploration",
-      "description": "Renders a visibility-filtered rooted tree on a viewport-sized canvas over dynamic full-tree world bounds. Newly revealed nodes sprout from their parent's precomputed coordinate over about 380ms; already-visible nodes keep fixed world coordinates on expansion and language changes. The camera eases toward a bounded target with damped drag and momentum. It keeps its current view when visible bilingual-max boxes fit and moves minimally only to prevent clipping. Intro and orbit effects use transient render state, while non-path edges remain subtle slate and a double-clicked leaf can accent its root-to-leaf chain. Clean background clicks dismiss transient highlight and selection, while highlight changes wake the idle renderer. A single pointer gesture resolver handles tree nodes, orbit actions, and the empty background after each pointerdown resets stale pan state.",
+      "description": "Renders a visibility-filtered rooted tree on a viewport-sized canvas over dynamic full-tree world bounds. Newly revealed nodes sprout from their parent's precomputed coordinate over about 380ms; already-visible nodes keep fixed world coordinates on expansion and language changes. The camera eases toward a bounded target with damped drag and momentum. It keeps its current view when visible bilingual-max boxes fit and moves minimally only to prevent clipping. Intro and orbit effects use transient render state, while non-path edges remain subtle slate a branch double click reveals descendants in a breadth-first wave, and a double-clicked leaf can accent its root-to-leaf chain. Clean background clicks dismiss transient highlight and selection, while highlight changes wake the idle renderer. A single pointer gesture resolver handles tree nodes, orbit actions, and the empty background after each pointerdown resets stale pan state.",
       "files": [
         "src/widgets/knowledge-graph/ui/GraphCanvas.tsx",
         "src/features/graph-filter/lib/filterGraph.ts"
@@ -74,7 +74,7 @@
         "Browsing canvas interactions never change stored tree data.",
         "The radial canvas keeps computed node coordinates fixed with zero force simulation cooldown ticks and no decorative guide rings.",
         "With no expanded IDs, only the root at the origin is visible and a world-space click click me cue points to it.",
-        "Every canvas tree node uses a 220ms per-node guard. A collapsed branch single click expands direct children, while an expanded branch or leaf single click opens details only after the guard; a branch double click expands its full subtree and a leaf double click toggles its ancestor path without opening details.",
+        "Every canvas tree node uses a 220ms per-node guard. A collapsed branch single click expands direct children, while an expanded branch or leaf single click opens details only after the guard; a branch double click reveals its full subtree level by level at 160ms per newly opened depth, skipping delay for already open levels, and a leaf double click toggles its ancestor path without opening details.",
         "Root, category, branch, and leaf clicks use the same 220ms guard in visitor and Edit Mode; no canvas click collapses children.",
         "Setting, switching, or clearing the highlighted path explicitly wakes the idle canvas renderer and repaints on the next frame.",
         "With no highlighted leaf, every visible graph edge and orbit connector uses the same subtle slate stroke. When a leaf is highlighted, only its visible ancestor edges gain a 2.2px emerald accent and ancestor nodes gain a matching ring; all other edges remain slate.",
@@ -202,7 +202,7 @@
         "The editor mounts only in development and its file picker code and styles are absent from the static production export.",
         "The default visitor view has no authoring controls, and the old standalone editor panel is absent.",
         "The Edit Mode toolbar does not expose Recalculate Layout; in-memory tree edits automatically recompute full-tree coordinates without storing coordinates in graph.json.",
-        "Edit Mode canvas clicks use the shared 220ms guard for all nodes: a collapsed branch single click expands direct children, an expanded branch or leaf single click opens the shared editor sidebar after the guard, a branch double click expands its full subtree, and a leaf double click toggles the ancestor highlight without opening the editor.",
+        "Edit Mode canvas clicks use the shared 220ms guard for all nodes: a collapsed branch single click expands direct children, an expanded branch or leaf single click opens the shared editor sidebar after the guard, a branch double click expands its full subtree in a 160ms-per-new-level breadth-first wave, and a leaf double click toggles the ancestor highlight without opening the editor.",
         "Root and non-root external links are edited through the same bilingual links fields.",
         "Editor changes remain in memory until the maintainer explicitly saves them to a linked graph.json file.",
         "The development-only IndexedDB database khoai-me-dev stores the graph.json FileSystemFileHandle under file-handles/graph-json. On mount, granted permission restores Linked status; prompt permission shows a linked-ready status; denied permission clears the stored handle and allows picker or download fallback.",

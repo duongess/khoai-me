@@ -36,7 +36,12 @@ repeat
       :Toggle its root-to-leaf ancestor highlight;
       :Keep the detail or editor drawer closed;
     else (no)
-      :Expand the node plus every descendant without opening details;
+      :Cancel pending timers from any older expansion wave;
+      :Collect descendant branch IDs by breadth-first depth;
+      :Open the clicked branch immediately;
+      :Open each deeper unopened branch level after another 160 milliseconds;
+      :Skip delay for levels already fully expanded;
+      :Keep details closed and clear wave timers on tree change, URL reset, or unmount;
       :Reveal controls;
     endif
   else (no)

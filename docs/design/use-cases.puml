@@ -8,13 +8,13 @@ rectangle "Static portfolio" {
   usecase "Open root-only landing" as Intro
   usecase "Reload to root-only intro without a deep link" as FreshLoad
   usecase "Expand direct children on single click" as Expand
-  usecase "Expand entire subtree on double click" as ExpandSubtree
+  usecase "Expand subtree by depth on double click" as ExpandSubtree
   usecase "Toggle root-to-leaf highlight on leaf double click" as HighlightPath
   usecase "Precompute full-tree coordinates for both languages" as Layout
   usecase "Pan with bounded inertial glide" as WorldPan
   usecase "Use grab, pointer, and grabbing cursors" as Cursor
   usecase "Show node avatar or solid color fallback" as Avatar
-  usecase "Expand entire tree by double-clicking root" as ExpandAll
+  usecase "Expand entire tree in waves by double-clicking root" as ExpandAll
   usecase "Inspect node in detail sidebar" as Inspect
   usecase "Open link or action in hover crown" as Orbit
   usecase "Watch intro pulse and pointer cue" as IntroMotion
@@ -79,6 +79,13 @@ Expand ..> Explore : collapsed node after 220 ms
 ExpandSubtree ..> Explore : any node with children
 HighlightPath ..> Explore : leaf double click; no sidebar
 ExpandAll ..> ExpandSubtree : root case
+note right of ExpandSubtree
+  Open branch levels breadth first, starting at 0 ms.
+  Delay each unopened level by another 160 ms.
+  Already open levels add no delay. A fresh wave,
+  tree change, URL reset, or unmount clears timers.
+  Branch double clicks never open the sidebar.
+end note
 Layout ..> Explore : cache on tree change; filter visible nodes on clicks
 WorldPan ..> Layout : envelope plus 480px margin; 2200x1400 minimum
 Cursor ..> WorldPan : grabbing during drag

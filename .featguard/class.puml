@@ -83,7 +83,9 @@ class Home {
   +handleCanvasNode(id)
   +expandAll()
   +expandSubtree(id)
+  +clearWaveTimers()
   +clickTimers: Map<string, 220ms timer>
+  +waveTimersRef: Set<160ms level timers>
   +highlightedLeafId: string?
   +highlightedNodeIds: Set<string>
   +highlightedEdgeKeys: Set<string>

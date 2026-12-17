@@ -8,7 +8,7 @@ actor "Vercel Git Integration" as Vercel
 rectangle "Static Portfolio" {
   usecase "Explore radial tree" as Explore
   usecase "Single click to expand or inspect" as Expand
-  usecase "Double click to expand a subtree" as ExpandSubtree
+  usecase "Double click to expand a subtree in waves" as ExpandSubtree
   usecase "Double click a leaf to toggle its ancestor path" as HighlightPath
   usecase "Search all tree nodes" as Search
   usecase "Inspect tree node" as Inspect
@@ -71,6 +71,13 @@ FreshLoad ..> Intro : resets only on page load
 ExpandAll ..> ExpandSubtree : root case
 Expand ..> Explore : 220ms guard on every node
 ExpandSubtree ..> Explore : any node with children
+note right of ExpandSubtree
+  Expand branch IDs breadth first at each depth.
+  Start at 0 ms and wait 160 ms per unopened level.
+  Already open levels add no delay.
+  Clear pending timers on a new wave, tree change,
+  URL reset, or unmount. Never open the sidebar.
+end note
 HighlightPath ..> Explore : leaf double click; no drawer
 HighlightPath ..> Inspect : clean background click closes details
 Search ..> Inspect : reveals result

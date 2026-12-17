@@ -81,7 +81,10 @@
               "content": {
                 "vi": "Lúc rảnh hoặc cần đổi gió giữa các giờ code, mình hay quay lại mấy tựa game gắn với tuổi thơ và sự sáng tạo như Minecraft (đặc biệt mê mấy bản mod khám phá kiểu Alex's Caves), Ngọc Rồng Online, thỉnh thoảng làm vài ván PUBG hay mấy game 2D nhẹ máy cho đỡ căng thẳng.",
                 "en": "When I need a break from coding, I usually go back to games tied to childhood and creativity—like Minecraft (especially exploration mods like Alex's Caves), Ngoc Rong Online, occasional PUBG matches, and lightweight 2D mobile games."
-              }
+              },
+              "icon": "Gamepad2",
+              "iconColor": "#0f172a",
+              "color": "#A7F3D0"
             },
             {
               "id": "movies",
@@ -97,7 +100,10 @@
               "content": {
                 "vi": "Mình thích cày phim Marvel và đặc biệt hay xem Anime/đọc Manga (như Blue Lock chẳng hạn). Cuối tuần mà có phim anime nào hay chiếu rạp là cũng hay canh vé đi xem cho có không khí.",
                 "en": "I enjoy binge-watching Marvel movies and especially Anime/Manga (like Blue Lock). Whenever a good anime movie hits theaters on the weekend, I usually grab a ticket to catch it on the big screen."
-              }
+              },
+              "icon": "Film",
+              "iconColor": "#0f172a",
+              "color": "#99F6E4"
             },
             {
               "id": "food",
@@ -113,7 +119,10 @@
               "content": {
                 "vi": "Đam mê ăn uống thì đơn giản nhưng chất lượng: mình thích nhất là các món Việt Nam, Nhật Bản và Hàn Quốc. Ở nhà mà gọi tên những món chân ái chắc chắn phải có cơm trắng, canh đánh mẻ, nước cam và trà chanh. Rảnh rỗi cũng hay tự lọ mọ vào bếp thử công thức mới (kết quả thì hên xui nhưng vui là chính :)))).",
                 "en": "My taste in food is simple but serious: I love Vietnamese, Japanese, and Korean cuisines. My ultimate comfort lineup includes white rice, sour mẻ soup, fresh orange juice, and lemon iced tea. I also enjoy experimenting in the kitchen whenever I have free time (results vary, vibes are always great :))))."
-              }
+              },
+              "icon": "Utensils",
+              "iconColor": "#0f172a",
+              "color": "#5EEAD4"
             },
             {
               "id": "sports",
@@ -129,7 +138,10 @@
               "content": {
                 "vi": "Môn mình chơi nghiêm túc nhất chắc là cờ vua (rất thích xem lại mấy ván cờ kinh điển của Bobby Fischer). Còn về mảng theo dõi thì mình hay xem đội tuyển bóng đá Việt Nam, các kỳ World Cup, và thỉnh thoảng xem Ngoại hạng Anh (đặc biệt là Man Utd) cho vui thôi :)))).",
                 "en": "The sport I play most seriously is chess (I love studying classic games by Bobby Fischer). As for watching, I follow Vietnam national football teams, the World Cup, and occasionally catch Premier League matches (Man Utd!) just for fun :))))."
-              }
+              },
+              "icon": "Trophy",
+              "iconColor": "#0f172a",
+              "color": "#6EE7B7"
             },
             {
               "id": "music",
@@ -145,9 +157,14 @@
               "content": {
                 "vi": "Mình thích nghe nhạc rap đủ thể loại luôn, từ melodic chill chill cho tới dizz căng cực đều nghe được hết :)))). Nói chung là không kén chọn lắm, bài nào thấy hay hợp tai lúc đó là bật nghe lặp đi lặp lại thôi.",
                 "en": "I love rap across the board—from smooth melodic tracks to fiery diss tracks :)))). Overall I'm not picky at all; if a song sounds good and hits the right mood, it goes straight on repeat."
-              }
+              },
+              "icon": "Music",
+              "iconColor": "#0f172a",
+              "color": "#CCFBF1"
             }
-          ]
+          ],
+          "icon": "Heart",
+          "iconColor": "#0f172a"
         },
         {
           "id": "education",
@@ -160,7 +177,7 @@
             "vi": "Hành trình từ cấp 1 đến Đại học",
             "en": "Academic path from primary school to university"
           },
-          "color": "#FFFFFF",
+          "color": "#CBD5E1",
           "children": [
             {
               "id": "primary-school",
@@ -176,7 +193,10 @@
               "content": {
                 "vi": "Những năm tháng tiểu học êm đềm, chủ yếu là làm quen với con chữ, con số và những trò chơi tuổi thơ.",
                 "en": "Chill primary school years spent getting used to reading, math, and childhood games."
-              }
+              },
+              "icon": "BookOpen",
+              "iconColor": "#0f172a",
+              "color": "#E2E8F0"
             },
             {
               "id": "secondary-school",
@@ -192,7 +212,10 @@
               "content": {
                 "vi": "Giai đoạn bắt đầu tò mò về máy tính, thuật toán và thử sức với các kỳ thi học sinh giỏi Tin học.",
                 "en": "The period when I first got curious about computers, algorithms, and competitive informatics."
-              }
+              },
+              "icon": "School",
+              "iconColor": "#0f172a",
+              "color": "#DBEAFE"
             },
             {
               "id": "high-school",
@@ -208,7 +231,10 @@
               "content": {
                 "vi": "Ba năm cấp 3 tập trung vào Toán và Tin, dần định hình rõ mình muốn theo con đường kỹ thuật phần mềm và nghiên cứu.",
                 "en": "Three years focused on math and computing, gradually confirming I wanted to pursue software engineering and research."
-              }
+              },
+              "icon": "BookMarked",
+              "iconColor": "#0f172a",
+              "color": "#BFDBFE"
             },
             {
               "id": "university",
@@ -224,9 +250,14 @@
               "content": {
                 "vi": "Đang theo học tại Đại học Xây dựng Hà Nội (HUCE). Đây là nơi mình được tự do cày sâu vào hệ thống, AI, làm nghiên cứu khoa học sinh viên (NCKH) và thử nghiệm hàng loạt dự án từ ý tưởng tới MVP.",
                 "en": "Currently studying at Hanoi University of Civil Engineering (HUCE). This is where I got to dive deep into systems, AI, student scientific research, and turning wild ideas into working MVPs."
-              }
+              },
+              "icon": "LibraryBig",
+              "iconColor": "#0f172a",
+              "color": "#93C5FD"
             }
-          ]
+          ],
+          "icon": "GraduationCap",
+          "iconColor": "#0f172a"
         },
         {
           "id": "achievements",
@@ -255,7 +286,10 @@
               "content": {
                 "vi": "Một trong những cột mốc đầu tiên khiến mình tin rằng mình thật sự hợp với thuật toán và lập trình.",
                 "en": "One of the earliest milestones that convinced me I really clicked with algorithms and programming."
-              }
+              },
+              "icon": "Medal",
+              "iconColor": "#0f172a",
+              "color": "#F87171"
             },
             {
               "id": "denso-factory-hacks-2026",
@@ -271,7 +305,10 @@
               "content": {
                 "vi": "Cùng team Khoai Tây tham gia hackathon DENSO Factory Hacks 2026 với hướng kết hợp Connectome ruồi giấm và Học tăng cường (SAC) cho bài toán điều khiển. Tuy dừng chân sau vòng thuyết trình online nhưng học được rất nhiều về áp lực triển khai thực tế.",
                 "en": "Joined DENSO Factory Hacks 2026 with Team Khoai Tay, pitching a hybrid Drosophila connectome + Reinforcement Learning (SAC) control framework. Didn't take the trophy home after the online pitch round, but learned a ton about real-world deployment."
-              }
+              },
+              "icon": "Rocket",
+              "iconColor": "#0f172a",
+              "color": "#FB7185"
             },
             {
               "id": "nckh-2026-22",
@@ -287,9 +324,14 @@
               "content": {
                 "vi": "Làm chủ nhiệm đề tài NCKH-2026-22 tại HUCE: 'Ứng dụng Trí tuệ nhân tạo để tự động phát hiện và sửa lỗi mã nguồn' — nền tảng lý thuyết cho công cụ healcode sau này.",
                 "en": "Led student research project NCKH-2026-22 at HUCE: 'Applying AI to automatically detect and fix source code bugs'—which later inspired the healcode service."
-              }
+              },
+              "icon": "ScrollText",
+              "iconColor": "#0f172a",
+              "color": "#FDA4AF"
             }
-          ]
+          ],
+          "icon": "Award",
+          "iconColor": "#ffffff"
         },
         {
           "id": "self-assessment",
@@ -302,7 +344,7 @@
             "vi": "Góc nhìn thẳng thắn về điểm mạnh, điểm yếu và mục tiêu sống",
             "en": "An honest look at my strengths, weaknesses, and guiding values"
           },
-          "color": "#FFFFFF",
+          "color": "#CCFBF1",
           "children": [
             {
               "id": "strengths",
@@ -318,7 +360,10 @@
               "content": {
                 "vi": "Mình thường hay nhìn ra được một ứng dụng thực tế nào đó từ những kiến thức đã học hoặc vừa biết :)))). Có nền tảng cơ bản ở khá nhiều lĩnh vực nên dễ kết nối ý tưởng liên ngành. Ngoài ra mình cũng có thói quen cập nhật tin tức công nghệ mới và rèn được kỹ năng tự xác thực thông tin — phần lớn là do trước đây từng bị dắt mũi hơi nhiều nên giờ sợ rồi :)))).",
                 "en": "I'm pretty good at spotting practical use cases from things I've learned or stumbled across :)))). Having basic grounding across multiple fields makes it easy to connect dots. I also keep up with fresh news and have developed a healthy habit of fact-checking everything—mostly from getting baited too many times in the past :))))."
-              }
+              },
+              "icon": "CircleCheck",
+              "iconColor": "#0f172a",
+              "color": "#A7F3D0"
             },
             {
               "id": "weaknesses",
@@ -334,7 +379,10 @@
               "content": {
                 "vi": "Thành thật mà nói thì mình chưa được kỷ luật lắm, toàn kiểu hứng lên hoặc có deadline dí sát mông mới bật mode cày cực sung — cái này mình đang tự rèn luyện dần. Hai điểm yếu 'phần cứng' khác là ăn hơi nhiều :)))) và khá lười tập thể thao.",
                 "en": "Honestly, I'm not the most disciplined person—I tend to run on sudden bursts of motivation or tight deadlines (actively working on fixing this!). Two other 'hardware' flaws: I eat way too much :)))) and I'm pretty lazy about working out."
-              }
+              },
+              "icon": "CircleAlert",
+              "iconColor": "#0f172a",
+              "color": "#99F6E4"
             },
             {
               "id": "life-motto",
@@ -350,7 +398,10 @@
               "content": {
                 "vi": "Mình rất ngưỡng mộ Bác Hồ và Giáo sư Trần Đại Nghĩa: một người từ con số 0 đã đưa cả dân tộc bước tới vị thế số 10, còn một người đã đứng ở đỉnh cao số 10 nhưng lại sẵn sàng trở về bắt đầu lại từ con số 0 vì đất nước. Chính quyết định và tinh thần ấy nhắc nhở mình rằng sống là phải có ước mơ lớn — và ước mơ của mình là được góp một phần công sức nhỏ bé để tạo ra công nghệ lõi, giúp Việt Nam có chỗ đứng vững chắc trên bản đồ công nghệ thế giới.",
                 "en": "I deeply admire President Ho Chi Minh and Professor Tran Dai Nghia: one started from 0 and lifted an entire nation to 10, while the other already stood at 10 yet chose to return and rebuild from 0 for his country. Their courage inspires how I want to live—having a bold dream and dedicating my skills toward building core technology that helps put Vietnam firmly on the global tech map."
-              }
+              },
+              "icon": "Compass",
+              "iconColor": "#0f172a",
+              "color": "#BBF7D0"
             },
             {
               "id": "product-philosophy",
@@ -366,11 +417,18 @@
               "content": {
                 "vi": "Mình thích làm ra thứ chạy thật càng sớm càng tốt để kiểm chứng ý tưởng (MVP) hơn là vẽ vời lý thuyết suông. Đã làm công cụ hay engine thì ưu tiên gọn nhẹ, tối ưu tài nguyên và giải quyết đúng nỗi đau thực tế.",
                 "en": "I prefer shipping a real working prototype (MVP) fast to validate an idea rather than theorizing forever. When building tools or engines, I prioritize lightweight footprints, resource efficiency, and solving actual pain points."
-              }
+              },
+              "icon": "Lightbulb",
+              "iconColor": "#0f172a",
+              "color": "#D1FAE5"
             }
-          ]
+          ],
+          "icon": "Sparkles",
+          "iconColor": "#0f172a"
         }
-      ]
+      ],
+      "icon": "UserRound",
+      "iconColor": "#0f172a"
     },
     {
       "id": "projects",
@@ -423,11 +481,20 @@
                   "content": {
                     "vi": "Ứng dụng đầu tiên ngồi trên lưng khoai-llm: tra cứu và gợi ý lệnh Linux, Git, Docker hoàn toàn offline dựa trên tldr-pages và Graph RAG nhỏ gọn.",
                     "en": "The first app built on top of khoai-llm: an offline assistant for Linux, Git, and Docker commands powered by tldr-pages and a compact Graph RAG index."
-                  }
+                  },
+                  "icon": "Terminal",
+                  "iconColor": "#0f172a",
+                  "color": "#BAE6FD"
                 }
-              ]
+              ],
+              "icon": "Brain",
+              "iconColor": "#0f172a",
+              "color": "#7DD3FC"
             }
-          ]
+          ],
+          "icon": "Cpu",
+          "iconColor": "#0f172a",
+          "color": "#38BDF8"
         },
         {
           "id": "tools-systems",
@@ -451,7 +518,10 @@
               "content": {
                 "vi": "Sinh ra từ nỗi đau 'nhờ AI sửa 1 chỗ nó phá 3 chỗ khác'. Công cụ dùng Go theo dõi cây phụ thuộc trong .featguard/graph.json và đồng bộ luôn sơ đồ PlantUML (Use Case, Class, Activity).",
                 "en": "Born from the pain of AI breaking three features while fixing one. Built in Go to track feature dependencies in .featguard/graph.json and keep PlantUML diagrams in sync."
-              }
+              },
+              "icon": "ShieldCheck",
+              "iconColor": "#0f172a",
+              "color": "#67E8F9"
             },
             {
               "id": "khoai-fish",
@@ -467,7 +537,10 @@
               "content": {
                 "vi": "Một dự án làm cho vui nhưng lại được đánh bóng kỹ nhất: hồ cá bơi lượn ngay trên desktop Linux & Windows viết bằng Rust + egui, có đóng gói sẵn bản .exe và .deb. Đôi khi cũng đính kèm tiện ích nhỏ như khoai-screen-recorder cho điện thoại ở nhà.",
                 "en": "Started for fun and ended up as one of my most polished releases: a desktop aquarium overlay for Linux & Windows written in Rust + egui, packaged as both .exe and .deb."
-              }
+              },
+              "icon": "Fish",
+              "iconColor": "#0f172a",
+              "color": "#A5F3FC"
             },
             {
               "id": "healcode",
@@ -483,9 +556,15 @@
               "content": {
                 "vi": "Bản triển khai thực tế của đề tài NCKH-2026-22, dùng FastAPI, arq workers, PostgreSQL, Redis và Docker để theo dõi repository và tự đề xuất bản vá lỗi bằng LLM.",
                 "en": "The practical service behind research project NCKH-2026-22, built with FastAPI, arq workers, PostgreSQL, Redis, and Docker to monitor repos and generate LLM bug fixes."
-              }
+              },
+              "icon": "Bug",
+              "iconColor": "#0f172a",
+              "color": "#CFFAFE"
             }
-          ]
+          ],
+          "icon": "Wrench",
+          "iconColor": "#0f172a",
+          "color": "#22D3EE"
         },
         {
           "id": "web-apps",
@@ -535,7 +614,10 @@
               "content": {
                 "vi": "Trang web cá nhân bạn đang lướt xem đây: biến hồ sơ/blog tĩnh thành một đồ thị 360° có thể vuốt, bung nhánh và chỉnh sửa trực tiếp trong Dev Mode.",
                 "en": "The site you're exploring right now: a personal portfolio and blog designed as an interactive 360° radial graph with a built-in Dev Mode editor."
-              }
+              },
+              "icon": "Network",
+              "iconColor": "#0f172a",
+              "color": "#93C5FD"
             },
             {
               "id": "khoai-axiom",
@@ -551,7 +633,10 @@
               "content": {
                 "vi": "Một dự án phần mềm thực hiện trong quá trình học tập tại trường (bắt đầu bằng Python rồi chuyển backend sang Java).",
                 "en": "An academic software project built during university coursework, transitioning the backend from Python to Java."
-              }
+              },
+              "icon": "CodeXml",
+              "iconColor": "#0f172a",
+              "color": "#BFDBFE"
             },
             {
               "id": "khoai-earth",
@@ -567,9 +652,15 @@
               "content": {
                 "vi": "Codebase mô phỏng mạng cảm biến địa chấn bằng Python — cũng là một trong những repo thử nghiệm đầu tiên cho dịch vụ healcode.",
                 "en": "A Python simulation codebase for a seismic sensor network—also used as one of the testbed repositories for healcode."
-              }
+              },
+              "icon": "Earth",
+              "iconColor": "#0f172a",
+              "color": "#DBEAFE"
             }
-          ]
+          ],
+          "icon": "Globe",
+          "iconColor": "#0f172a",
+          "color": "#60A5FA"
         }
       ]
     },
@@ -616,9 +707,15 @@
                   "content": {
                     "vi": "Ý tưởng kết hợp mã chống thông đồng Tardos, chấm điểm bằng Laplacian đồ thị và khuếch đại phổ Riemann Zeta để phát hiện kẻ phát tán nội dung lậu — đi kèm phần chứng minh hình thức đã biên dịch sạch trên Lean 4 (KhoaiProof.lean).",
                     "en": "Combining Tardos anti-collusion codes, graph Laplacian batch scoring, and Riemann Zeta spectral amplification to catch content leakers—backed by formal proofs verified in Lean 4 (KhoaiProof.lean)."
-                  }
+                  },
+                  "icon": "ChartNoAxesCombined",
+                  "iconColor": "#0f172a",
+                  "color": "#FEF9C3"
                 }
-              ]
+              ],
+              "icon": "Atom",
+              "iconColor": "#0f172a",
+              "color": "#FEF08A"
             },
             {
               "id": "rsa-factorization",
@@ -634,7 +731,10 @@
               "content": {
                 "vi": "Kết hợp chấm điểm vùng bằng mạng nơ-ron với chia thử C++/GMP và rút gọn mạng lưới Coppersmith LLL để xem AI có giúp thu hẹp không gian tìm kiếm được không.",
                 "en": "Combining neural region scoring with C++/GMP trial division and Coppersmith LLL lattice reduction to explore whether AI can help narrow down the search space."
-              }
+              },
+              "icon": "KeyRound",
+              "iconColor": "#0f172a",
+              "color": "#FEF08A"
             },
             {
               "id": "blockchain-research",
@@ -658,9 +758,15 @@
                   "content": {
                     "vi": "Một hướng đề xuất cho hackathon: dùng kiến trúc phi tập trung kết hợp Golang, MCP và mạng P2P để minh bạch hóa chuỗi cung ứng thuốc và nhà máy.",
                     "en": "A hackathon proposal leveraging decentralized architecture with Golang, MCP, and P2P networking to improve transparency across supply chains."
-                  }
+                  },
+                  "icon": "Share2",
+                  "iconColor": "#0f172a",
+                  "color": "#FEF3C7"
                 }
-              ]
+              ],
+              "icon": "Blocks",
+              "iconColor": "#0f172a",
+              "color": "#FCD34D"
             },
             {
               "id": "graph-theory",
@@ -684,11 +790,20 @@
                   "content": {
                     "vi": "Hướng khám phá cá nhân nhằm trực quan hóa và tìm cấu trúc ẩn giữa các khái niệm, đối tượng trong toán học thông qua lăng kính lý thuyết đồ thị.",
                     "en": "An independent exploration into visualizing and uncovering hidden structures across mathematical concepts through graph theory."
-                  }
+                  },
+                  "icon": "GitBranch",
+                  "iconColor": "#0f172a",
+                  "color": "#FEF9C3"
                 }
-              ]
+              ],
+              "icon": "Waypoints",
+              "iconColor": "#0f172a",
+              "color": "#FDE68A"
             }
-          ]
+          ],
+          "icon": "Sigma",
+          "iconColor": "#0f172a",
+          "color": "#FDE047"
         },
         {
           "id": "ai-research",
@@ -712,7 +827,10 @@
               "content": {
                 "vi": "Thử nghiệm lấy cảm hứng từ hệ thần kinh sinh học (Connectome) kết hợp Soft Actor-Critic (SAC) và luật điều khiển tham số hóa — từng mang đi thi DENSO Factory Hacks 2026.",
                 "en": "An experiment blending biological neural wiring (Drosophila connectome) with Soft Actor-Critic (SAC) and parameterized control laws—pitched at DENSO Factory Hacks 2026."
-              }
+              },
+              "icon": "Dna",
+              "iconColor": "#0f172a",
+              "color": "#FEF9C3"
             },
             {
               "id": "xgboost-chess",
@@ -728,9 +846,15 @@
               "content": {
                 "vi": "Một thử nghiệm kết hợp đúng hai thứ mình thích: cờ vua và học máy — xem XGBoost học và chấm điểm thế cờ tới đâu.",
                 "en": "A fun crossover of two things I love: chess and machine learning—testing how well XGBoost can evaluate board positions."
-              }
+              },
+              "icon": "Target",
+              "iconColor": "#0f172a",
+              "color": "#FEF08A"
             }
-          ]
+          ],
+          "icon": "Bot",
+          "iconColor": "#0f172a",
+          "color": "#FACC15"
         },
         {
           "id": "automation-research",
@@ -754,11 +878,19 @@
               "content": {
                 "vi": "Nghiên cứu quy trình dùng AI phân tích mã nguồn, khoanh vùng lỗi và tự động sinh bản vá kiểm thử được — hiện thực hóa thành dịch vụ healcode bên nhánh Dự án.",
                 "en": "Researching pipelines that use AI to analyze source code, localize bugs, and generate testable patches—implemented as the healcode service under Projects."
-              }
+              },
+              "icon": "ScanSearch",
+              "iconColor": "#0f172a",
+              "color": "#FDE68A"
             }
-          ]
+          ],
+          "icon": "Cog",
+          "iconColor": "#0f172a",
+          "color": "#FBBF24"
         }
-      ]
+      ],
+      "icon": "FlaskConical",
+      "iconColor": "#0f172a"
     }
   ]
 }

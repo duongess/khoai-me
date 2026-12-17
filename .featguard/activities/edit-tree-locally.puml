@@ -29,7 +29,7 @@ repeat
     :Change the in-memory tree, recompute the full layout once, and filter visible nodes;
   endif
 repeat while (Continue editing?) is (yes)
-:Validate IDs, bilingual fields, links, avatars, actions, and CSS hex node colors;
+:Validate only nonempty and unique node IDs; allow empty or omitted draft fields;
 :Close the sidebar with the same accessible slide and focus restoration when requested;
 :Serialize two-space JSON with a trailing newline;
 if (Save requested?) then (yes)

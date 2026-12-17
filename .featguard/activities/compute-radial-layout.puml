@@ -2,7 +2,8 @@
 title Precompute and Filter Fixed Full-Tree Radial Layout
 start
 :Receive the rooted in-memory tree after a data change;
-:Measure each circle and the wider of its Vietnamese and English label boxes;
+:Use leaf geometry for unsupported draft node kinds;
+:Measure each circle and the wider available localized label or node ID fallback;
 :Recursively weight every complete subtree;
 :Lock root at (0, 0) and put the first child upward;
 :Allocate evenly spaced root category slots across 360 degrees;

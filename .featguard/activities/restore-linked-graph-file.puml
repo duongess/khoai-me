@@ -19,7 +19,7 @@ if (A stored graph.json handle exists?) then (yes)
 else (no)
   :Offer explicit picker or download fallback;
 endif
-:Validate the in-memory tree before Save;
+:Check nonempty unique node IDs before Save;
 :Write directly when permission is granted;
 stop
 @enduml

@@ -1,7 +1,7 @@
 import type { BilingualText, Language } from "@/entities/profile/model/types";
 
-export function t(value: BilingualText, language: Language): string {
-  return value[language] || value.en || value.vi;
+export function t(value: Partial<BilingualText> | undefined, language: Language): string {
+  return [value?.[language], value?.en, value?.vi].find((text) => text?.trim()) ?? "";
 }
 
 export const copy = {

@@ -3,15 +3,15 @@ import type { BilingualText, ProfileInfo, ProjectItem } from "@/entities/profile
 export type PortfolioTreeNodeKind = "root" | "category" | "branch" | "leaf";
 
 export interface PortfolioTreeLink {
-  label: BilingualText;
-  url: string;
+  label?: Partial<BilingualText>;
+  url?: string;
   avatarUrl?: string;
 }
 
 export interface PortfolioOrbitAction {
   id: string;
-  label: BilingualText;
-  icon: string;
+  label?: Partial<BilingualText>;
+  icon?: string;
   url?: string;
   actionType?: "link" | "inspect";
 }
@@ -19,9 +19,9 @@ export interface PortfolioOrbitAction {
 export interface PortfolioTreeNode {
   id: string;
   kind: PortfolioTreeNodeKind;
-  label: BilingualText;
-  summary?: BilingualText;
-  content?: BilingualText;
+  label?: Partial<BilingualText>;
+  summary?: Partial<BilingualText>;
+  content?: Partial<BilingualText>;
   tags?: string[];
   links?: PortfolioTreeLink[];
   avatarUrl?: string;

@@ -13,14 +13,20 @@ interface Bounds { left: number; right: number; top: number; bottom: number }
 interface Branch { node: PortfolioTreeNode; children: Branch[]; weight: number; bounds: Bounds }
 const radii: Record<PortfolioTreeNode["kind"], number> = { root: 43, category: 21, branch: 17, leaf: 12 };
 
+/** Draft data can carry a kind outside the finished tree schema. Keep its visual geometry finite. */
+export function visualNodeKind(kind: PortfolioTreeNode["kind"]): PortfolioTreeNode["kind"] {
+  return Object.prototype.hasOwnProperty.call(radii, kind) ? kind : "leaf";
+}
+
 /** Uses the widest localized label so one layout clears both languages. */
 export function nodeVisualBounds(node: PortfolioTreeNode): Bounds {
-  const radius = radii[node.kind];
-  const fontSize = node.kind === "root" ? 14 : 12;
+  const kind = visualNodeKind(node.kind);
+  const radius = radii[kind];
+  const fontSize = kind === "root" ? 14 : 12;
   const estimateWidth = (label: string) => Math.min(150, Array.from(label).length * fontSize * 0.6);
-  const labelWidth = Math.max(estimateWidth(node.label.vi), estimateWidth(node.label.en));
+  const labelWidth = Math.max(estimateWidth(node.label?.vi?.trim() || node.id), estimateWidth(node.label?.en?.trim() || node.id));
   const halfWidth = Math.max(radius + 3, labelWidth / 2 + 9);
-  return { left: -halfWidth, right: halfWidth, top: -radius - (node.kind === "root" ? 14 : 10), bottom: radius + 10 + fontSize + 6 };
+  return { left: -halfWidth, right: halfWidth, top: -radius - (kind === "root" ? 14 : 10), bottom: radius + 10 + fontSize + 6 };
 }
 
 function fullBranch(node: PortfolioTreeNode): Branch {

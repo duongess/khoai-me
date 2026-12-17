@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import ForceGraph2D, { type ForceGraphMethods } from "react-force-graph-2d";
-import { nodeVisualBounds } from "@/entities/graph/lib/computeRadialLayout";
+import { nodeVisualBounds, visualNodeKind } from "@/entities/graph/lib/computeRadialLayout";
 import type { PortfolioTreeNode, RadialLayout, WorldBounds } from "@/entities/graph/model/types";
 import type { Language } from "@/entities/profile/model/types";
 import { t } from "@/shared/lib/i18n";
@@ -73,13 +73,13 @@ const easeOutCubic = (progress: number) => 1 - (1 - progress) ** 3;
 const interpolate = (from: number, to: number, progress: number) => from + (to - from) * progress;
 
 function actionsForNode(node: PortfolioTreeNode, editMode: boolean): { id: string; action: CanvasAction }[] {
-  const links = (node.links ?? []).map((link, index) => ({
+  const links = (node.links ?? []).flatMap((link, index) => !link.url?.trim() ? [] : [{
     id: `link:${index}`,
-    action: { parentId: node.id, label: link.label, icon: "link", url: link.url, avatarUrl: link.avatarUrl, type: "link" as const },
-  }));
+    action: { parentId: node.id, label: { vi: link.label?.vi ?? "", en: link.label?.en ?? "" }, icon: "link", url: link.url, avatarUrl: link.avatarUrl, type: "link" as const },
+  }]);
   const configured = (node.orbitActions ?? []).map((item) => ({
     id: `configured:${item.id}`,
-    action: { parentId: node.id, label: item.label, icon: item.icon, url: item.url,
+    action: { parentId: node.id, label: { vi: item.label?.vi ?? "", en: item.label?.en ?? "" }, icon: item.icon ?? "", url: item.url,
       type: item.actionType ?? (item.url ? "link" : "inspect") } as CanvasAction,
   }));
   const authoring = editMode ? [
@@ -98,15 +98,22 @@ function orbitGeometry(kind: PortfolioTreeNode["kind"], fanCount: number) {
 }
 
 function minimumWorldZoom(width: number, height: number, world: WorldBounds): number {
+  if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0 ||
+      !Number.isFinite(world.width) || !Number.isFinite(world.height) || world.width <= 0 || world.height <= 0) return 1;
   return Math.max(width / world.width, height / world.height);
 }
 
 function clampCamera(x: number, y: number, zoom: number, width: number, height: number, world: WorldBounds) {
-  const clampAxis = (value: number, min: number, max: number) => min <= max
-    ? Math.max(min, Math.min(max, value)) : (min + max) / 2;
+  const safeZoom = Number.isFinite(zoom) && zoom > 0 ? zoom : 1;
+  const safeWidth = Number.isFinite(width) && width > 0 ? width : 0;
+  const safeHeight = Number.isFinite(height) && height > 0 ? height : 0;
+  const clampAxis = (value: number, min: number, max: number) => {
+    if (!Number.isFinite(min) || !Number.isFinite(max) || min > max) return 0;
+    return Math.max(min, Math.min(max, Number.isFinite(value) ? value : 0));
+  };
   return {
-    x: clampAxis(x, world.minX + width / (2 * zoom), world.maxX - width / (2 * zoom)),
-    y: clampAxis(y, world.minY + height / (2 * zoom), world.maxY - height / (2 * zoom)),
+    x: clampAxis(x, world.minX + safeWidth / (2 * safeZoom), world.maxX - safeWidth / (2 * safeZoom)),
+    y: clampAxis(y, world.minY + safeHeight / (2 * safeZoom), world.maxY - safeHeight / (2 * safeZoom)),
   };
 }
 
@@ -421,7 +428,7 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
       const x = prior?.x ?? (isNew ? parent?.targetX ?? 0 : node.x);
       const y = prior?.y ?? (isNew ? parent?.targetY ?? 0 : node.y);
       const canvasNode: CanvasNode = {
-        id: node.id, kind: node.data.kind, item: node.data,
+        id: node.id, kind: visualNodeKind(node.data.kind), item: node.data,
         hiddenChildren: Boolean(node.data.children?.length && !expandedIds.has(node.id)),
         x, y, fx: x, fy: y, targetX: node.x, targetY: node.y,
         renderScale: Math.max(0.25, prior?.renderScale ?? (isNew ? 0.25 : 1)),
@@ -438,7 +445,7 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
       const actions = actionsForNode(orbitParent.data, editMode);
       const fan = actions.filter(({ action }) => action.type !== "add" && action.type !== "delete");
       const authoring = actions.filter(({ action }) => action.type === "add" || action.type === "delete");
-      const { stepAngle, fanDistance, authoringDistance } = orbitGeometry(orbitParent.data.kind, fan.length);
+      const { stepAngle, fanDistance, authoringDistance } = orbitGeometry(visualNodeKind(orbitParent.data.kind), fan.length);
       const parent = nodes.find((node) => node.id === orbitParent.id)!;
       const addBubble = ({ id, action }: (typeof actions)[number], angle: number, distance: number, order: number) => {
         const targetX = orbitClosing ? parent.targetX : parent.targetX + Math.cos(angle) * distance;
@@ -575,11 +582,12 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
     const startTarget = hitTestPointer(event.clientX, event.clientY);
     panPointerRef.current = { id: event.pointerId, x: event.clientX, y: event.clientY, time: performance.now(), distance: 0, moved: false, startTarget };
     if (!startTarget) {
-      const center = graphRef.current?.centerAt();
-      const zoom = graphRef.current?.zoom();
-      if (center && zoom) {
-        if (!targetCameraRef.current) targetCameraRef.current = { ...center, zoom };
-        if (!renderCameraRef.current) renderCameraRef.current = { ...center, zoom };
+      if (!targetCameraRef.current) {
+        const { width, height } = viewportSizeRef.current;
+        if (width > 0 && height > 0) targetCameraRef.current = viewportFit(layout, width, height, null);
+      }
+      if (targetCameraRef.current) {
+        renderCameraRef.current ??= { ...targetCameraRef.current };
         isPanningRef.current = true;
         setIsPanning(true);
       }
@@ -768,7 +776,7 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
       ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("+", x + r * .72, y - r * .72);
     }
 
-    const label = t(node.item!.label, language);
+    const label = t(node.item!.label, language).trim() || node.id;
     const fontSize = node.kind === "root" ? 14 : 12;
     ctx.font = `${node.kind === "root" ? 700 : 600} ${fontSize}px Arial, sans-serif`;
     ctx.textAlign = "center"; ctx.textBaseline = "top";
@@ -801,6 +809,11 @@ export default function GraphCanvas({ layout, expandedIds, language, selectedId,
       linkWidth={(link) => isHighlightedEdge(link as CanvasLink) ? 2.2 : 1.1}
       onZoom={({ k, x, y }) => {
         if (correctingCameraRef.current) return;
+        if (!Number.isFinite(k) || k <= 0 || !Number.isFinite(x) || !Number.isFinite(y)) {
+          lastAppliedCameraRef.current = null;
+          requestMotionFrame();
+          return;
+        }
         const bounded = clampCamera(x, y, k, size.width, size.height, layout.worldBounds);
         renderCameraRef.current = { x, y, zoom: k };
         lastAppliedCameraRef.current = { x, y, zoom: k };

@@ -33,13 +33,13 @@ rectangle "Repository Delivery" {
   usecase "Edit node link avatars" as LinkAvatars
   usecase "Choose node fallback color" as EditColor
   usecase "Confirm subtree deletion" as ConfirmDelete
-  usecase "Save graph.json" as SaveTree
+  usecase "Save draft graph.json" as SaveTree
   usecase "Link graph.json" as LinkTree
   usecase "Restore linked graph.json after reload" as RestoreLink
   usecase "Keep expanded editor view during edits and saves" as PreserveView
   usecase "Download graph.json fallback" as DownloadTree
   usecase "Bump package version" as Bump
-  usecase "Validate portfolio data" as Validate
+  usecase "Validate portfolio and draft tree data" as Validate
   usecase "Run quality gate" as Quality
   usecase "Create GitHub release" as Release
   usecase "Deploy versioned site" as Deploy
@@ -110,7 +110,13 @@ OrbitMotion ..> Orbit : ordered pop and retract
 DrawerMotion ..> Inspect : accessible close
 ConfirmDelete ..> EditTree : removes non-root subtree
 SaveTree ..> EditTree : follows
-SaveTree ..> Validate : validates first
+SaveTree ..> Validate : checks unique nonempty node IDs
+note right of SaveTree
+  Draft node text, tags, links, actions, avatars,
+  and colors may be empty or omitted.
+  Only empty or duplicate node IDs block Save,
+  Download, and Copy.
+end note
 SaveTree ..> LinkTree : optional direct write
 RestoreLink ..> LinkTree : IndexedDB handle and permission
 SaveTree ..> RestoreLink : reauthorize if prompted

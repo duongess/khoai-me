@@ -39,6 +39,9 @@ export function TreeInspector({ node, path, language, onClose, onSelect, editCon
   const previousFocusRef = useRef<HTMLElement | null>(null);
   const c = copy[language];
   const modeLabel = editContent ? (language === "vi" ? "Chỉnh sửa" : "Edit") : c.details;
+  const title = t(node.label, language).trim() || node.id;
+  const summary = t(node.summary, language).trim();
+  const content = t(node.content, language).trim();
   useEffect(() => {
     if (!previousFocusRef.current) previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     closeRef.current?.focus();
@@ -94,17 +97,17 @@ export function TreeInspector({ node, path, language, onClose, onSelect, editCon
   }
 
   return <div className={`drawer-backdrop${closing ? " is-closing" : ""}`} onMouseDown={(event) => { if (event.target === event.currentTarget) requestClose(); }}>
-    <aside className={`tree-inspector${editContent ? " is-editing" : ""}${closing ? " is-closing" : ""}`} role="dialog" aria-modal={!editContent && !closing} aria-hidden={closing} aria-label={`${t(node.label, language)} ${modeLabel}`} onMouseDown={(event) => event.stopPropagation()}>
+    <aside className={`tree-inspector${editContent ? " is-editing" : ""}${closing ? " is-closing" : ""}`} role="dialog" aria-modal={!editContent && !closing} aria-hidden={closing} aria-label={`${title} ${modeLabel}`} onMouseDown={(event) => event.stopPropagation()}>
       <div className="drawer-inner">
         <div className="drawer-top"><span className="drawer-overline"><span className={`drawer-kind-dot kind-${node.kind}`} />{node.kind.toUpperCase()} / {modeLabel.toUpperCase()}</span><button ref={closeRef} className="drawer-close" aria-label={language === "vi" ? `Đóng ${modeLabel.toLowerCase()}` : `Close ${modeLabel.toLowerCase()}`} onClick={requestClose}><X size={19} /></button></div>
-        <div className={`drawer-node-icon kind-${node.kind}`}>{node.kind === "root" ? "D." : t(node.label, language).slice(0, 1).toUpperCase()}</div>
-        <nav className="drawer-breadcrumbs" aria-label={language === "vi" ? "Đường dẫn" : "Breadcrumbs"}>{path.map((item, index) => <span key={item.id}>{index > 0 && <b>/</b>}<button onClick={() => onSelect(item.id)} aria-current={item.id === node.id ? "page" : undefined}>{t(item.label, language)}</button></span>)}</nav>
-        <h2>{t(node.label, language)}</h2>
+        <div className={`drawer-node-icon kind-${node.kind}`}>{node.kind === "root" ? "D." : title.slice(0, 1).toUpperCase()}</div>
+        <nav className="drawer-breadcrumbs" aria-label={language === "vi" ? "Đường dẫn" : "Breadcrumbs"}>{path.map((item, index) => <span key={item.id}>{index > 0 && <b>/</b>}<button onClick={() => onSelect(item.id)} aria-current={item.id === node.id ? "page" : undefined}>{t(item.label, language).trim() || item.id}</button></span>)}</nav>
+        <h2>{title}</h2>
         {editContent ? <>{editContent}{process.env.NODE_ENV === "development" && onColorChange && <ColorField node={node} language={language} onChange={onColorChange} />}</> : <>
-        {node.summary && <p className="drawer-summary">{t(node.summary, language)}</p>}
-        {node.content && <div className="drawer-section"><span className="drawer-section-label">{c.about}</span><div className="drawer-content">{t(node.content, language)}</div></div>}
+        {summary && <p className="drawer-summary">{summary}</p>}
+        {content && <div className="drawer-section"><span className="drawer-section-label">{c.about}</span><div className="drawer-content">{content}</div></div>}
         {node.tags?.length ? <div className="drawer-section"><span className="drawer-section-label">TAGS / {c.tech.toUpperCase()}</span><div className="drawer-tags">{node.tags.map((tag) => <span key={tag}>{tag}</span>)}</div></div> : null}
-        {node.links?.length ? <div className="drawer-section"><span className="drawer-section-label">LINKS</span><div className="drawer-links">{node.links.map((link) => <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer"><span>{t(link.label, language)}</span><ExternalLink size={16} /></a>)}</div></div> : null}
+        {node.links?.some((link) => link.url?.trim()) ? <div className="drawer-section"><span className="drawer-section-label">LINKS</span><div className="drawer-links">{node.links.filter((link) => link.url?.trim()).map((link, index) => <a key={`${link.url}:${index}`} href={link.url} target="_blank" rel="noopener noreferrer"><span>{t(link.label, language).trim() || link.url}</span><ExternalLink size={16} /></a>)}</div></div> : null}
         <div className="drawer-share"><span className="drawer-section-label">SHAREABLE ENDPOINT</span><div><code>{endpoint.host}{endpoint.pathname}{endpoint.search}</code><button onClick={copyEndpoint} aria-label={copied ? c.copied : c.copyLink} title={copied ? c.copied : c.copyLink}>{copied ? <Check size={17} /> : <Copy size={17} />}</button></div></div>
         </>}
       </div>

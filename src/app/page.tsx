@@ -292,10 +292,10 @@ export default function Home() {
     <GraphCanvas layout={layout} expandedIds={expandedIds} language={language} selectedId={editMode ? editorSelectedId : selectedId} activeBranchId={activeBranchId} focusRequest={focusRequest} editMode={editMode} highlightedNodeIds={highlightedNodeIds} highlightedEdgeKeys={highlightedEdgeKeys} onNode={handleCanvasNode} onBackgroundClick={dismissCanvasBackground} onDetails={(id) => editMode ? selectForEdit(id) : revealNode(id)} onAddChild={addChild} onDeleteNode={requestDeleteNode} />
     {showControls && <div className="top-controls-stack">
       <FloatingControls language={language} query={query} results={searchResults} onQuery={setQuery} onSelect={(id) => editMode ? selectForEdit(id) : revealNode(id)} onLanguage={setLanguage} />
-      {breadcrumbPath.length > 1 && <nav className="breadcrumb-hud hud-enter" aria-label={language === "vi" ? "Đường dẫn" : "Breadcrumbs"}>{breadcrumbPath.map((node, index) => <span key={node.id}>{index > 0 && <ChevronRight size={13} />}<button onClick={() => revealNode(node.id)} aria-current={index === breadcrumbPath.length - 1 ? "page" : undefined}>{t(node.label, language)}</button></span>)}</nav>}
+      {breadcrumbPath.length > 1 && <nav className="breadcrumb-hud hud-enter" aria-label={language === "vi" ? "Đường dẫn" : "Breadcrumbs"}>{breadcrumbPath.map((node, index) => <span key={node.id}>{index > 0 && <ChevronRight size={13} />}<button onClick={() => revealNode(node.id)} aria-current={index === breadcrumbPath.length - 1 ? "page" : undefined}>{t(node.label, language).trim() || node.id}</button></span>)}</nav>}
     </div>}
     {!editMode && selectedNode && <TreeInspector node={selectedNode} path={selectedPath} language={language} onClose={() => setSelectedId(null)} onSelect={(id) => revealNode(id)} />}
     {Editor && <Editor tree={root} node={editorNode} path={editorPath} pendingDeleteNode={pendingDeleteNode} language={language} editMode={editMode} onMode={changeEditMode} onClose={() => setEditorSelectedId(null)} onSelect={selectForEdit} onPatch={patchNode} onRename={renameNode} onAddChild={addChild} onRequestDelete={requestDeleteNode} onConfirmDelete={confirmDeleteNode} onCancelDelete={() => setPendingDeleteId(null)} />}
-    <span className="sr-only" aria-live="polite">{selectedNode ? t(selectedNode.label, language) : ""}</span>
+    <span className="sr-only" aria-live="polite">{selectedNode ? t(selectedNode.label, language).trim() || selectedNode.id : ""}</span>
   </div>;
 }

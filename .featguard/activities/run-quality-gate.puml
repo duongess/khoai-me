@@ -4,7 +4,7 @@ start
 :Push to main or open a pull request targeting main;
 :Check out repository and set up pnpm 9.15.0 and Node.js 20;
 :Install dependencies from frozen lockfile;
-:Validate legacy data and rooted nodes, links, avatars, orbit actions, and optional CSS hex node colors;
+:Validate legacy data and rooted draft tree structure with nonempty unique node IDs;
 :Run ESLint and TypeScript checks;
 :Use .next for production compilation, separate from the active .next-dev server;
 :Build the static site into out/;

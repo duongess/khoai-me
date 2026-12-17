@@ -5,7 +5,8 @@ start
 :Expand ancestors by filtering cached full-tree coordinates and focus the bounded camera on the target;
 :Write node ID to URL;
 :Slide in the shared detail sidebar or mobile modal with a fading backdrop in read-only visitor mode;
-:Show localized breadcrumb, summary, content, tags, and standard links for every node including root;
+:Show localized breadcrumb or node ID fallback;
+:Show nonempty summary and content, available tags, and usable standard links;
 if (Visitor copies endpoint?) then (yes)
   :Copy production node URL;
 endif

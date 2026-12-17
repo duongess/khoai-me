@@ -7,9 +7,9 @@ class BilingualText {
 class PortfolioTreeNode {
   +id: string
   +kind: root | category | branch | leaf
-  +label: BilingualText
-  +summary?: BilingualText
-  +content?: BilingualText
+  +label?: Partial<BilingualText>
+  +summary?: Partial<BilingualText>
+  +content?: Partial<BilingualText>
   +tags?: string[]
   +links?: PortfolioTreeLink[]
   +avatarUrl?: string
@@ -18,14 +18,14 @@ class PortfolioTreeNode {
   +children?: PortfolioTreeNode[]
 }
 class PortfolioTreeLink {
-  +label: BilingualText
-  +url: string
+  +label?: Partial<BilingualText>
+  +url?: string
   +avatarUrl?: string
 }
 class PortfolioOrbitAction {
   +id: string
-  +label: BilingualText
-  +icon: string
+  +label?: Partial<BilingualText>
+  +icon?: string
   +url?: string
   +actionType?: link | inspect
 }
@@ -59,6 +59,7 @@ class WorldBounds {
 class RadialLayoutEngine {
   +computeRadialLayout(root): RadialLayout
   +nodeVisualBounds(node): Bounds
+  +visualNodeKind(kind): root | category | branch | leaf
   -weightFullSubtrees(): void
   -allocateEvenRootSlots(): void
   -allocateWeightedDescendantSectors(): void
@@ -129,6 +130,7 @@ class GraphCanvas {
   +resolveCleanPointerGesture()
   +wakeRendererOnHighlightChange()
   +renderFixedNodes()
+  +fallbackToNodeIdForEmptyLabels()
   +forwardMovingNodeClick(id)
   +drawIntroCueOnlyWhileRootCollapsed()
   +animateIntroPulse()
@@ -143,6 +145,8 @@ class GraphCanvas {
   +fitVisibleNodes()
   +keepCameraWhenVisibleBoxesFit()
   +clampCameraToWorldBounds()
+  +centerRootAfterViewportMeasurement()
+  +panFromTargetCamera()
   +scheduleGuardedCameraCorrection()
   +focusNode(id)
   +openNodeOrbit(id)
@@ -172,7 +176,7 @@ class TreeEditor {
 class TreeEdits {
   +updateTreeNode(root, id, change)
   +removeTreeNode(root, id)
-  +validateTreeForSave(root)
+  +validateTreeForSave(root): empty or duplicate node ID
 }
 class FileSystemFileHandle {
   +queryPermission(readwrite)
@@ -186,6 +190,7 @@ class FloatingControls {
 }
 class TreeInspector {
   +showNode()
+  +skipEmptySummaryAndContent()
   +showLinks()
   +editContent?: ReactNode
   +onColorChange?: callback

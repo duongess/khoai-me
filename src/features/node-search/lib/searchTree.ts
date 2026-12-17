@@ -10,7 +10,7 @@ export function searchTree(root: PortfolioTreeNode, query: string, language: Lan
   if (!needle) return [];
   return flattenTree(root).filter((node) => [
     node.id,
-    node.label[language], node.label[language === "vi" ? "en" : "vi"],
+    node.label?.[language], node.label?.[language === "vi" ? "en" : "vi"],
     node.summary?.vi, node.summary?.en,
     node.content?.vi, node.content?.en,
     ...(node.tags ?? []),

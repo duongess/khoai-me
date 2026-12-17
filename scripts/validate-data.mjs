@@ -115,47 +115,17 @@ function validateTreeNode(node, path) {
   if (!isRecord(node)) { errors.push(`${path} must be an object`); return; }
   requiredText(node.id, `${path}.id`);
   if (typeof node.id === "string" && node.id.trim()) {
-    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(node.id)) errors.push(`${path}.id must be a lowercase slug`);
     const previous = treeNodeIds.get(node.id);
     if (previous) errors.push(`${path}.id duplicates tree node ID ${JSON.stringify(node.id)} from ${previous}`);
     else treeNodeIds.set(node.id, `${path}.id`);
   }
-  if (!["root", "category", "branch", "leaf"].includes(node.kind)) errors.push(`${path}.kind must be root, category, branch, or leaf`);
-  localized(node.label, `${path}.label`);
-  if (node.summary !== undefined) localized(node.summary, `${path}.summary`);
-  if (node.content !== undefined) localized(node.content, `${path}.content`);
-  if ("fx" in node || "fy" in node) errors.push(`${path} must not contain manual coordinates`);
-  if (node.avatarUrl !== undefined) requiredText(node.avatarUrl, `${path}.avatarUrl`);
-  if (node.color !== undefined && (typeof node.color !== "string" || !/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(node.color))) errors.push(`${path}.color must be a CSS hex color (#RGB or #RRGGBB)`);
-  if (node.tags !== undefined) array(node.tags, `${path}.tags`, requiredText);
-  if (node.links !== undefined) array(node.links, `${path}.links`, (link, linkPath) => {
-    if (!isRecord(link)) { errors.push(`${linkPath} must be an object`); return; }
-    localized(link.label, `${linkPath}.label`);
-    requiredText(link.url, `${linkPath}.url`);
-    if (link.avatarUrl !== undefined) requiredText(link.avatarUrl, `${linkPath}.avatarUrl`);
-  });
-  if (node.orbitActions !== undefined) {
-    const actionIds = new Set();
-    array(node.orbitActions, `${path}.orbitActions`, (action, actionPath) => {
-      if (!isRecord(action)) { errors.push(`${actionPath} must be an object`); return; }
-      requiredText(action.id, `${actionPath}.id`);
-      if (typeof action.id === "string") {
-        if (actionIds.has(action.id)) errors.push(`${actionPath}.id must be unique within the node`);
-        actionIds.add(action.id);
-      }
-      localized(action.label, `${actionPath}.label`);
-      requiredText(action.icon, `${actionPath}.icon`);
-      if (action.actionType !== undefined && !["link", "inspect"].includes(action.actionType)) errors.push(`${actionPath}.actionType must be link or inspect`);
-      if (action.actionType === "link" || action.url !== undefined) requiredText(action.url, `${actionPath}.url`);
-    });
-  }
   if (node.children !== undefined) array(node.children, `${path}.children`, validateTreeNode);
 }
 
-if (tree !== null) {
+if (tree === null) {
+  if (!errors.some((error) => error.startsWith("src/data/graph.json:"))) errors.push("graph must contain a tree node object");
+} else {
   validateTreeNode(tree, "graph");
-  if (tree.id !== "root" || tree.kind !== "root") errors.push("graph must have a root node with id and kind set to root");
-  validateAllLocalizedObjects(tree, "graph");
 }
 
 if (errors.length) {

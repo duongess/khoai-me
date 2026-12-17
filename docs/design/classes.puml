@@ -3,9 +3,9 @@ title Rooted Portfolio and Unified Authoring Sidebar
 class PortfolioTreeNode {
   +id: string
   +kind: root | category | branch | leaf
-  +label: BilingualText
-  +summary?: BilingualText
-  +content?: BilingualText
+  +label?: Partial<BilingualText>
+  +summary?: Partial<BilingualText>
+  +content?: Partial<BilingualText>
   +avatarUrl?: string
   +color?: CSS hex string = #FFFFFF
   +tags?: string[]
@@ -14,8 +14,8 @@ class PortfolioTreeNode {
   +children?: PortfolioTreeNode[]
 }
 class PortfolioTreeLink {
-  +label: BilingualText
-  +url: string
+  +label?: Partial<BilingualText>
+  +url?: string
   +avatarUrl?: string
 }
 class WorldBounds {
@@ -35,6 +35,8 @@ class TreeInspector {
   +node: PortfolioTreeNode
   +editContent?: ReactNode
   +showNode()
+  +fallbackToNodeId()
+  +skipEmptyTextBlocks()
   +showLinks()
   +copyEndpoint()
   +requestAnimatedClose()
@@ -44,6 +46,7 @@ class TreeEditor {
   +restoreStoredHandle()
   +requestWritePermission()
   +save()
+  +validateUniqueNonemptyNodeIds()
   +downloadJson()
   +copyJson()
   +copyWithTextarea()
@@ -73,6 +76,8 @@ class GraphCanvas {
   +renderFinalSettledFrame()
   +keepCameraWhenVisibleBoxesFit()
   +clampCameraToWorldBounds()
+  +centerRootAfterViewportMeasurement()
+  +panFromTargetCamera()
   +animateHoverRingAndOrbitPop()
   +pauseRendererWhenIdle()
   +renderPathAccentOrSlateEdges()
@@ -143,6 +148,7 @@ class RadialLayoutEngine {
   +computeRadialLayout(root): RadialLayout
   +filterVisibleLayout(fullLayout, expandedIds): RadialLayout
   +nodeVisualBounds(node): Bounds
+  +visualNodeKind(kind): root | category | branch | leaf
   +weightFullSubtrees()
   +allocateAngularSectors()
   +varyChildDistance()

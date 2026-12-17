@@ -34,7 +34,7 @@ rectangle "Development authoring" {
   usecase "Link graph.json" as Link
   usecase "Restore linked graph.json after reload" as RestoreLink
   usecase "Keep expanded editor view during edits and saves" as PreserveView
-  usecase "Save or copy JSON" as Save
+  usecase "Save or copy draft JSON" as Save
   usecase "Download graph.json fallback" as Download
 }
 Visitor --> Explore
@@ -105,6 +105,11 @@ RestoreLink ..> Link : IndexedDB handle and permission
 Save ..> RestoreLink : direct write after reauthorization
 PreserveView ..> Save : in-memory view survives save
 Save ..> Download : when unlinked or direct write fails
+note right of Save
+  Draft labels, summaries, content, tags, links,
+  and actions may be empty or omitted.
+  Only empty or duplicate node IDs block saving.
+end note
 note right of OrbitMotion
   Edges remain subtle slate except the selected
   leaf's ancestor path, which uses an accent stroke.
